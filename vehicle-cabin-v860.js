@@ -40,7 +40,7 @@ function init(W,PC){
  }
  function createPlayer(){
   const car=PC.car,old=car.getObjectByName('PlayerCabin860');if(old)return old;
-  const g=new T.Group();g.name='PlayerCabin860';car.add(g);
+  const g=new T.Group();g.name='PlayerCabin860';(PC.visual||car).add(g);
   const mat=leather[2];
   for(const z of[-.21,.67])for(const x of[-.40,.40])seat(g,x,z,mat,.98);
   B(g,1.49,.17,.43,black,0,1.05,-.67);B(g,1.20,.027,.05,wood,0,1.14,-.79);

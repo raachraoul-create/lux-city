@@ -1,12 +1,12 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-let q=setInterval(()=>{let PC=window.LuxPlayerCar840||window.LuxPlayerCar850;if(!PC?.car||!window.LuxVehicles)return;clearInterval(q);init(PC.car)},500);
-function init(car){
+let q=setInterval(()=>{let PC=window.LuxPlayerCar840||window.LuxPlayerCar850;if(!PC?.car||!window.LuxVehicles)return;clearInterval(q);init(PC.car,PC.visual||PC.car)},500);
+function init(car,visual){
  const M=(c,r=.28,m=.42)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),dark=M(0x171b1f,.26,.55),metal=M(0xaeb5b9,.22,.68);
  let sig='';
  function rebuild(){
    let v=window.LuxVehicles?.activeVehicle;if(!v)return;let ns=[v.id,v.bodyStyle,v.colorHex].join('|');if(ns===sig)return;sig=ns;
-   let old=car.getObjectByName('PlayerModelStyle1130');if(old){car.remove(old);old.traverse?.(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.()})}
-   const g=new T.Group(),hex=Number(v.colorHex??0xf4f4f1),paint=M(hex,.20,.38);g.name='PlayerModelStyle1130';car.add(g);
+   let old=car.getObjectByName('PlayerModelStyle1130');if(old){old.removeFromParent();old.traverse?.(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.()})}
+   const g=new T.Group(),hex=Number(v.colorHex??0xf4f4f1),paint=M(hex,.20,.38);g.name='PlayerModelStyle1130';visual.add(g);
    const A=(geo,mat,x,y,z)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;g.add(o);return o},style=v.bodyStyle||v.type;
    if(style==='sport'){
      A(new T.BoxGeometry(1.12,.055,.28),dark,0,.93,2.28);A(new T.BoxGeometry(.055,.22,.06),dark,-.43,.82,2.18);A(new T.BoxGeometry(.055,.22,.06),dark,.43,.82,2.18);

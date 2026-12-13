@@ -1,9 +1,11 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {createCarBody} from './vehicle-shell-v1200.js?b=1220';
-let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);const W=LuxWorld,M=(c,r=.28,m=.28,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}),car=new T.Group(),A=(g,m,x,y,z,p=car)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
-function shell(){const p=[[-2.38,.48],[-2.25,.70],[-1.70,.86],[-1.18,.94],[-.72,1.37],[-.28,1.48],[.55,1.45],[1.10,1.12],[1.72,.88],[2.25,.73],[2.38,.48]];const body=createCarBody(1.88,p,0xf4f4f1,1.48,.36,'sedan');body.userData.playerPaint=true;car.add(body)}
-function wheel(x,z,front){let g=new T.Group();g.position.set(x,.39,z);car.add(g);let tire=A(new T.TorusGeometry(.275,.085,10,26),M(0x101214,.78,.02),0,0,0,g);tire.rotation.y=Math.PI/2;let disc=A(new T.CylinderGeometry(.18,.18,.035,22),M(0x888d90,.3,.55),0,0,0,g);disc.rotation.z=Math.PI/2;A(new T.CylinderGeometry(.065,.065,.05,16),M(0xc2c6c9,.2,.76),0,0,0,g).rotation.z=Math.PI/2;for(let k=0;k<5;k++){let sp=A(new T.BoxGeometry(.025,.29,.035),M(0xbfc4c7,.2,.72),0,0,0,g);sp.rotation.x=k*Math.PI/5}g.userData.front=front;return g}
-shell();let visual720=new T.Group();car.add(visual720);let addV=(g,m,x,y,z)=>A(g,m,x,y,z,visual720);
+let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);const W=LuxWorld,M=(c,r=.28,m=.28,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}),car=new T.Group(),visual=new T.Group(),A=(g,m,x,y,z,p=visual)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
+// The legacy meshes face -Z; physics, saved steering heading and lights use +Z.
+visual.name='PlayerVehicleVisual';visual.rotation.y=Math.PI;car.add(visual);
+function shell(){const p=[[-2.38,.48],[-2.25,.70],[-1.70,.86],[-1.18,.94],[-.72,1.37],[-.28,1.48],[.55,1.45],[1.10,1.12],[1.72,.88],[2.25,.73],[2.38,.48]];const body=createCarBody(1.88,p,0xf4f4f1,1.48,.36,'sedan');body.userData.playerPaint=true;visual.add(body)}
+function wheel(x,z,front){let g=new T.Group();g.position.set(x,.39,z);visual.add(g);let tire=A(new T.TorusGeometry(.275,.085,10,26),M(0x101214,.78,.02),0,0,0,g);tire.rotation.y=Math.PI/2;let disc=A(new T.CylinderGeometry(.18,.18,.035,22),M(0x888d90,.3,.55),0,0,0,g);disc.rotation.z=Math.PI/2;A(new T.CylinderGeometry(.065,.065,.05,16),M(0xc2c6c9,.2,.76),0,0,0,g).rotation.z=Math.PI/2;for(let k=0;k<5;k++){let sp=A(new T.BoxGeometry(.025,.29,.035),M(0xbfc4c7,.2,.72),0,0,0,g);sp.rotation.x=k*Math.PI/5}g.userData.front=front;return g}
+shell();let visual720=new T.Group();visual.add(visual720);let addV=(g,m,x,y,z)=>A(g,m,x,y,z,visual720);
 addV(new T.BoxGeometry(1.55,.09,.06),M(0x1c2226,.20,.48),0,.50,-2.38);for(let x of[-.45,-.15,.15,.45])addV(new T.BoxGeometry(.018,.08,.035),M(0xb8bec2,.18,.62),x,.51,-2.42);
 for(let sx of[-1,1]){addV(new T.BoxGeometry(.018,.58,.022),M(0x202529,.28,.42),sx*.965,.92,.18);addV(new T.BoxGeometry(.19,.035,.025),M(0xbec3c6,.20,.65),sx*.97,.92,-.44);addV(new T.BoxGeometry(.19,.035,.025),M(0xbec3c6,.20,.65),sx*.97,.92,.52)}
 let chargeFlap=addV(new T.BoxGeometry(.30,.19,.018),M(0x2b4d63,.16,.48),-.73,.83,2.375),exhaust=addV(new T.CylinderGeometry(.038,.048,.28,10),M(0x777d80,.28,.62),.62,.34,2.49);exhaust.rotation.x=Math.PI/2;
@@ -20,12 +22,12 @@ function updateVisualBody(style,hex){
  const paint=old?.userData.bodyPaint||null;
  const profile=[[-2.38,.48],[-2.25,.70],[-1.70,.86],[-1.18,.94],[-.72,1.37],[-.28,1.48],[.55,1.45],[1.10,1.12],[1.72,.88],[2.25,.73],[2.38,.48]];
  const next=createCarBody(1.88,profile,hex,1.48,.36,style,paint);next.userData.playerPaint=true;
- if(old){car.remove(old);old.traverse(o=>{o.geometry?.dispose?.();if(o.material&&o.material!==paint){if(Array.isArray(o.material))o.material.filter(m=>m!==paint).forEach(m=>m.dispose?.());else o.material.dispose?.()}})}
- car.add(next);visualBodyStyle=style
+ if(old){old.removeFromParent();old.traverse(o=>{o.geometry?.dispose?.();if(o.material&&o.material!==paint){if(Array.isArray(o.material))o.material.filter(m=>m!==paint).forEach(m=>m.dispose?.());else o.material.dispose?.()}})}
+ visual.add(next);visualBodyStyle=style
 }
 function fuelType(){let v=activeVehicle();return v?.fuelType||v?.fuel_type||'electric'}function syncPowertrain(){let ft=fuelType();if(typeof chargeFlap!=='undefined')chargeFlap.visible=ft==='electric';if(typeof exhaust!=='undefined')exhaust.visible=ft!=='electric'}function applyVehicle(type){currentType=type||'compact';let v=activeVehicle(),style=v?.bodyStyle||currentType,cfg={compact:[.96,.96,.96,24],van:[1.05,1.15,1.10,19],suv:[1.08,1.10,1.05,22]}[currentType]||[1,1,1,24];if(style==='sport')cfg=[1.00,.88,1.04,27];else if(style==='wagon')cfg=[1.00,1.00,1.07,23];else if(style==='crossover')cfg=[1.06,1.08,1.03,22];else if(style==='hatch')cfg=[.93,.96,.91,24];car.scale.set(cfg[0],cfg[1],cfg[2]);maxSpeed=cfg[3];updateVisualBody(style,Number(v?.colorHex??0xf4f4f1));syncPowertrain();applyPaint();window.dispatchEvent(new CustomEvent('luxcity:vehicle-style',{detail:{style,colorHex:Number(v?.colorHex??0xf4f4f1)}}))}
 function applyPaint(){let v=activeVehicle(),hex=Number(v?.colorHex??0xf4f4f1),style=v?.bodyStyle||v?.type||'sedan';car.userData.bodyStyle=style;car.traverse(o=>{if(o.userData?.playerPaint){const m=o.userData.bodyPaint||o.material;if(m?.color)m.color.setHex(hex)}})}function canDrive(){let v=activeVehicle();return !v||(Number(v.energy??100)>0&&!v.breakdown)}
-function setPose(x,z,rot=car.rotation.y){if(!Number.isFinite(x)||!Number.isFinite(z))return false;speed=0;steer=0;car.position.set(x,0,z);car.rotation.y=Number.isFinite(rot)?rot:0;if(driving)W.player.position.copy(car.position);return true}
+function setPose(x,z,rot=car.rotation.y){if(!Number.isFinite(x)||!Number.isFinite(z))return false;speed=0;steer=0;car.position.set(x,0,z);car.rotation.y=Number.isFinite(rot)?rot:0;if(driving){W.player.position.copy(car.position);W.yaw=car.rotation.y}return true}
 function restoreParked(v=activeVehicle()){if(!v)return false;let x=Number(v.parkedX??v.parked_x),z=Number(v.parkedZ??v.parked_z),rot=Number(v.parkedRot??v.parked_rot);if(!Number.isFinite(x)||!Number.isFinite(z))return false;return setPose(x,z,Number.isFinite(rot)?rot:0)}
 function parkAt(slot){if(!slot||!driving)return false;setPose(slot.x,slot.z,slot.rot||0);let v=activeVehicle();if(v){v.parkedX=slot.x;v.parkedZ=slot.z;v.parkedRot=slot.rot||0;v.parkingType=slot.type||'parking';v.parkingLabel=slot.label||'Stellplatz';window.LuxVehicles?.save?.()}driving=false;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.0,0,car.position.z+Math.sin(y)*2.0);W.yaw=y;return true}
 function enter(){if(window.LuxHomes520?.inside)return;let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);if(!driving){if(d>3.6)return;if(!canDrive())return alert((fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0}else{driving=false;speed=0;steer=0;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.15,0,car.position.z+Math.sin(y)*2.15);W.yaw=y}}
@@ -56,7 +58,7 @@ let originalEnter=enter;
 enter=function(){
   if(window.LuxHomes520?.inside)return;
   car.userData.brakeLight=false;let was=driving,d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);
-  if(!driving){if(d>3.6)return;if(!canDrive())return alert((fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0;steer=0}
+  if(!driving){if(d>3.6)return;if(!canDrive())return alert((fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0;steer=0;W.yaw=car.rotation.y}
   else{driving=false;speed=0;steer=0;W.player.visible=true;safeDriverExit();W.yaw=car.rotation.y}
 };
 if(btn)btn.onclick=enter;
@@ -73,7 +75,9 @@ W.registerTick(dt=>{
   speed=Math.max(-8,Math.min(maxSpeed,speed));
   steer+=(turn-steer)*Math.min(1,dt*7.8);
   let steerScale=.48+.52*Math.min(1,Math.abs(speed)/8);
-  car.rotation.y+=steer*speed*.038*steerScale*dt;
+  // In the driving view, looking along +Z, screen-right is local -X.
+  const yawStep=-steer*speed*.038*steerScale*dt;
+  car.rotation.y+=yawStep;W.yaw+=yawStep;
   let ox=car.position.x,oz=car.position.z,nx=ox+Math.sin(car.rotation.y)*speed*dt,nz=oz+Math.cos(car.rotation.y)*speed*dt,C=collision(),
       res=C?.swept(ox,oz,nx,nz,1.00,{cars:true,npcs:true})||{x:nx,z:nz,hit:W.hit(nx,nz)};
   car.position.x=res.x;car.position.z=res.z;
@@ -87,7 +91,7 @@ W.registerTick(dt=>{
   }else if(moved>.01)stuckFrames=0;
   let braking=(th<0&&speed>.10)||(th>0&&speed<-.10)||res.hit;car.userData.brakeLight=braking;
   for(let l of rears)l.material.emissiveIntensity=braking?2.2:.38;
-  for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(steer*.46-w.rotation.y)*Math.min(1,dt*9)}
+  for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(-steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)
 });
-setTimeout(()=>{let v=activeVehicle();if(v){applyVehicle(v.type);restoreParked(v)}},700);window.LuxPlayerCar400=window.LuxPlayerCar450=window.LuxPlayerCar471=window.LuxPlayerCar600=window.LuxPlayerCar710=window.LuxPlayerCar720=window.LuxPlayerCar740=window.LuxPlayerCar750=window.LuxPlayerCar840=window.LuxPlayerCar850={car,enter,applyVehicle,setPose,restoreParked,parkAt,get driving(){return driving},get vehicleType(){return currentType},get fuelType(){return fuelType()},get speed(){return speed}}},200);
+setTimeout(()=>{let v=activeVehicle();if(v){applyVehicle(v.type);restoreParked(v)}},700);window.LuxPlayerCar400=window.LuxPlayerCar450=window.LuxPlayerCar471=window.LuxPlayerCar600=window.LuxPlayerCar710=window.LuxPlayerCar720=window.LuxPlayerCar740=window.LuxPlayerCar750=window.LuxPlayerCar840=window.LuxPlayerCar850={car,visual,enter,applyVehicle,setPose,restoreParked,parkAt,get driving(){return driving},get vehicleType(){return currentType},get fuelType(){return fuelType()},get speed(){return speed}}},200);

@@ -28,7 +28,8 @@
    const car=PC.car;
    // Car physics defines forward as positive local Z. Follow it without changing controls.
    forward.set(0,0,1).applyQuaternion(car.quaternion);
-   side.set(-1,0,0).applyQuaternion(car.quaternion);
+   // Driver sits on screen-left of the +Z chassis.
+    side.set(1,0,0).applyQuaternion(car.quaternion);
    pos.copy(car.position).addScaledVector(forward,-.55).addScaledVector(side,.25);
    const raised=['suv','van','crossover','pickup'].includes(window.LuxVehicles?.activeVehicle?.bodyStyle);
    pos.y=car.position.y+(raised?2.30:1.92)*car.scale.y;

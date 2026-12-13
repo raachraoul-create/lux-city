@@ -73,13 +73,13 @@ function init(W,PC){
   const fuel=player?(PC.fuelType||'electric'):car.userData.fuelType;
   if(existing&&existing.userData.style===cls&&existing.userData.fuel===fuel)return;
   if(existing){
-   car.remove(existing);
+   existing.removeFromParent();
    existing.traverse(o=>{if(o.userData.ownPlate){o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});
    for(let i=records.length-1;i>=0;i--)if(records[i].car===car)records.splice(i,1);
   }
   const w=player?1.88:(car.userData.halfW||.94)*2,l=player?4.76:(car.userData.halfL||2.3)*2,paint=body.userData.bodyPaint;
   if(!paint)return;
-  const g=new T.Group();g.name=name;g.userData.style=cls;g.userData.fuel=fuel;g.visible=player||Math.hypot(car.position.x-W.player.position.x,car.position.z-W.player.position.z)<near;car.add(g);
+  const g=new T.Group();g.name=name;g.userData.style=cls;g.userData.fuel=fuel;g.visible=player||Math.hypot(car.position.x-W.player.position.x,car.position.z-W.player.position.z)<near;(player?(PC.visual||car):car).add(g);
   const front=-l/2-.035,rear=l/2+.035;
   const raised=['suv','crossover','pickup','van'].includes(cls);
   const sporty=['sport','coupe'].includes(cls);
