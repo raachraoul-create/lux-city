@@ -1,3 +1,4 @@
+import {roadProjection} from './road-geometry-v1153.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.roads||!window.LuxWorld?.cars)return;clearInterval(q);init(window.LuxWorld)},140);
 function init(W){
@@ -32,7 +33,7 @@ function init(W){
  walk.map=paving;curb.color.setHex(0xd0c8b9);
  W.roadSurfaceMaterials=[asphalt,motorAsphalt];
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
- const roadPaths=[],trafficRoutes=[],junctions=[[-125,-132],[0,-132],[123,-126],[-125,132],[0,132],[124,137],[0,-315],[0,315]];
+ const roadPaths=[],trafficRoutes=[],junctions=[],signalCrossroads=[];
  function sample(ctrl,closed=false,step=5){
    const c=new T.CatmullRomCurve3(ctrl.map(p=>new T.Vector3(p[0],0,p[1])),closed,'centripetal',.5),len=Math.max(1,c.getLength()),n=Math.max(8,Math.ceil(len/step)),out=[];
    for(let i=0;i<(closed?n:n+1);i++){let p=c.getPointAt(i/n);out.push([p.x,p.z])}
@@ -45,7 +46,7 @@ function init(W){
  function offsetPath(pts,off,closed=true){
    return pts.map((p,i)=>{let a=i===0&&!closed?pts[0]:pts[(i-1+pts.length)%pts.length],b=i===pts.length-1&&!closed?pts[pts.length-1]:pts[(i+1)%pts.length],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1;return[p[0]+dz/d*off,p[1]-dx/d*off]})
  }
- function ribbon(pts,width,mat,y=.085,closed=false,parent=root){
+ function ribbon(pts,width,mat,y=.085,closed=false,parent=root,visible=()=>true){
    const vs=[],idx=[],uv=[],n=pts.length;
    for(let i=0;i<n;i++){
      let a=i===0&&!closed?pts[0]:pts[(i-1+n)%n],b=i===n-1&&!closed?pts[n-1]:pts[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1,nx=dz/d,nz=-dx/d;
@@ -53,15 +54,16 @@ function init(W){
    }
    const tile=mat===walk?2.45:5.2;
    for(let i=0;i<vs.length;i+=3)uv.push(vs[i]/tile,vs[i+2]/tile);
-   const segs=closed?n:n-1;for(let i=0;i<segs;i++){let j=(i+1)%n,a=i*2,b=j*2;idx.push(a,a+1,b+1,a,b+1,b)}
+   const segs=closed?n:n-1;for(let i=0;i<segs;i++){let j=(i+1)%n,a=i*2,b=j*2;if(visible(pts[i],pts[j]))idx.push(a,a+1,b+1,a,b+1,b)}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=false;parent.add(o);return o
  }
  // Batch all markings from one road into a single indexed mesh instead of thousands of tiny box meshes.
- function markSegments(pts,off=0,dashed=true,closed=false,mat=white,width=.11){
+ function markSegments(pts,off=0,dashed=true,closed=false,mat=white,width=.11,visible=()=>true){
    const p=offsetPath(pts,off,closed),n=p.length,segs=closed?n:n-1,verts=[],faces=[],half=width/2;
    for(let i=0;i<segs;i++){
      if(dashed&&i%3!==0)continue;
      const a=p[i],b=p[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+     if(!visible(a,b))continue;
      if(len<.2)continue;
      const length=dashed?Math.min(len*.84,4.2):len+.15,ex=dx/len*length/2,ez=dz/len*length/2,nx=dz/len*half,nz=-dx/len*half;
      const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,j=verts.length/3;
@@ -79,14 +81,8 @@ function init(W){
    for(let i=0;i<segs;i++){let a=pts[i],b=pts[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);W.roads.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,w:width,l:len,rot:Math.atan2(dx,dz),curve:true,kind,highway:kind==='motorway',a,b})}
  }
  function cityRoad(name,ctrl,width=9.2,sidewalk=true,closed=false){
-   const pts=sample(ctrl,closed,4.5);ribbon(pts,width,asphalt,.09,closed);markSegments(pts,0,true,closed,white,.10);
-   if(sidewalk){
-     for(const side of[-1,1]){
-       const edge=offsetPath(pts,side*(width/2+1.15),closed);ribbon(edge,1.75,walk,.105,closed);
-       markSegments(pts,side*(width/2+.18),false,closed,curb,.08)
-     }
-   }
-   pushRoadRecords(pts,width,name,closed);roadPaths.push({name,pts,width,closed,kind:'city'});return pts
+   const pts=sample(ctrl,closed,4.5);ribbon(pts,width,asphalt,.09,closed);
+   pushRoadRecords(pts,width,name,closed);roadPaths.push({name,pts,width,closed,sidewalk,kind:'city'});return pts
  }
  // Innenstadt: immer genau eine Spur pro Richtung, mit leichten natürlichen Kurven.
  const mainNS=cityRoad('hauptstrasse',[[-3,-315],[-7,-230],[-2,-145],[5,-55],[1,30],[-5,118],[3,205],[0,315]],9.4,true,false);
@@ -94,7 +90,14 @@ function init(W){
  const eastNS=cityRoad('oststrasse',[[123,-238],[117,-168],[127,-92],[120,-8],[130,70],[121,148],[125,238]],8.8,true,false);
  const southEW=cityRoad('suedallee',[[-305,-130],[-220,-137],[-135,-131],[-45,-126],[48,-134],[142,-123],[225,-130],[305,-127]],9.0,true,false);
  const northEW=cityRoad('nordallee',[[-305,136],[-220,128],[-132,134],[-42,139],[52,129],[145,139],[225,132],[305,136]],9.0,true,false);
- // Ungleichmäßiger, gerundeter Stadtring statt rechteckigem Raster.
+ // The road centre lines, rather than a legacy grid, define every four-way junction.
+ for(const vertical of [westNS,mainNS,eastNS])for(const horizontal of [southEW,northEW]){
+   const join=junction(vertical,horizontal);
+   if(!join)continue;
+   junctions.push(join.pt);
+   if(vertical===mainNS)signalCrossroads.push({point:join.pt,ns:join.a,ew:join.b,ewName:horizontal===southEW?'suedallee':'nordallee'});
+ }
+  // Ungleichmäßiger, gerundeter Stadtring statt rechteckigem Raster.
  const ringCtrl=[[-205,-320],[-50,-314],[112,-326],[252,-302],[326,-225],[344,-85],[337,75],[304,220],[212,302],[62,321],[-92,314],[-232,292],[-318,206],[-341,64],[-333,-92],[-298,-238]];
  const ring=cityRoad('stadtring',ringCtrl,10.0,true,true);
  // Zwei verständliche, geschwungene Autobahnzubringer.
@@ -103,6 +106,22 @@ function init(W){
  // Tankstellen-Servicezufahrt: eigenes Grundstück, nicht Teil einer Durchgangsfahrbahn.
  const stationDrive=cityRoad('tankstelle-zufahrt',[[267,-356],[290,-348],[315,-343],[332,-349]],6.5,false,false);
 
+ // Keep lane stripes and paving outside true intersections.
+ const coreRoads=roadPaths.slice(0,5);
+ for(const road of roadPaths){
+   const {pts,width,closed,sidewalk}=road;
+   const outsideJunction=coreRoads.includes(road)?(a,b)=>!coreRoads.some(other=>{
+     if(other===road)return false;
+     const max=other.width*.5+1.2;
+     return [a,[(a[0]+b[0])*.5,(a[1]+b[1])*.5],b].some(p=>roadProjection(other.pts,p[0],p[1])?.d2<max*max);
+   }):()=>true;
+   markSegments(pts,0,true,closed,white,.10,outsideJunction);
+   if(sidewalk)for(const side of [-1,1]){
+     const edge=offsetPath(pts,side*(width/2+1.15),closed);
+     ribbon(edge,1.75,walk,.105,closed,root,outsideJunction);
+     markSegments(pts,side*(width/2+.18),false,closed,curb,.08,outsideJunction);
+   }
+ }
  // Autobahn: klarer geteilter Außenring, 2 Spuren pro Richtung, Mittelstreifen.
  const mwCtrl=[[-330,-397],[-425,-310],[-475,-120],[-466,90],[-390,290],[-210,410],[20,438],[235,404],[405,275],[472,70],[456,-155],[365,-340],[170,-430],[-75,-438]];
  const mw=sample(mwCtrl,true,6.0),carriage=7.4,sep=4.8;
@@ -204,5 +223,5 @@ function init(W){
  }
  sign('A-LUX 1','WEST · ZENTRUM',-300,-392,Math.PI*.08);sign('A-LUX 1','OST · TANKEN/LADEN',315,-382,-Math.PI*.10);
 
- window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,station:{x:350,z:-350,drive:stationDrive},motorway:mw,addedCars:addCount}
+ window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:350,z:-350,drive:stationDrive},motorway:mw,addedCars:addCount}
 }
