@@ -35,6 +35,21 @@ function init(){
    #navBig840 .navGrid840{padding:8px!important;gap:8px!important}
    #navBig840 .navSide840{grid-template-columns:1fr!important}
    #navBig840 .navBox840{font-size:12px!important}
+ }
+ @media (orientation:landscape) and (max-height:520px) and (any-pointer:coarse){
+   body.game-ready #navMini840{--radar-size:clamp(62px,22vh,90px);--radar-size:clamp(62px,22dvh,90px);
+     right:max(8px,env(safe-area-inset-right))!important;
+     top:calc(env(safe-area-inset-top) + 52px)!important;
+     width:var(--radar-size)!important;height:auto!important;filter:none}
+   #navMini840 .radar840{width:var(--radar-size);height:var(--radar-size);box-sizing:border-box}
+   #navMini840 .radar840 svg{width:100%;height:100%}
+   #navMini840 .navFoot840{box-sizing:border-box;width:100%;margin:2px 0 0;padding:3px 4px;font-size:8px;line-height:11px}
+   #mobileCtl850 #mapTouch850{display:none!important}
+   #mobileCtl850 #phoneTouch850{bottom:calc(env(safe-area-inset-bottom) + 65px);width:48px;height:48px}
+   #mobileCtl850 #interact850{bottom:calc(env(safe-area-inset-bottom) + 10px)!important;width:48px;height:48px}
+   #mobileCtl850 #phoneTouch850,#mobileCtl850 #interact850{right:max(8px,env(safe-area-inset-right))}
+   #lifeHud{font-size:10px!important;line-height:13px!important;padding:4px 7px!important}
+   body.game-ready #luxVersion721{display:none}
  }`;document.head.appendChild(css);
 
  const mini=document.getElementById('navMini840'),rad=mini.querySelector('.radar840'),svg=rad?.querySelector('svg');

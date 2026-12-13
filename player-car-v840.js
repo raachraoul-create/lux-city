@@ -36,7 +36,19 @@ let h=document.getElementById('hud'),btn;if(h){btn=document.createElement('butto
 setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z),near=!driving&&d<4&&!window.LuxHomes520?.inside;if(btn)btn.style.display=(driving||near)?'':'none';prompt.style.display=near?'block':'none';if(near)prompt.textContent='E · EINSTEIGEN · '+(fuelType()==='electric'?'ELEKTRO':fuelType()==='diesel'?'DIESEL':'BENZIN')},160);
 let impactAt=0,stuckFrames=0;
 function collision(){return window.LuxCollision500||window.LuxCollision471}
-function freeAt(x,z,r=.80){let C=collision();return C?!C.blocked(x,z,r,{cars:true,npcs:true}):!W.hit(x,z)}
+// House-site fences enclose private gardens. Match the visible front gap
+// and allow old saved cars inside a lot to leave without resetting their save.
+function gardenInterior(x,z,h,r){
+  const c=Math.cos(h.rot||0),s=Math.sin(h.rot||0),dx=x-h.x,dz=z-h.z;
+  const lx=c*dx-s*dz,lz=s*dx+c*dz,halfW=(h.w+5)/2,halfD=(h.d+6)/2;
+  if(Math.abs(lx)>halfW+r||Math.abs(lz)>halfD+r)return false;
+  return !(lz>=h.d/2&&Math.abs(lx)<=Math.max(.5,1.6-r));
+}
+function gardenGuard(ox,oz,r){
+  const sites=(W.houseSites||[]).filter(h=>Math.abs(h.x-ox)<20&&Math.abs(h.z-oz)<20&&!gardenInterior(ox,oz,h,0));
+  return (x,z)=>sites.some(h=>gardenInterior(x,z,h,r))&&!W.onRoad?.(x,z,-.65);
+}
+function freeAt(x,z,r=.80){let C=collision();return !gardenGuard(car.position.x,car.position.z,r)(x,z)&&(C?!C.blocked(x,z,r,{cars:true,npcs:true}):!W.hit(x,z))}
 function recover(dir){
   let y=car.rotation.y,base=dir<0?Math.PI:0;
   for(let dist of[.38,.62,.92,1.22])for(let fan of[0,.20,-.20,.38,-.38]){
@@ -79,7 +91,9 @@ W.registerTick(dt=>{
   const yawStep=-steer*speed*.038*steerScale*dt;
   car.rotation.y+=yawStep;W.yaw+=yawStep;
   let ox=car.position.x,oz=car.position.z,nx=ox+Math.sin(car.rotation.y)*speed*dt,nz=oz+Math.cos(car.rotation.y)*speed*dt,C=collision(),
-      res=C?.swept(ox,oz,nx,nz,1.00,{cars:true,npcs:true})||{x:nx,z:nz,hit:W.hit(nx,nz)};
+      garden=gardenGuard(ox,oz,.8),
+      res=C?.swept(ox,oz,nx,nz,1.00,{cars:true,npcs:true,extraBlocked:garden})||
+        ((garden(nx,nz)||W.hit(nx,nz))?{x:ox,z:oz,hit:true}:{x:nx,z:nz,hit:false});
   car.position.x=res.x;car.position.z=res.z;
   let moved=Math.hypot(car.position.x-ox,car.position.z-oz);
   if(res.hit){
