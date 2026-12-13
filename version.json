@@ -1,11 +1,11 @@
 {
-  "version": "11.5.2",
-  "released_at": "2026-12-13",
-  "title": "Kompaktere Karte, bessere Fahrwege",
+  "version": "11.5.3",
+  "released_at": "2026-12-14",
+  "title": "Kreuzungen und Zebrastreifen",
   "notes": [
-    "Kleinere Minikarte im Handy-Querformat. Die große Stadtkarte bleibt per Fingertipp erreichbar.",
-    "Stadtverkehr folgt den Kurven und Kreuzungen der sichtbaren Straßen.",
-    "Zäune halten Spielerfahrzeuge von privaten Gärten ab. Markierte Zufahrten bleiben offen.",
-    "Automatische private Parkfahrten bleiben vorerst aus, um Abkürzungen durch Grundstücke zu verhindern."
+    "Ein Zebrastreifen pro Kreuzungsarm, passend zur Breite und Richtung der Straße.",
+    "Ampelmasten stehen auf dem Gehweg statt in der Fahrbahn.",
+    "Fahrbahnmarkierungen und Gehwege führen nicht mehr quer über die Kreuzung.",
+    "Ampel- und Fußgängerregeln liegen an den sichtbaren Übergängen."
   ]
 }
