@@ -48,7 +48,7 @@ function init(){
    #mobileCtl850 #phoneTouch850{bottom:calc(env(safe-area-inset-bottom) + 65px);width:48px;height:48px}
    #mobileCtl850 #interact850{bottom:calc(env(safe-area-inset-bottom) + 10px)!important;width:48px;height:48px}
    #mobileCtl850 #phoneTouch850,#mobileCtl850 #interact850{right:max(8px,env(safe-area-inset-right))}
-   #lifeHud{font-size:10px!important;line-height:13px!important;padding:4px 7px!important}
+   body.game-ready #lifeHud{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:calc(env(safe-area-inset-top) + 77px)!important;font-size:10px!important;line-height:13px!important;padding:4px 7px!important}
    body.game-ready #luxVersion721{display:none}
  }`;document.head.appendChild(css);
 
