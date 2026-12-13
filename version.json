@@ -1,11 +1,10 @@
 {
-  "version": "11.5.4",
+  "version": "11.5.5",
   "released_at": "2026-12-14",
-  "title": "Linie 1 und Straßenschilder",
+  "title": "Übersichtlicheres Handy-HUD und schnellerer Kartenaufbau",
   "notes": [
-    "Linie 1 folgt den sichtbaren Kurven und hält in beiden Fahrtrichtungen.",
-    "Die Haltestellen Zentrum Süd und Zentrum Nord zeigen die richtigen Einstiegsseiten.",
-    "Ein- und Aussteigen erfolgen an den markierten Gehwegen. Fahrpreis und Bedienung bleiben gleich.",
-    "Tempolimits und Richtungsschilder stehen außerhalb der Fahrbahn und zeigen zum ankommenden Verkehr."
+    "Menü, Geld und Wohlbefinden sind im Handy-Querformat gut lesbar. Die Detailwerte bleiben per Tipp erreichbar.",
+    "Die Minikarte verwendet eine feste Straßengeometrie. Sie baut nicht mehr Tausende Straßenelemente neu, wenn du dich bewegst.",
+    "Linie 1, Fahrgastwechsel, neue Übergänge und Ampelpositionen aus den vorherigen Aktualisierungen bleiben erhalten."
   ]
 }

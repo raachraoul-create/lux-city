@@ -12,8 +12,29 @@ function hudStyle(){if(document.getElementById('needsHud631Style'))return;let s=
 body:not(.game-ready) #simHud,body:not(.game-ready) #needsWarn631{display:none!important}
 @media(max-width:900px) and (pointer:coarse){#simHud{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:50px!important;transform:none!important;max-width:calc(100vw - 142px)!important;font-size:9px!important;padding:4px 5px!important;gap:2px!important;border-radius:12px!important;flex-wrap:wrap!important;white-space:normal!important}#simHud .needScore631{padding:3px 5px}#simHud .needChip631{padding:3px 4px}#simHud .needName631{display:none}#needsWarn631{left:max(8px,env(safe-area-inset-left))!important;top:94px!important;transform:none!important;max-width:calc(100vw - 142px)!important;font-size:10px!important}}
 @media(max-width:520px) and (orientation:portrait){#simHud{top:50px!important;max-width:calc(100vw - 142px)!important}}
+@media (orientation:landscape) and (max-height:520px) and (any-pointer:coarse){
+ body.game-ready #hud{z-index:70!important;gap:7px!important;align-items:center!important;flex-wrap:nowrap!important;width:max-content!important;right:auto!important;max-width:calc(100vw - 120px - env(safe-area-inset-left) - env(safe-area-inset-right))!important}
+ body.game-ready #hud #who,body.game-ready #hud #starterHomeStatus{display:none!important}
+ body.game-ready #hud #luxMenuToggle,body.game-ready #hud #money,body.game-ready #hud #simHud{box-sizing:border-box;min-height:44px;padding:8px 10px!important;font-size:15px!important;line-height:20px!important}
+ body.game-ready #hud #luxMenuToggle{border:1px solid #ffc76f88}
+ body.game-ready #hud #simHud{position:static!important;inset:auto!important;transform:none!important;min-width:55px;max-width:none!important;flex-wrap:nowrap!important;white-space:nowrap!important;border-radius:10px!important;overflow:visible!important}
+ body.game-ready #hud #simHud .needChip631{display:none}
+ body.game-ready #hud #simHud .needScore631{padding:0!important;background:none}
+ body.game-ready #luxMenu #lifeHud{position:static!important;inset:auto!important;max-width:100%!important;padding:7px 8px!important;margin:5px 0;font:13px/1.35 Arial!important;pointer-events:none}
+ body.game-ready #luxMenu{top:calc(env(safe-area-inset-top) + 52px);left:max(8px,env(safe-area-inset-left));max-height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ body.game-ready #needsWarn631{left:max(8px,env(safe-area-inset-left))!important;top:calc(env(safe-area-inset-top) + 54px)!important;transform:none!important;max-width:calc(100vw - 130px)!important}
+ body.game-ready #mobileHint850{display:none!important}
+}
 `;document.head.appendChild(s)}
-function hud(){hudStyle();let e=document.getElementById('simHud');if(!e){e=document.createElement('div');e.id='simHud';e.onclick=open;e.title='Wohlbefinden antippen für Details';document.body.appendChild(e)}let n=S.needs,chip=(icon,name,v)=>'<span class="needChip631 '+(v<25?'low':'')+'" title="'+name+'"><span>'+icon+'</span><span class="needName631">'+name+'</span><b>'+Math.round(v)+'</b></span>';e.innerHTML='<span class="needScore631">❤️ '+S.wellness+'%</span>'+chip('🍴','Essen',n.hunger)+chip('🥤','Trinken',n.durst)+chip('⚡','Energie',n.energie)+chip('🚿','Hygiene',n.hygiene)}
+function hud(){hudStyle();let e=document.getElementById('simHud');if(!e){e=document.createElement('div');e.id='simHud';e.onclick=x=>{x.stopPropagation();open()};e.setAttribute('role','button');e.tabIndex=0;e.addEventListener('keydown',x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();open()}});e.title='Wohlbefinden antippen für Details';document.body.appendChild(e);syncCompactLayout(e)}e.setAttribute('aria-label','Wohlbefinden: '+S.wellness+' Prozent. Details öffnen.');let n=S.needs,chip=(icon,name,v)=>'<span class="needChip631 '+(v<25?'low':'')+'" title="'+name+'"><span>'+icon+'</span><span class="needName631">'+name+'</span><b>'+Math.round(v)+'</b></span>';e.innerHTML='<span class="needScore631">❤️ '+S.wellness+'%</span>'+chip('🍴','Essen',n.hunger)+chip('🥤','Trinken',n.durst)+chip('⚡','Energie',n.energie)+chip('🚿','Hygiene',n.hygiene)}
+const compact=matchMedia('(orientation:landscape) and (max-height:520px) and (any-pointer:coarse)');
+function syncCompactLayout(sim=document.getElementById('simHud')){
+ const hud=document.getElementById('hud'),menu=document.getElementById('luxMenu'),life=document.getElementById('lifeHud');
+ if(sim&&hud)(compact.matches?hud:document.body).appendChild(sim);
+ if(life&&menu)(compact.matches?menu:document.body).appendChild(life);
+}
+compact.addEventListener?.('change',()=>syncCompactLayout());
+setTimeout(()=>syncCompactLayout(),1600);
 function warn(){let n=S.needs,now=Date.now();if(now-lastNotice<15000)return;let msg=n.durst<20?'Du bist sehr durstig.':n.hunger<20?'Du solltest etwas essen.':n.energie<20?'Du brauchst Schlaf.':n.hygiene<20?'Du solltest duschen.':null;if(msg){lastNotice=now;let b=document.getElementById('needsWarn631');if(!b){b=document.createElement('div');b.id='needsWarn631';document.body.appendChild(b)}b.textContent=msg;b.style.display='block';setTimeout(()=>b.style.display='none',3500)}}
 function advance(){let tm=totalMinute();if(tm==null)return;if(S.lastGameMinute==null){S.lastGameMinute=tm;save();return}let dm=Math.max(0,Math.min(180,tm-S.lastGameMinute));if(!dm)return;S.lastGameMinute=tm;let n=S.needs;n.hunger=clamp(n.hunger-dm*.065);n.durst=clamp(n.durst-dm*.085);n.energie=clamp(n.energie-dm*.043);n.hygiene=clamp(n.hygiene-dm*.022);recompute();warn();hud();save()}
 function act(k,cost){if(cost){let cash=window.LuxLife?.state?.cash||0;if(cash<cost){alert('Nicht genug Privatgeld.');return false}LuxLife.addExpense(cost)}S.needs[k]=100;recompute();save();hud();return true}
