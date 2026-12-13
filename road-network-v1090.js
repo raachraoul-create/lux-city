@@ -9,6 +9,28 @@ function init(W){
  const root=new T.Group();root.name='LuxRoadNetwork1090';S.add(root);
  const M=(c,r=.88,m=.02,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
  const asphalt=M(0x303438,.94,.018),motorAsphalt=M(0x282d31,.91,.025),walk=M(0xb9b7b0,.94,.01),curb=M(0xbfc0bb,.88,.04),white=M(0xefede6,.68,.02),amber=M(0xdab54c,.68,.02),barrier=M(0x8f969a,.35,.54),grass=M(0x557348,.98,.01);
+ // Shared texture sheets: the active curved roads do not have a legacy .mesh record.
+ let textureSeed=0x491ec5;
+ function rand(){textureSeed=(Math.imul(textureSeed,1664525)+1013904223)>>>0;return textureSeed/4294967296}
+ function pavement(kind){
+   const n=256,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d',{alpha:false});
+   ctx.fillStyle=kind==='walk'?'#d9d4c8':'#bcbdbd';ctx.fillRect(0,0,n,n);
+   for(let i=0;i<6200;i++){const shade=rand()>.48?238:72;ctx.fillStyle='rgba('+shade+','+shade+','+shade+','+(rand()*.16)+')';ctx.fillRect(rand()*n,rand()*n,.6+rand()*1.7,.6+rand()*1.7)}
+   if(kind==='walk'){
+     ctx.strokeStyle='#99958b';ctx.lineWidth=1.6;
+     for(let j=0;j<=8;j++){const y=j*32;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(n,y);for(let x=(j%2)*16;x<=n;x+=32){ctx.moveTo(x,y);ctx.lineTo(x,y+32)}ctx.stroke()}
+   }else{
+     for(let i=0;i<21;i++){let x=rand()*n,z=rand()*n;ctx.fillStyle='rgba(62,64,66,.035)';ctx.fillRect(x,z,3+rand()*18,10+rand()*52)}
+   }
+   const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
+   tex.anisotropy=Math.min(mobile?2:6,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
+   return tex;
+ }
+ const aggregate=pavement('road'),paving=pavement('walk');
+ asphalt.color.setHex(0x565c62);asphalt.map=aggregate;
+ motorAsphalt.color.setHex(0x454c54);motorAsphalt.map=aggregate;
+ walk.map=paving;curb.color.setHex(0xd0c8b9);
+ W.roadSurfaceMaterials=[asphalt,motorAsphalt];
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
  const roadPaths=[],trafficRoutes=[],junctions=[[-125,-132],[0,-132],[123,-126],[-125,132],[0,132],[124,137],[0,-315],[0,315]];
  function sample(ctrl,closed=false,step=5){
@@ -24,13 +46,15 @@ function init(W){
    return pts.map((p,i)=>{let a=i===0&&!closed?pts[0]:pts[(i-1+pts.length)%pts.length],b=i===pts.length-1&&!closed?pts[pts.length-1]:pts[(i+1)%pts.length],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1;return[p[0]+dz/d*off,p[1]-dx/d*off]})
  }
  function ribbon(pts,width,mat,y=.085,closed=false,parent=root){
-   const vs=[],idx=[],n=pts.length;
+   const vs=[],idx=[],uv=[],n=pts.length;
    for(let i=0;i<n;i++){
      let a=i===0&&!closed?pts[0]:pts[(i-1+n)%n],b=i===n-1&&!closed?pts[n-1]:pts[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1,nx=dz/d,nz=-dx/d;
      vs.push(pts[i][0]+nx*width/2,y,pts[i][1]+nz*width/2,pts[i][0]-nx*width/2,y,pts[i][1]-nz*width/2)
    }
+   const tile=mat===walk?2.45:5.2;
+   for(let i=0;i<vs.length;i+=3)uv.push(vs[i]/tile,vs[i+2]/tile);
    const segs=closed?n:n-1;for(let i=0;i<segs;i++){let j=(i+1)%n,a=i*2,b=j*2;idx.push(a,a+1,b+1,a,b+1,b)}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.setIndex(idx);g.computeVertexNormals();const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=false;parent.add(o);return o
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=false;parent.add(o);return o
  }
  // Batch all markings from one road into a single indexed mesh instead of thousands of tiny box meshes.
  function markSegments(pts,off=0,dashed=true,closed=false,mat=white,width=.11){
@@ -95,7 +119,11 @@ function init(W){
  const barrierPts=offsetPath(mw,0,true);for(let i=0;i<barrierPts.length;i+=(mobile?5:3)){let p=barrierPts[i],n=normalAt(barrierPts,i),g=A(new T.BoxGeometry(.15,.45,2.1),barrier,p[0],.32,p[1]);let j=barrierPts[(i+1)%barrierPts.length];g.rotation.y=Math.atan2(j[0]-p[0],j[1]-p[1])}
 
  // Nur echte Kreuzungsflächen; keine zufälligen Zebrastreifen.
- for(const [x,z] of junctions){let p=A(new T.CircleGeometry(8.3,24),asphalt,x,.125,z);p.rotation.x=-Math.PI/2}
+ for(const [x,z] of junctions){
+   const geometry=new T.CircleGeometry(8.3,24),positions=geometry.attributes.position,uv=geometry.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(x+positions.getX(i))/5.2,(z-positions.getY(i))/5.2);
+   let p=A(geometry,asphalt,x,.125,z);p.rotation.x=-Math.PI/2;
+ }
 
  // Verkehrsrouten: rechter Fahrstreifen je Fahrtrichtung.
  function addLoop(ctrl,speed,kind,lane=2.15){

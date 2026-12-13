@@ -6,7 +6,7 @@ function init(car){
  function rebuild(){
    let v=window.LuxVehicles?.activeVehicle;if(!v)return;let ns=[v.id,v.bodyStyle,v.colorHex].join('|');if(ns===sig)return;sig=ns;
    let old=car.getObjectByName('PlayerModelStyle1130');if(old){car.remove(old);old.traverse?.(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.()})}
-   let g=new T.Group();g.name='PlayerModelStyle1130';car.add(g),hex=Number(v.colorHex??0xf4f4f1),paint=M(hex,.20,.38);
+   const g=new T.Group(),hex=Number(v.colorHex??0xf4f4f1),paint=M(hex,.20,.38);g.name='PlayerModelStyle1130';car.add(g);
    const A=(geo,mat,x,y,z)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;g.add(o);return o},style=v.bodyStyle||v.type;
    if(style==='sport'){
      A(new T.BoxGeometry(1.12,.055,.28),dark,0,.93,2.28);A(new T.BoxGeometry(.055,.22,.06),dark,-.43,.82,2.18);A(new T.BoxGeometry(.055,.22,.06),dark,.43,.82,2.18);

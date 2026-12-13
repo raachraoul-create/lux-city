@@ -55,7 +55,7 @@ function safeDriverExit(){
 let originalEnter=enter;
 enter=function(){
   if(window.LuxHomes520?.inside)return;
-  let was=driving,d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);
+  car.userData.brakeLight=false;let was=driving,d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);
   if(!driving){if(d>3.6)return;if(!canDrive())return alert((fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0;steer=0}
   else{driving=false;speed=0;steer=0;W.player.visible=true;safeDriverExit();W.yaw=car.rotation.y}
 };
@@ -85,7 +85,7 @@ W.registerTick(dt=>{
     if(th<0&&stuckFrames>=2)recover(-1);
     else if(th>0&&stuckFrames>=5)recover(1)
   }else if(moved>.01)stuckFrames=0;
-  let braking=(th<0&&speed>0)||(th>0&&speed<0)||Math.abs(speed)<.10;
+  let braking=(th<0&&speed>.10)||(th>0&&speed<-.10)||res.hit;car.userData.brakeLight=braking;
   for(let l of rears)l.material.emissiveIntensity=braking?2.2:.38;
   for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)

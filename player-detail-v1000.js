@@ -9,6 +9,13 @@ function init(p,cfg){
  const M=(c,r=.58,m=.03,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
  const shirt=P(shirtC,.76),shirtDark=P(new T.Color(shirtC).multiplyScalar(.72),.80),pants=P(pantsC,.82),dark=M(0x171a1c,.48,.12),metal=M(0x9da2a4,.25,.62),skin=P(skinC,.48),hair=P(hairC,.66),white=M(0xf4f3ed,.52),glass=M(0xddeeff,.18,.10,0xffffff,.05);
  const A=(g,m,x,y,z,parent=p)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;parent.add(o);return o};
+ // Woven fabric relief under light, one small shared procedural texture.
+ const fabricCanvas=document.createElement('canvas');fabricCanvas.width=fabricCanvas.height=64;
+ const fx=fabricCanvas.getContext('2d');fx.fillStyle='#777';fx.fillRect(0,0,64,64);
+ for(let y=0;y<64;y+=2)for(let x=(y%4)/2;x<64;x+=2){fx.fillStyle=(x+y)%3===0?'#aaa':'#888';fx.fillRect(x,y,1,1)}
+ const weave=new T.CanvasTexture(fabricCanvas);weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(10,12);
+ const clothed=new Set([parts.chest?.material,parts.abdomen?.material,parts.pelvis?.material]);
+ for(const m of clothed)if(m){m.bumpMap=weave;m.bumpScale=.011;m.needsUpdate=true}
  // Clothing construction lines / jacket depth
  A(new T.BoxGeometry(.34,.018,.025),shirtDark,0,1.02,.151);
  A(new T.BoxGeometry(.014,.38,.018),shirtDark,0,1.37,.158);

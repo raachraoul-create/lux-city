@@ -68,6 +68,19 @@ function init(W){
   const lampBulb=new T.MeshStandardMaterial({color:0xffe1a7,roughness:.28,emissive:0xffc35f,emissiveIntensity:.25});
   const nightLights=[];
 
+  // Fit roof eaves to the real footprint instead of a square cone on rectangular houses.
+  function hipRoof(w,d,rise,material){
+    const swapped=d>w;
+    const x=(Math.max(w,d)+.72)/2,z=(Math.min(w,d)+.72)/2,ridge=Math.max(.08,(x-z)*.88);
+    const points=[[-x,0,-z],[x,0,-z],[x,0,z],[-x,0,z],[-ridge,rise,0],[ridge,rise,0]];
+    const triangles=[[0,4,5],[0,5,1],[1,5,2],[2,5,4],[2,4,3],[3,4,0]];
+    const ps=[],uv=[];
+    for(const face of triangles)for(const i of swapped?[face[0],face[2],face[1]]:face){
+      const p=points[i];ps.push(...(swapped?[p[2],p[1],p[0]]:p));uv.push((p[0]+x)/(2*x),(p[2]+z)/(2*z));
+    }
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(ps,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+    return new T.Mesh(geo,material);
+  }
   // High-detail re-skin for the original playable houses. Collision remains untouched.
   function reskinHouse(site,i){
     if(!site)return;const {x,z,w,d,h,rot=0,style=0}=site,g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
@@ -93,7 +106,11 @@ function init(W){
     if(i%5===1){add(new T.BoxGeometry(3.3,2.2,.12),mat(0x62686a,.66,.18),w*.26,1.15,front+.16,g);for(let yy=.45;yy<2.0;yy+=.42)add(new T.BoxGeometry(3.0,.045,.04),darkTrim,w*.26,yy,front+.24,g)}
     // Roof overlay with textured tiles, fascia and chimney cap.
     const rm=new T.MeshStandardMaterial({map:cloneTex(roofTex[i%roofTex.length],4,3),color:0xffffff,roughness:.89});
-    if(style===2){add(new T.BoxGeometry(w+.62,.52,d+.62),rm,0,h+.25,0,g)}else{const rr=add(new T.ConeGeometry(Math.max(w,d)*.73,style===1?3.7:4.7,4),rm,0,h+(style===1?1.86:2.36),0,g);rr.rotation.y=Math.PI/4}
+    if(style===2){add(new T.BoxGeometry(w+.62,.52,d+.62),rm,0,h+.25,0,g)}else{
+      const roof=hipRoof(w,d,style===1?2.80:3.60,rm);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof);
+      if(site.legacyHip)site.legacyHip.visible=false;
+      add(new T.BoxGeometry(w+.72,.13,.10),darkTrim,0,h+.03,-d/2-.31,g);
+    }
     add(new T.BoxGeometry(w+.65,.14,.22),darkTrim,0,h+.06,front+.02,g);
     if(i%3!==1){add(new T.BoxGeometry(.78,1.65,.82),mat(0x836858,.91),w*.27,h+.86,-d*.18,g);add(new T.BoxGeometry(.96,.14,1.02),darkTrim,w*.27,h+1.72,-d*.18,g)}
     // Garden / façade grounding.
@@ -126,7 +143,7 @@ function init(W){
     const wm=new T.MeshStandardMaterial({map:cloneTex(plaster[i%plaster.length],3.2,2.6),color:0xffffff,roughness:.86});
     add(new T.BoxGeometry(w,h,d),wm,0,h/2,0,g);add(new T.BoxGeometry(w+.30,.36,d+.30),mat(0x8e8b84,.9),0,.18,0,g);
     const rm=new T.MeshStandardMaterial({map:cloneTex(roofTex[i%roofTex.length],4,3),color:0xffffff,roughness:.88});
-    if(i%4===2){add(new T.BoxGeometry(w+.55,.48,d+.55),rm,0,h+.24,0,g)}else{const r=add(new T.ConeGeometry(Math.max(w,d)*.74,3.8+(i%2)*.65,4),rm,0,h+1.95,0,g);r.rotation.y=Math.PI/4}
+    if(i%4===2){add(new T.BoxGeometry(w+.55,.48,d+.55),rm,0,h+.24,0,g)}else{const roof=hipRoof(w,d,2.95+(i%2)*.55,rm);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof)}
     for(const sx of[-1,1])add(new T.BoxGeometry(.19,h,.19),trimM,sx*(w/2+.05),h/2,front-.05,g);
     const ys=h>8.2?[2.1,4.45,6.75]:[2.1,4.45];for(const yy of ys){for(const xx of[-w*.30,0,w*.30]){if(yy<2.5&&Math.abs(xx)<.3)continue;add(new T.BoxGeometry(1.55,1.24,.08),trimM,xx,yy,front+.07,g);add(new T.BoxGeometry(1.38,1.08,.10),glass,xx,yy,front+.135,g);const gl=add(new T.BoxGeometry(1.18,.88,.02),windowGlow,xx,yy,front+.205,g);gl.castShadow=false;nightLights.push(gl);add(new T.BoxGeometry(.045,1.10,.12),darkTrim,xx,yy,front+.205,g);add(new T.BoxGeometry(1.40,.045,.12),darkTrim,xx,yy,front+.205,g)}}
     add(new T.BoxGeometry(1.85,2.75,.15),woodM,0,1.38,front+.17,g);add(new T.BoxGeometry(2.6,.13,1.0),mat(0xb5afa5,.91),0,.07,front+.55,g);
