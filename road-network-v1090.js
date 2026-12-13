@@ -146,7 +146,8 @@ function init(W){
 
  // Verkehrsrouten: rechter Fahrstreifen je Fahrtrichtung.
  function addLoop(c,speed,kind,lane=2.15){
-   const f=offsetPath(c,lane,true),b=offsetPath([...c].reverse(),lane,true);
+   // Game +Z forward means screen-right is (-dz,+dx), the opposite of offsetPath's normal.
+   const f=offsetPath(c,-lane,true),b=offsetPath([...c].reverse(),-lane,true);
    trafficRoutes.push({points:f,speed,kind},{points:b,speed,kind})
  }
  // Build turns at the actual intersections, not a smoothed rectangle through the lots.

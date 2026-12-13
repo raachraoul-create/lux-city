@@ -1,11 +1,45 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);const S=LuxWorld.scene,M=(c,r=.55,m=.25)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-function pole(g,h=2.5){let p=new T.Mesh(new T.CylinderGeometry(.045,.06,h,8),M(0x70777b,.4,.62));p.position.y=h/2;g.add(p)}
-function tex(text,bg,fg,border,shape='rect'){let c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,256,256);if(shape==='circle'){x.fillStyle=border;x.beginPath();x.arc(128,128,110,0,Math.PI*2);x.fill();x.fillStyle=bg;x.beginPath();x.arc(128,128,89,0,Math.PI*2);x.fill()}else{x.fillStyle=border;x.fillRect(18,18,220,220);x.fillStyle=bg;x.fillRect(28,28,200,200)}x.fillStyle=fg;x.font='bold 64px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,128);return new T.CanvasTexture(c)}
-function sign(text,x,z,rot=0,type='direction'){let g=new T.Group();pole(g);let shape=type==='speed'?'circle':'rect',map=type==='speed'?tex(text,'#fff','#111','#d3262d','circle'):tex(text,'#285f96','#fff','#fff'),p=new T.Mesh(new T.PlaneGeometry(type==='speed'?1.05:1.65,type==='speed'?1.05:1.05),new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true}));p.position.set(0,2.25,.03);g.add(p);g.position.set(x,0,z);g.rotation.y=rot;S.add(g)}
-function stop(x,z,rot=0){let g=new T.Group();pole(g);let sh=new T.CylinderGeometry(.55,.55,.05,8);let p=new T.Mesh(sh,M(0xc9292f,.35));p.rotation.x=Math.PI/2;p.position.set(0,2.25,.03);g.add(p);let t=new T.Mesh(new T.PlaneGeometry(.72,.25),new T.MeshBasicMaterial({map:tex('STOP','#c9292f','#fff','#c9292f'),transparent:true,side:T.DoubleSide}));t.position.set(0,2.25,.07);g.add(t);g.position.set(x,0,z);g.rotation.y=rot;S.add(g)}
-function bus(x,z,rot=0){let g=new T.Group();pole(g,2.7);let p=new T.Mesh(new T.CircleGeometry(.48,28),M(0xf2d22c,.45));p.position.set(0,2.42,.04);g.add(p);let t=new T.Mesh(new T.PlaneGeometry(.55,.3),new T.MeshBasicMaterial({map:tex('H','#f2d22c','#2862a0','#f2d22c'),transparent:true,side:T.DoubleSide}));t.position.set(0,2.42,.07);g.add(t);g.position.set(x,0,z);g.rotation.y=rot;S.add(g)}
-for(let p of[[-8,-270,0],[8,270,Math.PI],[-132,-210,0],[-118,210,Math.PI],[118,-210,0],[132,210,Math.PI]])sign('30',...p,'speed');
-sign('CENTRE',-20,-151,0);sign('INDUSTRIE',20,151,Math.PI);sign('HÔPITAL',-180,-80,Math.PI/2);
-for(let p of[[-14,-220,0],[14,218,Math.PI],[-132,-70,0],[132,70,Math.PI]])bus(...p);
-for(let p of[[-18,-92,0],[18,92,Math.PI],[-143,33,Math.PI/2]])stop(...p);
-window.LuxStreetSigns590=window.LuxStreetSigns710={active:true,communeSignRemoved:true}},360);
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {signedVerge,lineOne} from './transit-route-v1154.js';
+const q=setInterval(()=>{
+ const W=window.LuxWorld,N=window.LuxRoadNetwork1200;
+ if(!W?.scene||!N?.roadPaths)return;
+ clearInterval(q);
+ const root=new T.Group();root.name='LuxRoadsideSigns';W.scene.add(root);
+ const poleMat=new T.MeshStandardMaterial({color:0x70777b,roughness:.44,metalness:.48});
+ const poles=new T.CylinderGeometry(.045,.06,2.4,8),circleBack=new T.CircleGeometry(.35,20),backMat=new T.MeshStandardMaterial({color:0x9ca5aa,roughness:.72,metalness:.2});
+ function texture(label,type){
+  const c=document.createElement('canvas');c.width=384;c.height=type==='speed'?384:144;const x=c.getContext('2d');
+  if(type==='speed'){
+   x.beginPath();x.arc(192,192,172,0,Math.PI*2);x.fillStyle='#bd1d2c';x.fill();
+   x.beginPath();x.arc(192,192,140,0,Math.PI*2);x.fillStyle='#fff';x.fill();
+   x.font='bold 142px Arial';x.fillStyle='#111';
+  }else{
+   x.fillStyle=type==='stop'?'#146283':'#18426d';x.fillRect(4,4,c.width-8,c.height-8);
+   x.strokeStyle='#e3f6ff';x.lineWidth=7;x.strokeRect(7,7,c.width-14,c.height-14);
+   x.font=type==='stop'?'bold 36px Arial':'bold 48px Arial';x.fillStyle='#fff';
+  }
+  x.textAlign='center';x.textBaseline='middle';x.fillText(label,c.width/2,c.height/2,c.width-45);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
+ }
+ const mats=new Map();
+ function mount(label,type,p){
+  if(!p)return;
+  const g=new T.Group();g.name='Roadside:'+label;root.add(g);g.position.set(p.x,0,p.z);g.rotation.y=p.yaw;
+  const pole=new T.Mesh(poles,poleMat);pole.position.y=1.2;g.add(pole);
+  const key=type+':'+label;
+  if(!mats.has(key))mats.set(key,new T.MeshBasicMaterial({map:texture(label,type),side:T.FrontSide,transparent:true}));
+  const face=new T.Mesh(new T.PlaneGeometry(type==='speed'?.78:1.55,type==='speed'?.78:.58),mats.get(key));face.position.set(0,2.14,.055);g.add(face);
+  const back=new T.Mesh(type==='speed'?circleBack:face.geometry,backMat);back.rotation.y=Math.PI;back.position.set(0,2.14,.047);g.add(back);
+ }
+ const roads=N.roadPaths,road=name=>roads.find(r=>r.name===name);
+ for(const [name,x,z,d] of [
+  ['hauptstrasse',0,-255,1],['hauptstrasse',0,255,-1],
+  ['weststrasse',-125,-214,1],['weststrasse',-125,214,-1],
+  ['oststrasse',125,-214,1],['oststrasse',125,214,-1]
+ ])mount('30','speed',signedVerge(road(name),x,z,d));
+ mount('↑ CENTRE','direction',signedVerge(road('hauptstrasse'),0,-155,1));
+ mount('↑ CENTRE','direction',signedVerge(road('hauptstrasse'),0,157,-1));
+ for(const s of lineOne(road('hauptstrasse')).stops)
+   mount('H · 1  '+s.name,'stop',{x:s.platformX,z:s.platformZ,yaw:s.heading+Math.PI});
+ window.LuxStreetSigns590=window.LuxStreetSigns710={active:true,communeSignRemoved:true,root};
+},360);
