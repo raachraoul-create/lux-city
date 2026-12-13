@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('player-car-v840.js','utf8');
+const houses=[{x:0,z:0,w:11,d:9,rot:0},{x:100,z:0,w:11,d:9,rot:Math.PI/2}];
+const W={houseSites:houses,onRoad:(x,z)=>z>11};
+const guard=vm.runInNewContext(source.slice(source.indexOf('function gardenInterior('),source.indexOf('function freeAt('))+'\ngardenGuard',{W});
+assert.equal(guard(-10,0,.8)(-8.6,0),true,'garden side fence');
+assert.equal(guard(0,-10,.8)(0,-7.8),true,'garden rear fence');
+assert.equal(guard(5,9,.8)(5,7.8),true,'front fence beside drive');
+assert.equal(guard(0,9,.8)(0,7),false,'paved central entrance remains open');
+assert.equal(guard(0,9,.8)(0,5),false,'paved central drive inside gate remains open');
+assert.equal(guard(0,9,.8)(0,2),true,'drive cannot run through house');
+assert.equal(guard(-4,0,.8)(-8.6,0),false,'car inside legacy garden can exit');
+assert.equal(guard(109,5,.8)(107.8,5),true,'rotation of fenced lot');
+assert.equal(guard(109,0,.8)(107,0),false,'rotation of driveway');
+assert.equal(guard(0,14,.8)(0,12),false,'public roads remain open');
+console.log('PASS: garden sides, rear, front, driveway, legacy save egress, rotation, roads');

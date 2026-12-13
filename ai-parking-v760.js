@@ -1,6 +1,14 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-let q=setInterval(()=>{if(!window.LuxWorld?.cars?.length||!window.LuxTraffic720||!(window.LuxParking750||window.LuxParking740)?.slots||!window.LuxLife)return;clearInterval(q);init()},650);
+let q=setInterval(()=>{if(!window.LuxWorld?.cars?.length||!window.LuxRoadNetwork1200?.trafficRoutes?.length||!window.LuxTraffic720||!(window.LuxParking750||window.LuxParking740)?.slots||!window.LuxLife)return;clearInterval(q);init()},650);
 function init(){
+ // Legacy commuting routes used a straight rectangular street grid and could
+ // cut through private lawns. Keep these cars in normal lane traffic until
+ // parking can route using actual connected streets and legal entrances.
+ if(window.LuxRoadNetwork1200?.trafficRoutes?.length){
+   window.LuxAIParking760=window.LuxAIParking761=window.LuxAIParking770={version:'7.7.1',managed:[],plans:[],mode:'lanes'};
+   return;
+ }
+
  const W=LuxWorld,C=window.LuxCollision500||window.LuxCollision471,P=window.LuxParking750||window.LuxParking740,managed=[],plans=[];
  function nearestRoad(x,z){let best=null;for(let r of W.roads){let hx=r.l/2,hz=r.w/2,px=Math.max(r.x-hx,Math.min(r.x+hx,x)),pz=Math.max(r.z-hz,Math.min(r.z+hz,z)),d=Math.hypot(px-x,pz-z);if(!best||d<best.d)best={r,px,pz,d,hx,hz}}return best}
  function dest(x,z,rot,label,type){let n=nearestRoad(x,z);if(!n)return null;return{label,x,z,rot:rot||0,type,road:[n.px,n.pz],base:{x:n.r.x,z:n.r.z}}}

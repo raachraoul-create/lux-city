@@ -126,13 +126,36 @@ function init(W){
  }
 
  // Verkehrsrouten: rechter Fahrstreifen je Fahrtrichtung.
- function addLoop(ctrl,speed,kind,lane=2.15){
-   let c=sample(ctrl,true,4.5),f=offsetPath(c,lane,true),rev=[...c].reverse(),b=offsetPath(rev,lane,true);
+ function addLoop(c,speed,kind,lane=2.15){
+   const f=offsetPath(c,lane,true),b=offsetPath([...c].reverse(),lane,true);
    trafficRoutes.push({points:f,speed,kind},{points:b,speed,kind})
  }
- addLoop([[0,-130],[0,132],[124,137],[125,-126]],5.3,'city');
- addLoop([[0,-130],[0,132],[-125,132],[-125,-132]],5.2,'city');
- addLoop(ringCtrl,6.3,'ring',2.25);
+ // Build turns at the actual intersections, not a smoothed rectangle through the lots.
+ function junction(a,b){
+   const cross=(x,z,u,v)=>x*v-z*u;
+   for(let i=0;i<a.length-1;i++)for(let j=0;j<b.length-1;j++){
+     const [x,z]=a[i],[u,v]=b[j],dx=a[i+1][0]-x,dz=a[i+1][1]-z,ex=b[j+1][0]-u,ez=b[j+1][1]-v;
+     const den=cross(dx,dz,ex,ez);if(Math.abs(den)<1e-8)continue;
+     const t=cross(u-x,v-z,ex,ez)/den,k=cross(u-x,v-z,dx,dz)/den;
+     if(t>=0&&t<=1&&k>=0&&k<=1)return {a:i+t,b:j+k,pt:[x+t*dx,z+t*dz]};
+   }
+   return null;
+ }
+ function cityLoop(side){
+   const loop=[mainNS,northEW,side,southEW],joins=loop.map((r,i)=>junction(r,loop[(i+1)%loop.length]));
+   if(joins.some(j=>!j))return null;
+   const points=[];
+   for(let i=0;i<loop.length;i++){
+     const prev=joins[(i+loop.length-1)%loop.length],next=joins[i],r=loop[i];
+     const pair=r.slice(Math.floor(Math.min(prev.b,next.a))+1,Math.ceil(Math.max(prev.b,next.a)));
+     points.push(prev.pt,...(prev.b<next.a?pair:pair.reverse()));
+   }
+   return points.filter((p,i)=>!i||Math.hypot(p[0]-points[i-1][0],p[1]-points[i-1][1])>.04);
+ }
+ for(const [side,speed] of [[eastNS,5.3],[westNS,5.2]]){
+   const points=cityLoop(side);if(points)addLoop(points,speed,'city');
+ }
+ addLoop(ring,6.3,'ring',2.25);
  // Autobahn: zwei Spuren pro Richtung.
  const mwRev=[...mw].reverse();
  for(const off of[3.0,6.35])trafficRoutes.push({points:offsetPath(mw,off,true),speed:9.2+(off>5?0.7:0),kind:'motorway'});

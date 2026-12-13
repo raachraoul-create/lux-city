@@ -1,10 +1,11 @@
 {
-  "version": "11.5.1",
+  "version": "11.5.2",
   "released_at": "2026-12-13",
-  "title": "Straßen, Häuser und Fahrzeuge",
+  "title": "Kompaktere Karte, bessere Fahrwege",
   "notes": [
-    "Echte Oberflächen für Kurvenstraßen und Gehwege, passendere Walmdächer und feinere Stoffdetails.",
-    "Fahrzeugvarianten und Bremslichtanzeige korrigiert. Charakter-Editor, Straßenschilder und Wetter reagieren wieder ohne JavaScript-Fehler.",
-    "Stabileres Glas ohne zusätzliche Vollbild-Berechnung. Anmeldung, Spielstände, Steuerung und Kartenlayout bleiben unverändert."
+    "Kleinere Minikarte im Handy-Querformat. Die große Stadtkarte bleibt per Fingertipp erreichbar.",
+    "Stadtverkehr folgt den Kurven und Kreuzungen der sichtbaren Straßen.",
+    "Zäune halten Spielerfahrzeuge von privaten Gärten ab. Markierte Zufahrten bleiben offen.",
+    "Automatische private Parkfahrten bleiben vorerst aus, um Abkürzungen durch Grundstücke zu verhindern."
   ]
 }
