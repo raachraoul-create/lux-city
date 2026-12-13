@@ -84,19 +84,7 @@ function init(W){
     wetMats.push(rd.mesh.material);
   }
 
-  // Core-city crosswalks and tactile curb ramps.
-  function crossing(x,z,rot=0){
-    const g=new T.Group();g.position.set(x,.132,z);g.rotation.y=rot;root.add(g);
-    for(let i=-4;i<=4;i++)A(new T.BoxGeometry(.46,.024,5.8),paint,i*.72,0,0,g).castShadow=false;
-    for(const sx of[-1,1]){
-      const ramp=A(new T.BoxGeometry(2.6,.055,1.35),concrete,sx*7.35,.01,0,g);ramp.castShadow=false;
-      for(let ix=-4;ix<=4;ix++)for(let iz=-1;iz<=1;iz++){
-        const dot=A(new T.CylinderGeometry(.035,.035,.018,7),yellow,sx*7.35+ix*.20,.055,iz*.22,g);
-        dot.castShadow=false;
-      }
-    }
-  }
-  for(const p of [[0,135,0],[0,-135,0],[-125,0,Math.PI/2],[125,0,Math.PI/2]])crossing(...p);
+  // Crossings and curb ramps are generated once by city-life from the actual road curves.
 
   // Manholes and subtle road patching break up large flat asphalt areas.
   const patchM=M(0x282d30,.92,.02);
