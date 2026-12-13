@@ -1,10 +1,9 @@
 {
-  "version": "11.5.5",
+  "version": "11.5.6",
   "released_at": "2026-12-14",
-  "title": "Übersichtlicheres Handy-HUD und schnellerer Kartenaufbau",
+  "title": "Weniger Grafikaufwand für Gebäudedetails",
   "notes": [
-    "Menü, Geld und Wohlbefinden sind im Handy-Querformat gut lesbar. Die Detailwerte bleiben per Tipp erreichbar.",
-    "Die Minikarte verwendet eine feste Straßengeometrie. Sie baut nicht mehr Tausende Straßenelemente neu, wenn du dich bewegst.",
-    "Linie 1, Fahrgastwechsel, neue Übergänge und Ampelpositionen aus den vorherigen Aktualisierungen bleiben erhalten."
+    "Die Grafik fasst kleinere Fassadendetails pro Gebäude zusammen. Form, Materialien und durchsichtige Scheiben bleiben erhalten.",
+    "Ampeln, Zebrastreifen, Buslinie, Steuerung und Handy-Anzeige bleiben unverändert."
   ]
 }

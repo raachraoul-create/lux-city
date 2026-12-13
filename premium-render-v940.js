@@ -1,3 +1,4 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.player)return;clearInterval(q);init(window.LuxWorld)},220);
@@ -18,7 +19,7 @@ function init(W){
     W.sun.shadow.camera.updateProjectionMatrix();
   }
 
-  let seed=940271;
+  let seed=940271,batchedMeshes=0;
   const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const M=(c,r=.72,m=.02,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
   const A=(g,m,x,y,z,p=root)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
@@ -88,6 +89,7 @@ function init(W){
       for(let xx=-w*.46;xx<=w*.46;xx+=1.35)A(new T.BoxGeometry(.10,.78,.10),wood,xx,.39,front+2.45,g);
       A(new T.BoxGeometry(w*.92,.08,.08),wood,0,.68,front+2.45,g);
     }
+    batchedMeshes+=batchStaticDetails(T,g);
   }
   (W.houseSites||[]).forEach(facade);
 
@@ -124,6 +126,7 @@ function init(W){
     if(i%2===1)for(const xx of[-w*.22,w*.22]){const p=A(new T.BoxGeometry(2.4,.09,1.3),M(0x23394c,.18,.58),xx,h+.46,0,g);p.rotation.x=-.18}
     for(const xx of[-w*.30,0,w*.30])A(new T.CylinderGeometry(.16,.19,.82,10),metal,xx,h+.42,-d*.18,g);
     if(W.obstacles)W.obstacles.push({x,z,r:Math.max(w,d)*.52});
+    batchedMeshes+=batchStaticDetails(T,g);
   }
   const blocks=[
     [-392,-220,Math.PI/2],[-392,-120,Math.PI/2],[-392,-20,Math.PI/2],[-392,80,Math.PI/2],[-392,180,Math.PI/2],
@@ -156,5 +159,5 @@ function init(W){
     for(const m of roadMeshes.map(o=>o.material).filter(Boolean)){m.roughness+=( (rain?.48:.88)-m.roughness)*Math.min(1,dt*.7);if('envMapIntensity' in m)m.envMapIntensity=rain?.58:.22}
   });
 
-  window.LuxPremium940={root,version:'9.4.0',blocks:blocks.length,facades:details.length};
+  window.LuxPremium940={root,version:'9.4.0',blocks:blocks.length,facades:details.length,batchedMeshes};
 }
