@@ -21,6 +21,7 @@ function init(){
  const wetMat=new T.MeshPhysicalMaterial({color:0x8fa6b3,roughness:.08,metalness:.10,transparent:true,opacity:0,clearcoat:1,clearcoatRoughness:.05,depthWrite:false});
  const wetStrips=[];
  for(const rd of W.roads||[]){
+   if(!rd?.mesh||rd.mesh.visible===false)continue;
    const p=rd?.mesh?.geometry?.parameters||{},w=p.width||10,l=p.depth||40;if(l<20)continue;
    let m=new T.Mesh(new T.PlaneGeometry(Math.max(1,w*.42),Math.max(5,l-.8)),wetMat.clone());m.rotation.x=-Math.PI/2;m.position.copy(rd.mesh.position);m.position.y=.137;m.rotation.z=-(rd.mesh.rotation?.y||0);m.visible=false;root.add(m);wetStrips.push(m)
  }

@@ -15,7 +15,7 @@ function init(){
  for(const x of[-10.2,-6.8,-3.4,3.4,6.8,10.2])A(new T.BoxGeometry(2.8,4.0,.09),glass,x,2.35,front,root);
  A(new T.BoxGeometry(2.9,3.4,.12),dark,0,1.70,front+.03,root);A(new T.BoxGeometry(2.48,2.95,.05),glass,0,1.68,front+.10,root);
  A(new T.BoxGeometry(11.5,.24,1.25),green,0,5.75,front+.50,root);
- function signTex(){let c=document.createElement('canvas');c.width=900;c.height=180,x=c.getContext('2d');x.fillStyle='#356b4c';x.fillRect(0,0,900,180);x.fillStyle='#fff';x.font='900 78px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('LUX MARKT',450,92);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+ function signTex(){let c=document.createElement('canvas');c.width=900;c.height=180;const x=c.getContext('2d');x.fillStyle='#356b4c';x.fillRect(0,0,900,180);x.fillStyle='#fff';x.font='900 78px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('LUX MARKT',450,92);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
  A(new T.PlaneGeometry(10.4,2.0),new T.MeshBasicMaterial({map:signTex(),side:T.DoubleSide}),0,6.25,front+.67,root);
  for(const x of[-9.5,-4.8,0,4.8,9.5]){A(new T.BoxGeometry(.75,.15,.34),warm,x,4.55,front+.32,root);if(!mobile){let l=new T.PointLight(0xffd69a,.22,8,2);l.position.set(x,4.45,front+.55);root.add(l)}}
  // loading/service side

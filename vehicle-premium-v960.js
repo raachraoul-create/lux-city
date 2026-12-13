@@ -60,7 +60,7 @@ function init(W,PC){
   const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');
   ctx.fillStyle='#f4e1a1';ctx.fillRect(0,0,256,64);ctx.fillStyle='#192129';ctx.textAlign='center';ctx.font='bold 36px Arial';ctx.fillText(text,128,46);
   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
-  const m=put(root,new T.PlaneGeometry(.66,.16),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}),0,.51,z);
+  const m=put(root,new T.PlaneGeometry(.66,.16),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}),0,.51,z);m.userData.ownPlate=true;
   return m
  }
  function bodyStyle(car,player){
@@ -70,12 +70,17 @@ function init(W,PC){
   if(!car||car.userData?.emergency500)return;
   const name=player?'PlayerCarPremium960':'VehiclePremium960',body=car.getObjectByName('VehicleBody1200');if(!body)return;
   const cls=bodyStyle(car,player),existing=car.getObjectByName(name);
-  if(existing&&existing.userData.style===cls)return;
-  if(existing){car.remove(existing);for(let i=records.length-1;i>=0;i--)if(records[i].car===car)records.splice(i,1)}
+  const fuel=player?(PC.fuelType||'electric'):car.userData.fuelType;
+  if(existing&&existing.userData.style===cls&&existing.userData.fuel===fuel)return;
+  if(existing){
+   existing.removeFromParent();
+   existing.traverse(o=>{if(o.userData.ownPlate){o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});
+   for(let i=records.length-1;i>=0;i--)if(records[i].car===car)records.splice(i,1);
+  }
   const w=player?1.88:(car.userData.halfW||.94)*2,l=player?4.76:(car.userData.halfL||2.3)*2,paint=body.userData.bodyPaint;
   if(!paint)return;
-  const g=new T.Group();g.name=name;g.userData.style=cls;g.visible=player||Math.hypot(car.position.x-W.player.position.x,car.position.z-W.player.position.z)<near;car.add(g);
-  const front=-l/2-.035,rear=l/2+.035,fuel=player?window.LuxVehicles?.activeVehicle?.fuelType:car.userData.fuelType;
+  const g=new T.Group();g.name=name;g.userData.style=cls;g.userData.fuel=fuel;g.visible=player||Math.hypot(car.position.x-W.player.position.x,car.position.z-W.player.position.z)<near;(player?(PC.visual||car):car).add(g);
+  const front=-l/2-.035,rear=l/2+.035;
   const raised=['suv','crossover','pickup','van'].includes(cls);
   const sporty=['sport','coupe'].includes(cls);
   const family=['wagon','sedan','hatch'].includes(cls);
@@ -85,7 +90,8 @@ function init(W,PC){
   B(g,w*(raised?.86:sporty?.91:.83),.14,.16,paint,0,bumperY,front+.035);
   B(g,w*.75,.12,.13,paint,0,bumperY,rear-.03);
   if(fuel==='electric'){
-    B(g,w*.59,.042,.04,chrome,0,bumperY+.12,front-.055)
+    B(g,w*.61,.037,.04,black,0,bumperY+.12,front-.050);
+    B(g,w*.47,.013,.043,lamp,0,bumperY+.12,front-.071)
   }else{
     B(g,w*(sporty?.62:raised?.51:.46),raised?.23:.14,.065,black,0,bumperY+.035,front-.07);
     const count=variant===2?6:variant===1?4:3;
@@ -154,7 +160,7 @@ function init(W,PC){
     row.paint?.color.setHex(Number(active?.colorHex??0xf4f4f1))
    }
    if(!row.group.visible)continue;
-   const braking=row.player?(PC.driving&&Math.abs(PC.speed)<.25):(row.car.userData.speedNow??1)<.35;
+   const braking=row.player?(PC.driving&&row.car.userData.brakeLight===true):(row.car.userData.speedNow??1)<.35;
    for(const m of row.tailMaterials)m.emissiveIntensity=braking?1.45:night?.46:.17
   }
  });

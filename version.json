@@ -1,14 +1,10 @@
 {
-  "version": "11.5.0",
-  "released_at": "2026-10-16T07:17:00+02:00",
-  "title": "Stadttor-Login mit Lichthebel",
+  "version": "11.5.1",
+  "released_at": "2026-12-13",
+  "title": "Straßen, Häuser und Fahrzeuge",
   "notes": [
-    "Bisherige nächtliche Skyline-Anmeldung durch eine eigene futuristische Zugangshalle ersetzt.",
-    "Ein großer mechanischer Lichthebel öffnet zwei Schiebetore, aktiviert die Beleuchtung und gibt das Login frei.",
-    "Vor Betätigung des Hebels bleiben Login und Registrierung gesperrt; beim Ausschalten wieder gesperrt.",
-    "Nach erfolgreichem Login wird das Licht ausgeschaltet und ein Übergang zum Spiel gezeigt.",
-    "Konten, Hausordnung, Anmeldung, Passwort-Reset, Spielsteuerung und Spielstände bleiben unverändert.",
-    "Responsive Darstellung für PC und mobile Geräte im Querformat; reduziert bewegte Animationen bei entsprechender Systemeinstellung.",
-    "Syntax der neuen Oberfläche geprüft; reale Interaktion mit Login noch nicht überprüft."
+    "Echte Oberflächen für Kurvenstraßen und Gehwege, passendere Walmdächer und feinere Stoffdetails.",
+    "Fahrzeugvarianten und Bremslichtanzeige korrigiert. Charakter-Editor, Straßenschilder und Wetter reagieren wieder ohne JavaScript-Fehler.",
+    "Stabileres Glas ohne zusätzliche Vollbild-Berechnung. Anmeldung, Spielstände, Steuerung und Kartenlayout bleiben unverändert."
   ]
 }

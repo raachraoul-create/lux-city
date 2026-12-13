@@ -72,7 +72,7 @@ function build(W){
 
   // Hair volume with style-specific silhouette.
   const style=cfg.hair||'Kurz';
-  const hc=sph(.160,hair,0,.128,-.004,head,.97,.69,.97);hc.geometry=new T.SphereGeometry(.160,30,20,0,Math.PI*2,0,Math.PI*.58);
+  const hc=A(new T.SphereGeometry(.160,30,20,0,Math.PI*2,0,Math.PI*.58),hair,0,.128,-.004,head);hc.scale.set(.97,.69,.97);
   // Soft hairline and sideburns prevent the hairstyle from reading like a single helmet shape.
   const hairline=A(new T.BoxGeometry(.205,.018,.010),hair,0,.112,.149,head);hairline.rotation.x=-.10;
   for(const sx of[-1,1]){const sideburn=A(new T.BoxGeometry(.018,.070,.016),hair,sx*.132,.060,.112,head);sideburn.rotation.z=-sx*.05}
@@ -83,7 +83,7 @@ function build(W){
     for(let a=0;a<Math.PI*2;a+=Math.PI/10){sph(.039,hair,Math.cos(a)*.125,.118+Math.sin(a*.5)*.020,Math.sin(a)*.115,head)}
   }else if(style==='Undercut'){
     hc.scale.y=.43;A(new T.BoxGeometry(.205,.085,.165),hair,0,.148,-.012,head);
-    for(const sx of[-1,1]){const side=A(new T.BoxGeometry(.025,.090,.13),hair,sx*.145,.085,-.015,head);side.material.transparent=true;side.material.opacity=.56}
+    const fade=hair.clone();fade.color.lerp(skinC,.33);for(const sx of[-1,1]){const side=A(new T.SphereGeometry(.078,14,9),fade,sx*.126,.073,-.015,head);side.scale.set(.23,.90,1.14)}
   }
 
   // Arms, hands and legs with better joints and shoe details.
@@ -107,9 +107,9 @@ function build(W){
   p.userData.limbs=L;p.userData.avatar720=true;p.userData.avatar930=true;p.userData.avatar950=true;p.userData.humanHeight=1.82;p.userData.headRoot950=head;p.userData.lowerArms950=lowerArms;p.userData.lowerLegs950=lowerLegs;p.userData.feet950=feet;p.userData.parts950=parts;
   let prev={x:p.position.x,z:p.position.z},phase=0,idle=0,blink=0,nextBlink=2.1;
   W.registerTick(dt=>{
-    const dx=p.position.x-prev.x,dz=p.position.z-prev.z,sp=Math.hypot(dx,dz)/Math.max(dt,.001);prev={x:p.position.x,z:p.position.z};idle+=dt;phase+=dt*Math.min(10.5,sp*2.42);
+    const dx=p.position.x-prev.x,dz=p.position.z-prev.z,dist=Math.hypot(dx,dz);const sp=p.visible===false||dist>1.8?0:Math.min(11,dist/Math.max(dt,.001));prev={x:p.position.x,z:p.position.z};idle+=dt;phase+=dt*Math.min(10.5,sp*2.42);
     const moving=sp>.16,run=Math.min(1,sp/8.5),breath=Math.sin(idle*1.25)*.0042;
-    parts.chest.scale.y=1+breath;parts.abdomen.scale.y=1+breath*.45;
+    parts.chest.scale.y=1+breath;parts.chest.rotation.x+=((moving?.12*run:0)-parts.chest.rotation.x)*Math.min(1,dt*6);parts.abdomen.scale.y=1+breath*.45;
     const torso=moving?Math.sin(phase)*.012:Math.sin(idle*.64)*.0035;parts.abdomen.rotation.z+=(torso-parts.abdomen.rotation.z)*Math.min(1,dt*5);parts.pelvis.position.y=.83+(moving?Math.abs(Math.sin(phase*2))*.009:Math.sin(idle*.8)*.002);
     parts.pelvis.rotation.y+=((moving?Math.sin(phase)*.024:0)-parts.pelvis.rotation.y)*Math.min(1,dt*6);
     parts.head.position.y=1.80+(moving?Math.abs(Math.sin(phase*2))*.004:breath*.5);const look=moving?0:Math.sin(idle*.26)*.042;parts.head.rotation.y+=(look-parts.head.rotation.y)*Math.min(1,dt*3);parts.head.rotation.z+=((moving?Math.sin(phase)*.005:Math.sin(idle*.41)*.003)-parts.head.rotation.z)*Math.min(1,dt*5);parts.head.rotation.x+=((moving?0:Math.sin(idle*.23)*.018)-parts.head.rotation.x)*Math.min(1,dt*2.8);
