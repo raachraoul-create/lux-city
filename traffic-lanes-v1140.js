@@ -3,7 +3,7 @@ let q=setInterval(()=>{let W=window.LuxWorld,R=window.LuxRoadNetwork1200,T=windo
 function init(W,R){
  const routes=R.trafficRoutes,pattern=[0,1,2,3,4,5,0,2,4,1,3,5,6,7,8,9,2,3,0,1,6,8,4,5,7,9];
  function assign(v,i){
-   if(!v||v.userData?.dailyActivity880||v.userData?.parkingManaged760)return;
+   if(!v||v.userData?.bus470||v.userData?.dailyActivity880||v.userData?.parkingManaged760)return;
    let rd=routes[pattern[i%pattern.length]%routes.length],rt=rd.points,idx=(i*19)%rt.length;
    v.userData.route=rt;v.userData.routeIndex=idx;v.userData.routeKind1140=rd.kind;v.userData.routeKind1200=rd.kind;v.userData.baseSpeed=rd.speed+(i%4)*.12;v.userData.speedNow=Math.min(v.userData.speedNow??v.userData.baseSpeed,v.userData.baseSpeed);v.userData.densityIndex=i;
    v.position.set(rt[idx][0],0,rt[idx][1]);let n=rt[(idx+1)%rt.length];v.rotation.y=Math.atan2(n[0]-v.position.x,n[1]-v.position.z)+Math.PI
