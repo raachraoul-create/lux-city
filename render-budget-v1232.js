@@ -2,9 +2,16 @@
 export function installRenderBudget(W){
  const R=W.renderer,original=R.render,position=new W.THREE.Vector3();
  const stats={localLights:0,activeLights:0};
+ const useTintedGlass=material=>{if(material?.transmission>0){material.transmission=0;material.needsUpdate=true}};
  R.render=function(scene,camera){
   const local=[],candidates=[],eye=camera.position;
   scene.traverseVisible(o=>{
+   // Window glass uses its authored alpha/tint and clearcoat. A second full-screen
+   // transmission pass is unnecessary for these lightweight street materials;
+   // some renderer/camera combinations supplied no transmission target at all.
+   if(o.isMesh&&o.material){
+    if(Array.isArray(o.material))o.material.forEach(useTintedGlass);else useTintedGlass(o.material);
+   }
    if(!o.isPointLight&&!o.isSpotLight)return;
    local.push(o);
    if(o.intensity<=0)return;

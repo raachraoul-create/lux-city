@@ -4,7 +4,7 @@
   "title": "Straßen, Häuser und Fahrzeuge",
   "notes": [
     "Echte Oberflächen für Kurvenstraßen und Gehwege, passendere Walmdächer und feinere Stoffdetails.",
-    "Fahrzeugvarianten und Bremslichtanzeige korrigiert. Charakter-Editor und Versionsanzeige starten wieder ohne JavaScript-Fehler.",
-    "Anmeldung, Spielstände, Steuerung und Kartenlayout bleiben unverändert."
+    "Fahrzeugvarianten und Bremslichtanzeige korrigiert. Charakter-Editor, Straßenschilder und Wetter reagieren wieder ohne JavaScript-Fehler.",
+    "Stabileres Glas ohne zusätzliche Vollbild-Berechnung. Anmeldung, Spielstände, Steuerung und Kartenlayout bleiben unverändert."
   ]
 }

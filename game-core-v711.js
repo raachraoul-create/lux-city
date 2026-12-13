@@ -1,4 +1,4 @@
-import {installRenderBudget} from './render-budget-v1232.js';
+import {installRenderBudget} from './render-budget-v1232.js?b=20261213';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 // Do not allocate a WebGL context or build the city behind the login screen.
 await new Promise(resolve=>{
