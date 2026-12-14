@@ -1,9 +1,9 @@
 {
-  "version": "11.5.11",
+  "version": "11.5.12",
   "released_at": "2026-12-14",
-  "title": "Weniger Grafikaufwand an vorbeifahrenden Autos",
+  "title": "Mehr Struktur auf Straßen und Gehwegen",
   "notes": [
-    "Die Grafik zeichnet feste Karosserie-Details wie Spiegel, Zierleisten und Kühlergrill pro Auto in Gruppen. Form und Farben bleiben erhalten.",
-    "Räder, Licht, Verkehrswege, Kollision, Anmeldung und Spielstände bleiben unverändert."
+    "Asphalt hat sichtbar feinere Körnung. Gehwege zeigen einzelne Pflastersteine mit Fugen und dezenten Kanten.",
+    "Straßenform, Zebrastreifen, Fahrverhalten und Kollision bleiben gleich. Die beiden vorhandenen Texturen werden ersetzt, keine zusätzlichen Oberflächen gezeichnet."
   ]
 }

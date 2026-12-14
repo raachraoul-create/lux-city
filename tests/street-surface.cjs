@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('street-surface-v11512.js','utf8').replace(/\bexport /g,'')+'\n;({STREET_SURFACE_SIZE,streetSurfacePixels})';
+const {STREET_SURFACE_SIZE:size,streetSurfacePixels:make}=vm.runInNewContext(source);
+assert.equal(size,256);
+const road=make('road'),walk=make('walk');
+assert.equal(road.length,256*256*4);assert.equal(walk.length,road.length);
+assert.deepEqual(road,make('road'));
+assert.notDeepEqual(road,walk);
+const p=(a,x,y)=>a[(y*size+x)*4];
+for(let y=0;y<size;y++)for(let x=0;x<size;x++) assert.equal(walk[(y*size+x)*4+3],255);
+assert.ok(p(walk,0,15)<p(walk,2,15),'mortar is recessed');
+assert.ok(p(walk,16,47)<p(walk,18,47),'the joint is staggered on every other row');
+assert.equal(p(walk,0,0)<150,true);
+assert.equal(p(walk,255,255)<150,true);
+assert.match(fs.readFileSync('road-network-v1090.js','utf8'),/CanvasTexture\(c\);tex\.wrapS=tex\.wrapT=T\.RepeatWrapping/);
+console.log('PASS: deterministic 256px maps, opaque output, mortar/chamfer variation, same repeating CanvasTexture path.');

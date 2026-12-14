@@ -1,4 +1,5 @@
 import {roadProjection} from './road-geometry-v1153.js';
+import {STREET_SURFACE_SIZE,streetSurfacePixels} from './street-surface-v11512.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.roads||!window.LuxWorld?.cars)return;clearInterval(q);init(window.LuxWorld)},140);
 function init(W){
@@ -11,25 +12,17 @@ function init(W){
  const M=(c,r=.88,m=.02,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
  const asphalt=M(0x303438,.94,.018),motorAsphalt=M(0x282d31,.91,.025),walk=M(0xb9b7b0,.94,.01),curb=M(0xbfc0bb,.88,.04),white=M(0xefede6,.68,.02),amber=M(0xdab54c,.68,.02),barrier=M(0x8f969a,.35,.54),grass=M(0x557348,.98,.01);
  // Shared texture sheets: the active curved roads do not have a legacy .mesh record.
- let textureSeed=0x491ec5;
- function rand(){textureSeed=(Math.imul(textureSeed,1664525)+1013904223)>>>0;return textureSeed/4294967296}
  function pavement(kind){
-   const n=256,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d',{alpha:false});
-   ctx.fillStyle=kind==='walk'?'#d9d4c8':'#bcbdbd';ctx.fillRect(0,0,n,n);
-   for(let i=0;i<6200;i++){const shade=rand()>.48?238:72;ctx.fillStyle='rgba('+shade+','+shade+','+shade+','+(rand()*.16)+')';ctx.fillRect(rand()*n,rand()*n,.6+rand()*1.7,.6+rand()*1.7)}
-   if(kind==='walk'){
-     ctx.strokeStyle='#99958b';ctx.lineWidth=1.6;
-     for(let j=0;j<=8;j++){const y=j*32;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(n,y);for(let x=(j%2)*16;x<=n;x+=32){ctx.moveTo(x,y);ctx.lineTo(x,y+32)}ctx.stroke()}
-   }else{
-     for(let i=0;i<21;i++){let x=rand()*n,z=rand()*n;ctx.fillStyle='rgba(62,64,66,.035)';ctx.fillRect(x,z,3+rand()*18,10+rand()*52)}
-   }
+   const n=STREET_SURFACE_SIZE,c=document.createElement('canvas');c.width=c.height=n;
+   const ctx=c.getContext('2d',{alpha:false});
+   ctx.putImageData(new ImageData(streetSurfacePixels(kind),n,n),0,0);
    const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
    tex.anisotropy=Math.min(mobile?2:6,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
    return tex;
  }
  const aggregate=pavement('road'),paving=pavement('walk');
- asphalt.color.setHex(0x565c62);asphalt.map=aggregate;
- motorAsphalt.color.setHex(0x454c54);motorAsphalt.map=aggregate;
+ asphalt.color.setHex(0x55595c);asphalt.map=aggregate;
+ motorAsphalt.color.setHex(0x46494d);motorAsphalt.map=aggregate;
  walk.map=paving;curb.color.setHex(0xd0c8b9);
  W.roadSurfaceMaterials=[asphalt,motorAsphalt];
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
