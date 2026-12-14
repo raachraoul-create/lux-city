@@ -1,9 +1,9 @@
 {
-  "version": "11.5.13",
+  "version": "11.5.14",
   "released_at": "2026-12-14",
-  "title": "Natürlichere Grünflächen und Straßenränder",
+  "title": "Natürlichere Hügel am Stadtrand",
   "notes": [
-    "Grünflächen bekommen sanftere Farbübergänge und eine feinere Grasstruktur statt einer fast einfarbigen Fläche.",
-    "Eine vorhandene Textur wird ersetzt. Geländeform, Kollisionen, Wettereinstellungen und Fahrverhalten ändern sich nicht."
+    "Breite, flachere Grünrücken ersetzen die kantigen Bergblöcke am Horizont.",
+    "Die Hügel sind reine Kulisse. Straßen, Kollisionen und Fahrverhalten bleiben gleich."
   ]
 }

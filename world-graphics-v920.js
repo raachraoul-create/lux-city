@@ -164,21 +164,33 @@ function init(W){
   for(let x=-205,i=0;x<=205;x+=58,i++){spots.push([x,-222,0,i+30],[x,-268,Math.PI,i+31],[x,222,Math.PI,i+32],[x,268,0,i+33])}
   const limit=mobile?22:38;spots.slice(0,limit).forEach(a=>premiumHouse(...a));
 
-  // Mountain ridges and layered hills instead of flat horizon.
-  const hillM=[mat(0x637757,.98),mat(0x708161,.98),mat(0x5d7051,.98),mat(0x7b8869,.98)];
+  // Distant green ridges: broad, low, asymmetric slopes instead of stacked rock silhouettes.
+  // This ring is scenery only and does not participate in roads or collisions.
+  const hillM=[mat(0x677e5e,.98),mat(0x718264,.98),mat(0x63785c,.98),mat(0x7d895f,.98)];
   const ridges=[[-485,-410,160,80],[-300,-500,145,72],[-70,-515,175,94],[180,-500,160,82],[410,-430,175,90],[505,-170,155,78],[510,150,175,95],[440,430,190,100],[170,520,175,84],[-90,525,185,94],[-360,470,195,102],[-515,165,165,88],[-510,-150,170,86]];
-  ridges.forEach((a,i)=>{
-    const [x,z,sx,sy]=a,g=new T.Group();g.position.set(x,0,z);root.add(g);
-    const foothill=add(new T.SphereGeometry(1,mobile?10:18,mobile?7:12),hillM[(i+1)%hillM.length],0,sy*.13,0,g);
-    foothill.scale.set(sx*.72,sy*.34,sx*.60);foothill.castShadow=false;
-    for(let k=0;k<(mobile?2:3);k++){
-      const rock=add(new T.DodecahedronGeometry(1,mobile?1:2),hillM[(i+k)%hillM.length],(k-1)*sx*.28,sy*.30+k*5,(k%2?1:-1)*sx*.14,g);
-      rock.scale.set(sx*(.58-k*.06),sy*(.72+k*.06),sx*(.50-k*.04));rock.castShadow=false;
-      if(!mobile&&k<2){
-        const cap=add(new T.DodecahedronGeometry(1,1),mat(0x8b8d84,.94),rock.position.x,rock.position.y+sy*.24,rock.position.z,g);
-        cap.scale.set(sx*.20,sy*.13,sx*.15);cap.castShadow=false;
-      }
-    }
+  const ridgeGeo=new T.SphereGeometry(1,mobile?12:24,mobile?6:12);
+  const position=ridgeGeo.attributes.position;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    const front=Math.max(0,y),sway=1+.09*Math.sin(x*5.7+z*2.7)+.06*Math.cos(z*5.1-x*3.2);
+    position.setXYZ(i,x+front*front*.18,y*sway,z-front*front*.09);
+  }
+  ridgeGeo.computeVertexNormals();
+  // SphereGeometry's duplicated longitudinal seam needs matching normals.
+  const normal=ridgeGeo.attributes.normal,w=mobile?12:24,h=mobile?6:12;
+  const left=new T.Vector3(),right=new T.Vector3();
+  for(let row=1;row<h;row++){
+    const a=row*(w+1),b=a+w;
+    left.fromBufferAttribute(normal,a).add(right.fromBufferAttribute(normal,b)).normalize();
+    normal.setXYZ(a,left.x,left.y,left.z);normal.setXYZ(b,left.x,left.y,left.z);
+  }
+  for(const [row,sign] of [[0,1],[h,-1]])for(let q=0;q<=w;q++)normal.setXYZ(row*(w+1)+q,0,sign,0);
+  ridges.forEach(([x,z,sx,sy],i)=>{
+    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(x,z)+Math.PI/2;root.add(g);
+    const low=add(ridgeGeo,hillM[(i+1)%hillM.length],sx*.09,-sy*.19,sx*.15,g);
+    low.scale.set(sx*.84,sy*.46,sx*.51);low.castShadow=false;
+    const crest=add(ridgeGeo,hillM[i%hillM.length],-sx*.11,-sy*.14,-sx*.12,g);
+    crest.rotation.y=(i%3-1)*.34;crest.scale.set(sx*.91,sy*(.68+(i%4)*.06),sx*.65);crest.castShadow=false;
   });
 
   // Vegetation, street furniture and grounded small details.
