@@ -1,9 +1,9 @@
 {
-  "version": "11.5.14",
+  "version": "11.5.15",
   "released_at": "2026-12-14",
-  "title": "Natürlichere Hügel am Stadtrand",
+  "title": "Hauseinfahrten richtig befahrbar",
   "notes": [
-    "Breite, flachere Grünrücken ersetzen die kantigen Bergblöcke am Horizont.",
-    "Die Hügel sind reine Kulisse. Straßen, Kollisionen und Fahrverhalten bleiben gleich."
+    "Bei gedrehten Häusern folgt die Kollision den tatsächlichen Hauswänden statt einer zu großen, unsichtbaren Sperre.",
+    "Die mittlere Zufahrt bleibt frei. Zäune abseits der Zufahrt und Hauswände blockieren die Fahrt weiterhin."
   ]
 }

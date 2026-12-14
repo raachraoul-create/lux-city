@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('collision-v500.js','utf8');
+let start;
+const houseSites=[{x:0,z:0,w:14.4,d:12.2,rot:-.9776258106},{x:80,z:10,w:17.2,d:9.3,rot:1.04}];
+const W={houseSites,obstacles:[...houseSites.map(h=>({x:h.x,z:h.z,r:h.w*.57,legacyHouse:true})),{x:30,z:30,r:2}],cars:[],npcs:[]};
+const buildings=[{x:-25,z:15,w:8,l:10}];
+const window={LuxWorld:W,LuxCityServices:{buildings}};
+vm.runInNewContext(source,{LuxWorld:W,window,setInterval(fn){start=fn;return 1},clearInterval(){},performance:{now:()=>0}});
+start();
+const C=window.LuxCollision500;
+const world=(h,lx,lz)=>{const a=h.rot;return [h.x+lx*Math.cos(a)+lz*Math.sin(a),h.z-lx*Math.sin(a)+lz*Math.cos(a)]};
+for(const h of houseSites){
+ const at=(lx,lz,r=1)=>C.blockedStatic(...world(h,lx,lz),r);
+ assert.equal(at(0,h.d/2+1.30),false,'approach after open gate is free');
+ assert.equal(at(0,h.d/2+.5),true,'solid front wall');
+ assert.equal(at((h.w/2)-.25,h.d/2-.25,.20),true,'house corner remains solid');
+ assert.equal(at(h.w/2+1.3,0),false,'outer side clear');
+ assert.equal(at(h.w/2+.42,0),true,'side wall preserved');
+ const outside=world(h,0,h.d/2+6),inside=world(h,0,h.d/2-2);
+ const hit=C.swept(...outside,...inside,.95,{dynamic:false});
+ assert.ok(hit.hit,'swept wall collision still occurs');
+ assert.equal(C.blockedHouse(...world(h,h.w/2,0),.55),true,'foot collides against real wall');
+}
+assert.equal(C.blockedStatic(31.8,30,.4),true,'ordinary circular obstacle stays indexed');
+assert.equal(C.blockedHouse(31.8,30,.4),false,'foot house-only query ignores non-house circle');
+assert.equal(C.blockedStatic(-25,15,.4),true,'ordinary rectangular building stays indexed');
+assert.equal(C.blockedHouse(-25,15,.4),false,'house-only query does not alter other building APIs');
+const core=fs.readFileSync('game-core-v711.js','utf8');
+assert.match(core,/obstacles\.push\(\{x,z,r:Math\.max\(w,d\)\*\.57,legacyHouse:true\}\)/);
+assert.match(core,/function hit\(x,z\)\{const houseWalls=window\.LuxCollision500\?\.blockedHouse/);
+console.log('PASS: rotated driveways open and walls solid in both turn directions, ordinary circles and boxes unchanged.');

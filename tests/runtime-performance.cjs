@@ -3,9 +3,10 @@ function collision(source,W,buildings){let start;const window={LuxWorld:W,LuxCit
 let seed=1232;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const W={obstacles:[],houseSites:[],cars:[],npcs:[]},buildings=[];
 for(let i=0;i<4000;i++)W.obstacles.push({x:rnd()*1200-700,z:rnd()*1200-500,r:.3+rnd()*2});
-for(let i=0;i<100;i++)W.houseSites.push({x:rnd()*800-400,z:rnd()*800-400,w:5+rnd()*18,d:5+rnd()*18,rot:rnd()*Math.PI});
+for(let i=0;i<100;i++)W.houseSites.push({x:rnd()*800-400,z:rnd()*800-400,w:5+rnd()*18,d:5+rnd()*18,rot:0});
 for(let i=0;i<20;i++)buildings.push({x:rnd()*800-400,z:rnd()*800-400,w:10,l:12});
 const old=collision(cp.execFileSync('git',['show','61901e2:collision-v500.js'],{encoding:'utf8'}),W,buildings);
+// The historical implementation has a mirrored rotation for houses. This performance baseline uses axis-aligned houses; driveway-collision tests independently cover rotated walls.
 const current=collision(fs.readFileSync('collision-v500.js','utf8'),W,buildings);
 const queries=Array.from({length:6000},()=>[rnd()*1500-800,rnd()*1500-600,rnd()*3]);
 for(const args of queries)assert.equal(current.blockedStatic(...args),old.blockedStatic(...args),'Collision differs at '+args);
