@@ -1,3 +1,4 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 let boot=setInterval(()=>{
@@ -82,6 +83,7 @@ function init(W){
     return new T.Mesh(geo,material);
   }
   // High-detail re-skin for the original playable houses. Collision remains untouched.
+  let batchedMeshes=0;
   function reskinHouse(site,i){
     if(!site)return;const {x,z,w,d,h,rot=0,style=0}=site,g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
     const wallMap=cloneTex(plaster[i%plaster.length],Math.max(1,w/4),Math.max(1,h/3));
@@ -117,6 +119,7 @@ function init(W){
     add(new T.BoxGeometry(w+2.8,.06,1.55),soilM,0,.035,-d/2-1.25,g).castShadow=false;
     for(const sx of[-1,1]){add(new T.SphereGeometry(.50,10,8),hedgeM,sx*(w*.36),.44,front+1.45,g).scale.set(1.4,.7,.7)}
     if(!mobile&&i%4===0){const l=new T.PointLight(0xffd28a,0,7,2);l.position.set(0,2.2,front+.65);g.add(l);nightLights.push(l);add(new T.BoxGeometry(.18,.30,.16),lampBulb,0,2.23,front+.32,g)}
+    batchedMeshes+=batchStaticDetails(T,g);
   }
   (W.houseSites||[]).forEach((s,i)=>reskinHouse(s,i));
 
@@ -151,6 +154,7 @@ function init(W){
     add(new T.BoxGeometry(w+3,.72,.66),hedgeM,0,.38,-d/2-1.85,g);for(const sx of[-1,1])add(new T.BoxGeometry(2.2,.62,.62),hedgeM,sx*(w*.34),.34,front+1.7,g);
     if(i%3===0){add(new T.BoxGeometry(3.5,2.15,.11),mat(0x5e6466,.63,.2),w*.26,1.10,front+.15,g);for(let y=.38;y<1.95;y+=.38)add(new T.BoxGeometry(3.16,.04,.035),darkTrim,w*.26,y,front+.23,g)}
     if(W.obstacles){const o={x,z,r:Math.max(w,d)*.58};W.obstacles.push(o);newObstacles.push(o)}
+    batchedMeshes+=batchStaticDetails(T,g);
   }
   const spots=[];
   for(let z=-205,i=0;z<=205;z+=52,i++){spots.push([-222,z,-Math.PI/2,i],[-268,z,Math.PI/2,i+1],[222,z,Math.PI/2,i+2],[268,z,-Math.PI/2,i+3])}
@@ -228,5 +232,5 @@ function init(W){
     else{skyMat.uniforms.top.value.setHex(0x5f9fd0);skyMat.uniforms.horizon.value.setHex(0xd9e6ec);skyMat.uniforms.ground.value.setHex(0xc3c9c7)}
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,version:'9.6.0'};
 }

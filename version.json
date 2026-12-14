@@ -1,9 +1,9 @@
 {
-  "version": "11.5.6",
+  "version": "11.5.7",
   "released_at": "2026-12-14",
-  "title": "Weniger Grafikaufwand für Gebäudedetails",
+  "title": "Weniger separate Hausdetails pro Bild",
   "notes": [
-    "Die Grafik fasst kleinere Fassadendetails pro Gebäude zusammen. Form, Materialien und durchsichtige Scheiben bleiben erhalten.",
-    "Ampeln, Zebrastreifen, Buslinie, Steuerung und Handy-Anzeige bleiben unverändert."
+    "Die Grafik zeichnet statische Hausdetails in größeren Gruppen. Form, Materialien, Glas und Beleuchtung bleiben erhalten.",
+    "Straßen, Gartenkollision, Autos, Bus, Handy-Anzeige und Spielstände bleiben unverändert."
   ]
 }
