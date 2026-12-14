@@ -2,6 +2,7 @@
 const hud=document.getElementById('hud');
 if(!hud)return;
 
+const compactSound=matchMedia('(orientation:landscape) and (max-height:520px) and (any-pointer:coarse)');
 const style=document.createElement('style');
 style.textContent=`
 #hud{top:10px!important;left:10px!important;right:10px!important;display:flex!important;align-items:flex-start!important;gap:8px!important;pointer-events:none!important}
@@ -13,6 +14,9 @@ style.textContent=`
 #luxMenu.open{display:block}
 #luxMenu button{display:block!important;width:100%!important;margin:5px 0!important;padding:10px 8px!important;font-size:13px!important;text-align:left}
 #luxMenu button#logout{margin-top:14px!important}
+@media (orientation:landscape) and (max-height:520px) and (any-pointer:coarse){
+ #hud #sound840{min-width:52px!important;min-height:44px!important;width:auto!important;box-sizing:border-box;font:700 13px/20px Arial!important;pointer-events:auto!important;padding:7px 8px!important;white-space:nowrap}
+}
 @media(max-width:900px){#who{display:none}#money{font-size:12px;padding:8px}#luxMenuToggle{font-size:12px!important;padding:8px 10px!important}#luxMenu{top:48px;width:190px}}
 `;
 document.head.appendChild(style);
@@ -27,14 +31,18 @@ toggle.onclick=e=>{e.stopPropagation();menu.classList.toggle('open')};
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&e.target!==toggle)menu.classList.remove('open')});
 
 function organize(){
+ const sound=document.getElementById('sound840');
+ if(sound&&compactSound.matches&&(sound.parentElement!==hud||sound.previousElementSibling!==toggle))hud.insertBefore(sound,toggle.nextSibling);
+ if(sound&&!compactSound.matches&&sound.parentElement!==menu)menu.appendChild(sound);
  [...hud.querySelectorAll('button')].forEach(b=>{
-   if(b===toggle)return;
+   if(b===toggle||(b===sound&&compactSound.matches))return;
    menu.appendChild(b);
  });
  const personal=[...menu.querySelectorAll('button')].find(b=>b.textContent.trim().toUpperCase()==='PERSONAL');
  if(personal)menu.appendChild(personal);
 }
 organize();
+compactSound.addEventListener?.('change',organize);
 new MutationObserver(organize).observe(hud,{childList:true});
 
 const map={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};

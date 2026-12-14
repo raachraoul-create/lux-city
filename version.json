@@ -1,9 +1,9 @@
 {
-  "version": "11.5.29",
+  "version": "11.5.30",
   "released_at": "2026-12-14",
-  "title": "Verlässlichere Touch-Steuerung",
+  "title": "Stadtton leichter einschalten",
   "notes": [
-    "Der erste Finger behält seinen Joystick oder die Kamera. Ein weiterer Finger im selben Bereich übernimmt die Steuerung nicht mehr.",
-    "Der Joystick reagiert sofort beim Antippen außerhalb der Mitte. Unterbrochene Gesten bleiben nicht aktiv."
+    "Im Handy-Querformat findest du Ton an jetzt direkt neben dem Menü.",
+    "Der Ton startet erst beim Antippen. Das Konzert hat weiterhin seinen eigenen Schalter."
   ]
 }
