@@ -40,6 +40,18 @@ const read = name => fs.readFileSync(name, 'utf8');
   document.hidden=true; vm.runInContext('loop(12000)',frame);
   document.hidden=false; vm.runInContext('loop(12017)',frame);
   assert.deepEqual(steps.at(-1),[.017,12017,true],'Return from a hidden tab must not catch up time');
+  // A background browser can stop delivering RAF entirely. Rebase at change,
+  // then establish a new foreground timestamp instead of simulating lost time.
+  document.hidden=true;vm.runInContext('rebaseFrameClock()',frame);
+  document.hidden=false;vm.runInContext('rebaseFrameClock()',frame);
+  const oldRenderCount=rendered;
+  vm.runInContext('loop(98299)',frame);
+  assert.equal(rendered,oldRenderCount,'no catch-up draw on an unobserved background interval');
+  vm.runInContext('loop(98316)',frame);
+  assert.deepEqual(steps.at(-1),[.017,98316,true]);
+  const html=read('index.html'),version=JSON.parse(read('version.json')).version;
+  assert.ok(html.includes('<title>Lux City v'+version+'</title>'));
+  assert.ok(html.includes('name="lux-city-build" content="'+version+'"'));
   let init, tick, now=0, ratioCalls=0;
   const world={renderer:{shadowMap:{enabled:true},setPixelRatio(){ratioCalls++},setSize(){}},sun:{},player:{position:{x:0,z:0}},registerTick(fn){tick=fn}};
   const context={window:{LuxWorld:world},LuxWorld:world,matchMedia:()=>({matches:false}),innerWidth:1920,innerHeight:1080,devicePixelRatio:2,performance:{now:()=>now},setInterval(fn){init=fn;return 1},clearInterval(){}};
