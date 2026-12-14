@@ -56,6 +56,6 @@ function init(){
  function consumeDrink(){if(state.drinks<=0){alert('Keine Getränke mehr zuhause. Du kannst weiterhin kostenlos Leitungswasser trinken oder im Lux Markt einkaufen.');return false}state.drinks--;save();return true}
  let hint=document.createElement('div');hint.id='supermarketHint800';hint.style='position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:60;background:#0b111de8;color:#fff;border:1px solid #ffffff2c;border-radius:9px;padding:8px 11px;font:bold 11px Arial;display:none;pointer-events:none';document.body.appendChild(hint);
  addEventListener('keydown',e=>{if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!e.repeat&&near()){e.preventDefault();e.stopImmediatePropagation();open()}},{capture:true});
- setInterval(()=>{let n=near();hint.style.display=n?'block':'none';if(n)hint.textContent=openNow()?'E · LUX MARKT · EINKAUFEN':'LUX MARKT GESCHLOSSEN · 07:00–21:00'},160);
+ setInterval(()=>{let n=near();hint.style.display=n&&document.getElementById('modal')?.hidden?'block':'none';if(n)hint.textContent=openNow()?'E · LUX MARKT · EINKAUFEN':'LUX MARKT GESCHLOSSEN · 07:00–21:00'},160);
  window.LuxSupermarket800=window.LuxSupermarket801={version:'8.0.1',state,position:P,door,near,open,buy,consumeMeal,consumeDrink,save}
 }
