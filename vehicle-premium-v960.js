@@ -1,3 +1,4 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let boot=setInterval(()=>{
  const W=window.LuxWorld,PC=window.LuxPlayerCar840||window.LuxPlayerCar750;
@@ -55,6 +56,7 @@ function init(W,PC){
   if(appearance==='offroad')for(let i=0;i<6;i++){
     const a=i*Math.PI/3;const rivet=put(root,new T.SphereGeometry(.017,6,5),chrome,sign*.075,Math.cos(a)*rr*.57,Math.sin(a)*rr*.57);rivet.scale.x=.5
   }
+  root.userData.batchedMeshCount=batchStaticDetails(T,root);
  }
  function plate(root,z,text){
   const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');
