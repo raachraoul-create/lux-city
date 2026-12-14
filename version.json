@@ -1,9 +1,9 @@
 {
-  "version": "11.5.10",
+  "version": "11.5.11",
   "released_at": "2026-12-14",
-  "title": "Weniger Grafikaufwand bei entfernten Passanten",
+  "title": "Weniger Grafikaufwand an vorbeifahrenden Autos",
   "notes": [
-    "Sehr kleine Gesichtsdetails werden erst aus der Nähe gezeichnet. Figuren, Kleidung und Bewegungen bleiben sichtbar.",
-    "Verkehr, Fußwege, Kollision, Anmeldung und Spielstände bleiben unverändert."
+    "Die Grafik zeichnet feste Karosserie-Details wie Spiegel, Zierleisten und Kühlergrill pro Auto in Gruppen. Form und Farben bleiben erhalten.",
+    "Räder, Licht, Verkehrswege, Kollision, Anmeldung und Spielstände bleiben unverändert."
   ]
 }
