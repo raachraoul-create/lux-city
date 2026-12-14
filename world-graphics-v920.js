@@ -46,10 +46,6 @@ function init(W){
     }else if(kind==='roof'){
       x.fillStyle=hex(base);x.fillRect(0,0,size,size);x.strokeStyle='rgba(25,20,18,.22)';x.lineWidth=1;
       for(let y=0;y<size;y+=18){for(let xx=(Math.floor(y/18)%2)*12-12;xx<size;xx+=24){x.strokeRect(xx,y,24,18);x.fillStyle='rgba(255,255,255,.025)';x.fillRect(xx+1,y+1,22,3)}}
-    }else if(kind==='paver'){
-      x.fillStyle=hex(base);x.fillRect(0,0,size,size);x.strokeStyle='rgba(75,72,68,.18)';x.lineWidth=1;
-      for(let y=0;y<size;y+=22){x.beginPath();x.moveTo(0,y);x.lineTo(size,y);x.stroke();for(let xx=((y/22)%2)*17;xx<size;xx+=34){x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+22);x.stroke()}}
-      for(let i=0;i<1800;i++){x.fillStyle=`rgba(255,255,255,${rnd()*.035})`;x.fillRect(rnd()*size,rnd()*size,1,1)}
     }else if(kind==='grass'){
       // Keep the existing downstream placement/texture RNG phase unchanged.
       for(let i=0;i<11000*7;i++)rnd();
@@ -58,11 +54,19 @@ function init(W){
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=maxAniso;return t;
   }
   function cloneTex(base,rx=1,ry=1){const t=base.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t}
-  const asphaltTex=tex(0x34383b,'asphalt',384),paverTex=tex(0xa9a49b,'paver',256),grassTex=tex(0x6b8e55,'grass',VERGE_SURFACE_SIZE);
+  // The curved road network already owns its road texture. If only legacy
+  // fallback roads are visible, keep their original material; otherwise skip
+  // drawing the unused asphalt and preserve the original procedural sequence.
+  const legacyRoads=(W.roads||[]).filter(rd=>rd?.mesh?.visible!==false&&rd?.mesh);
+  let asphaltTex=null;
+  if(legacyRoads.length)asphaltTex=tex(0x34383b,'asphalt',384);
+  else for(let i=0;i<8500*5+18*(2+4*2)+10*4;i++)rnd();
+  for(let i=0;i<1800*3;i++)rnd();
+  const grassTex=tex(0x6b8e55,'grass',VERGE_SURFACE_SIZE);
   const plaster=[0xe2d3c0,0xcbd8cd,0xd7c5b8,0xe4ddd0,0xc8d2dc,0xdec8b6].map(c=>tex(c,'plaster',256));
   const roofTex=[0x633f34,0x4a4d50,0x765044].map(c=>tex(c,'roof',256));
   W.ground.material.map=cloneTex(grassTex,85,85);W.ground.material.color.setHex(0xffffff);W.ground.material.roughness=.97;W.ground.material.needsUpdate=true;
-  for(const rd of W.roads||[]){if(!rd?.mesh)continue;const gp=rd.mesh.geometry?.parameters||{},rx=Math.max(1,(gp.width||10)/8),ry=Math.max(1,(gp.depth||40)/8);rd.mesh.material.map=cloneTex(asphaltTex,rx,ry);rd.mesh.material.color.setHex(0xffffff);rd.mesh.material.roughness=.89;rd.mesh.material.metalness=.015;rd.mesh.material.needsUpdate=true}
+  for(const rd of legacyRoads){const gp=rd.mesh.geometry?.parameters||{},rx=Math.max(1,(gp.width||10)/8),ry=Math.max(1,(gp.depth||40)/8);rd.mesh.material.map=cloneTex(asphaltTex,rx,ry);rd.mesh.material.color.setHex(0xffffff);rd.mesh.material.roughness=.89;rd.mesh.material.metalness=.015;rd.mesh.material.needsUpdate=true}
 
   const mat=(color,rough=.72,metal=.02,extra={})=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
   const add=(geo,material,x,y,z,parent=root)=>{const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
@@ -126,20 +130,7 @@ function init(W){
   }
   (W.houseSites||[]).forEach((s,i)=>reskinHouse(s,i));
 
-  // Premium road network outside the original centre.
-  const roadMat=new T.MeshStandardMaterial({map:cloneTex(asphaltTex,2,12),color:0xffffff,roughness:.87,metalness:.018});
-  const paveMat=new T.MeshStandardMaterial({map:cloneTex(paverTex,4,16),color:0xffffff,roughness:.93});
-  const curbM=mat(0xc8c4bc,.90),markM=mat(0xeee9dc,.74),amberM=mat(0xe0ba55,.72);
-  const premiumRoads=[];
-  function street(x,z,w,l,rot=0,name=''){
-    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;g.name=name;root.add(g);
-    const asphalt=add(new T.BoxGeometry(w,.095,l),roadMat.clone(),0,.048,0,g);asphalt.castShadow=false;asphalt.material.map=cloneTex(asphaltTex,Math.max(1,w/7),Math.max(1,l/7));asphalt.material.needsUpdate=true;
-    for(const sx of[-1,1]){const side=add(new T.BoxGeometry(2.15,.11,l),paveMat.clone(),sx*(w/2+1.12),.085,0,g);side.castShadow=false;side.material.map=cloneTex(paverTex,2.5,Math.max(1,l/6));side.material.needsUpdate=true;add(new T.BoxGeometry(.20,.24,l),curbM,sx*(w/2+.12),.13,0,g).castShadow=false}
-    for(let zz=-l/2+8;zz<l/2-5;zz+=15){add(new T.BoxGeometry(.14,.026,6.2),markM,-w*.24,.112,zz,g).castShadow=false;add(new T.BoxGeometry(.14,.026,6.2),markM,w*.24,.112,zz,g).castShadow=false}
-    if(w>=12)add(new T.BoxGeometry(.10,.026,l-4),amberM,0,.114,0,g).castShadow=false;
-    premiumRoads.push({g,x,z,w,l,rot});
-  }
-  // v11: alte rechteckige Premium-Straßen deaktiviert; LuxRoadNetwork1200 ist die einzige Straßenquelle.
+  const premiumRoads=[]; // compatibility: the curved road module owns the active network
 
   // More detailed new houses around the expanded roads.
   const newObstacles=[];
@@ -223,28 +214,23 @@ function init(W){
   for(const [x,z,r] of [[-205,-205,0],[205,-205,Math.PI],[205,205,Math.PI],[-205,205,0],[-95,225,Math.PI/2],[105,-225,-Math.PI/2]]){bench(x,z,r);bin(x+2.1,z+.4)}
   for(let z=-240;z<=240;z+=80){for(const x of[-236,236]){add(new T.CylinderGeometry(.10,.12,.72,10),mat(0xb7b3aa,.72),x,.36,z);const cap=add(new T.SphereGeometry(.14,9,7),mat(0xa83f33,.62,.08),x+.8,.36,z+1.3);cap.scale.y=.85}}
 
-  const vergeM=mat(0x5b7f49,.98);
-  for(const r of premiumRoads){
-    const g=new T.Group();g.position.set(r.x,0,r.z);g.rotation.y=r.rot;root.add(g);
-    for(const sx of[-1,1]){const strip=add(new T.BoxGeometry(.58,.025,r.l-.8),vergeM,sx*(r.w/2+2.45),.035,0,g);strip.castShadow=false}
-  }
-
   // Procedural sky dome for more depth.
   const skyGeo=new T.SphereGeometry(900,mobile?18:28,mobile?12:18);
-  const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x5f9fd0)},horizon:{value:new T.Color(0xd9e6ec)},ground:{value:new T.Color(0xc3c9c7)}},vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 horizon;uniform vec3 ground;void main(){float h=smoothstep(-0.05,.70,vP.y);vec3 c=mix(horizon,top,h);float g=smoothstep(-.32,-.05,vP.y);c=mix(ground,c,g);gl_FragColor=vec4(c,1.0);}`});
+  const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x4d8bc5)},horizon:{value:new T.Color(0xc3dce9)},ground:{value:new T.Color(0x93aeb3)}},vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 horizon;uniform vec3 ground;void main(){float h=smoothstep(-0.05,.70,vP.y);vec3 c=mix(horizon,top,h);float g=smoothstep(-.32,-.05,vP.y);c=mix(ground,c,g);gl_FragColor=vec4(c,1.0);
+#include <colorspace_fragment>
+}`});
   const sky=new T.Mesh(skyGeo,skyMat);sky.frustumCulled=false;root.add(sky);
   const fill=new T.HemisphereLight(0xdcefff,0x445640,mobile?.15:.24);S.add(fill);
 
   W.registerTick?.((dt)=>{
     const h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60;
-    const night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5),rain=(window.LuxWeather560||window.LuxWeather470)?.state==='rain';
+    const night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5);
     const lamp=night?1.55:dusk?.62:0;
     for(const l of nightLights){if(l?.isLight)l.intensity=lamp}
     windowGlow.emissiveIntensity=night?.70:dusk?.27:.025;lampBulb.emissiveIntensity=night?1.35:dusk?.65:.16;
-    roadMat.roughness+=( (rain?.48:.87)-roadMat.roughness)*Math.min(1,dt*1.3);
-    if(h>=20||h<5.5){skyMat.uniforms.top.value.setHex(0x101a2a);skyMat.uniforms.horizon.value.setHex(0x31465d);skyMat.uniforms.ground.value.setHex(0x18211f)}
-    else if(h>=18||h<7.5){skyMat.uniforms.top.value.setHex(0x577fa2);skyMat.uniforms.horizon.value.setHex(0xe0a17e);skyMat.uniforms.ground.value.setHex(0x8a8476)}
-    else{skyMat.uniforms.top.value.setHex(0x5f9fd0);skyMat.uniforms.horizon.value.setHex(0xd9e6ec);skyMat.uniforms.ground.value.setHex(0xc3c9c7)}
+    if(h>=20||h<5.5){skyMat.uniforms.top.value.setHex(0x142440);skyMat.uniforms.horizon.value.setHex(0x435f83);skyMat.uniforms.ground.value.setHex(0x243546)}
+    else if(h>=18||h<7.5){skyMat.uniforms.top.value.setHex(0x4a6d9d);skyMat.uniforms.horizon.value.setHex(0xd89876);skyMat.uniforms.ground.value.setHex(0x8a8476)}
+    else{skyMat.uniforms.top.value.setHex(0x4d8bc5);skyMat.uniforms.horizon.value.setHex(0xc3dce9);skyMat.uniforms.ground.value.setHex(0x93aeb3)}
   });
 
   window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,version:'9.6.0'};

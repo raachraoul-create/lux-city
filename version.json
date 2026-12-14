@@ -1,9 +1,9 @@
 {
-  "version": "11.5.22",
+  "version": "11.5.23",
   "released_at": "2026-12-14",
-  "title": "Konzert im Lux Colosseum direkt finden",
+  "title": "Besserer Start und klarere Farben im Querformat",
   "notes": [
-    "Die Stadtkarte zeigt das Kolosseum unter Wichtige Orte. Über Weg zum Konzert lässt sich der Eingang direkt als Ziel markieren.",
-    "Im Saal gibt es die neue Bühne, sanft wechselnde Lichter und drei selbst erzeugte Konzertstücke mit eigener Lautstärke."
+    "Mobile Geräte starten mit weniger Grafiklast. Die Qualität kann danach automatisch steigen, wenn das Gerät flüssig läuft.",
+    "Tag und Nacht haben klarere Farben. Der Einsatzhinweis im Querformat verdeckt die Spielknöpfe nicht mehr."
   ]
 }
