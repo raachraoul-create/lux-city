@@ -9,10 +9,13 @@
   let active=false,seenDriving=false,acc=0;
   const css=document.createElement('style');css.id='luxDriver1230Css';
   css.textContent=[
-   '#luxDriver1230{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(92px,env(safe-area-inset-top));z-index:26;padding:9px 12px!important;border:1px solid #ffffff55;border-radius:10px;background:#102433ee!important;color:#fff;font:bold 12px Arial!important;display:none;cursor:pointer}',
+   '#luxDriver1230{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 208px);top:max(92px,env(safe-area-inset-top));z-index:26;min-height:44px;padding:9px 12px!important;border:1px solid #ffffff55;border-radius:10px;background:#102433ee!important;color:#fff;font:bold 12px Arial!important;display:none;cursor:pointer}',
    '#luxDash1230{position:fixed;left:50%;bottom:max(0px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(530px,75vw);height:60px;z-index:19;display:none;align-items:center;justify-content:space-around;gap:15px;background:linear-gradient(#1b2b35,#091319);color:#e6f4fa;border-radius:16px 16px 0 0;border:1px solid #ffffff33;border-bottom:0;font:bold 12px Arial;pointer-events:none}',
    '#luxDash1230 strong{font-size:22px}#luxDash1230 small{display:block;color:#a3beca;font-size:10px}',
-   '@media(max-height:460px) and (orientation:landscape){#luxDriver1230{top:49px;padding:7px!important;font-size:10px!important}#luxDash1230{width:48vw;height:44px}#luxDash1230 strong{font-size:16px}}'
+   // Leave the radar its own unobstructed target; match its responsive footprint.
+   '@media(max-width:900px) and (pointer:coarse){#luxDriver1230{right:calc(max(10px,env(safe-area-inset-right)) + 128px)}}',
+   '@media(orientation:landscape) and (max-height:520px) and (any-pointer:coarse){#luxDriver1230{top:calc(env(safe-area-inset-top) + 52px);right:calc(max(8px,env(safe-area-inset-right)) + clamp(62px,22vh,90px) + 10px);right:calc(max(8px,env(safe-area-inset-right)) + clamp(62px,22dvh,90px) + 10px)}}',
+   '@media(max-height:460px) and (orientation:landscape){#luxDriver1230{padding:7px!important;font-size:10px!important}#luxDash1230{width:48vw;height:44px}#luxDash1230 strong{font-size:16px}}'
   ].join('');
   document.head.appendChild(css);
   const button=document.createElement('button');button.id='luxDriver1230';button.type='button';button.textContent='FAHRERANSICHT / C';document.body.appendChild(button);
