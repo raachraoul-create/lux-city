@@ -10,7 +10,8 @@ function init(W,I){
  const dark=new T.MeshStandardMaterial({color:0x171b28,roughness:.67,metalness:.18});
  const frame=new T.MeshStandardMaterial({color:0x354354,roughness:.36,metalness:.46});
  const cap=new T.MeshStandardMaterial({color:0x243b51,roughness:.62,metalness:.18});
- const leds=[0x52cbe9,0xc689ff,0xffbb78].map(c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.70,roughness:.50}));
+ const sets=[[0x52cbe9,0x9be8ed,0xffc97e],[0x777bff,0xfd8fdf,0x73ddfc],[0xffb66b,0xf982a9,0xffdf9a]];
+ const leds=sets[0].map(c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.70,roughness:.50}));
  const make=(g,m,x,y,z)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);stage.add(a);return a};
  const box=(w,h,d,m,x,y,z)=>make(new T.BoxGeometry(w,h,d),m,x,y,z);
  box(8.7,.19,3.2,dark,0,.40,-5.7);
@@ -49,11 +50,12 @@ function init(W,I){
  }
 
  const panel=document.createElement('section');panel.id='luxConcert11521';panel.hidden=true;
- panel.innerHTML='<div class="concert-top"><button type="button" class="concert-list" aria-expanded="false">Konzertprogramm</button><button type="button" class="concert-play" aria-pressed="false">Ton starten</button></div><div class="concert-more" hidden><label>Leise <input type="range" min="0" max="100" value="45" aria-label="Konzertlautstärke"> Laut</label><ol></ol></div><div class="concert-status" role="status"></div>';
+ panel.innerHTML='<div class="concert-top"><button type="button" class="concert-list" aria-expanded="false">Konzertprogramm</button><button type="button" class="concert-play" aria-pressed="false">Ton starten</button><button type="button" class="concert-next" aria-label="Nächster Titel" title="Nächster Titel">»</button></div><div class="concert-more" hidden><label>Leise <input type="range" min="0" max="100" value="45" aria-label="Konzertlautstärke"> Laut</label><ol></ol></div><div class="concert-status" role="status"></div>';
  const css=document.createElement('style');css.textContent=`
  #luxConcert11521{position:fixed;z-index:61;top:calc(env(safe-area-inset-top) + 99px);left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 28px));box-sizing:border-box;padding:8px;color:#f5f8ff;background:#121a2cf2;border:1px solid #838ec9;border-radius:12px;font:14px/1.35 Arial;box-shadow:0 6px 24px #0007}
  #luxConcert11521[hidden],#luxConcert11521 [hidden]{display:none!important}
  #luxConcert11521 button{min-height:44px;background:#293957;color:#fff;border:1px solid #8a9cd0;border-radius:7px;padding:5px 9px;cursor:pointer}
+ #luxConcert11521 .concert-next{min-width:44px;font-size:19px}
  #luxConcert11521 button[aria-current="true"]{background:#46558a;border-color:#dbd9ff}
  #luxConcert11521 .concert-top{display:flex;justify-content:space-between;gap:6px}
  #luxConcert11521 .concert-more{max-height:min(28vh,175px);overflow:auto;margin-top:6px}
@@ -65,7 +67,7 @@ function init(W,I){
  @media(max-height:460px) and (orientation:landscape){#luxConcert11521{top:calc(env(safe-area-inset-top) + 52px);width:min(330px,55vw)}#luxConcert11521 .concert-more{max-height:36vh}}`;
  document.head.append(css);document.body.append(panel);
  const list=panel.querySelector('.concert-list'),play=panel.querySelector('.concert-play'),
- more=panel.querySelector('.concert-more'),status=panel.querySelector('.concert-status'),
+ next=panel.querySelector('.concert-next'),more=panel.querySelector('.concert-more'),status=panel.querySelector('.concert-status'),
  ol=panel.querySelector('ol'),slider=panel.querySelector('input');
  let selected=0,playing=false,starting=false,attempt=0,clock=0,context,bus,current=null;
  const buffers=new Map();
@@ -74,15 +76,20 @@ function init(W,I){
   const track=concertTracks[selected],x=ctx2;
   const g=x.createLinearGradient(0,0,768,320);g.addColorStop(0,'#141a36');g.addColorStop(1,['#205377','#573785','#62374a'][selected]);
   x.fillStyle=g;x.fillRect(0,0,768,320);
-  x.fillStyle='#badff3';x.font='bold 34px Arial';x.textAlign='center';x.fillText('LUX COLOSSEUM  •  LIVE',384,70);
-  x.fillStyle='#f8f6ff';x.font='bold 58px Arial';x.fillText(track.name,384,172,688);
-  x.fillStyle='#d8dfff';x.font='bold 28px Arial';x.fillText(track.style,384,227);
-  x.fillStyle=['#70e1ff','#d7a9ff','#ffc994'][selected];x.fillRect(200,265,368,5);
+  x.fillStyle='#badff3';x.font='bold 34px Arial';x.textAlign='center';x.fillText(playing?'LUX COLOSSEUM  •  LIVE':'LUX COLOSSEUM  •  BEREIT',384,65);
+  x.fillStyle='#f8f6ff';x.font='bold 58px Arial';x.fillText(track.name,384,151,688);
+  x.fillStyle='#d8dfff';x.font='bold 28px Arial';x.fillText(track.style,384,193);
+  x.font='bold 30px Arial';x.fillText('Danach: '+concertTracks[(selected+1)%concertTracks.length].name,384,251,696);
+  x.fillStyle=['#70e1ff','#d7a9ff','#ffc994'][selected];x.fillRect(200,274,368,5);
+  for(let i=0;i<leds.length;i++){leds[i].color.setHex(sets[selected][i]);leds[i].emissive.setHex(sets[selected][i]);pools[i].color.setHex(sets[selected][i])}
   screenMap.needsUpdate=true;
  }
+ let lastScreen='';
  function present(message){
+  const screenState=selected+':'+playing;
+  if(screenState!==lastScreen){lastScreen=screenState;paint()}
   play.textContent=playing||starting?'Ton stoppen':'Ton starten';play.setAttribute('aria-pressed',String(playing));
-  status.textContent=message||((playing?'Spielt: ':'Ausgewählt: ')+concertTracks[selected].name);
+  status.textContent=message||((playing?'Spielt: ':'Bereit: ')+concertTracks[selected].name+' · Danach: '+concertTracks[(selected+1)%concertTracks.length].name);
   [...ol.children].forEach((li,i)=>li.firstChild.setAttribute('aria-current',String(i===selected)));
  }
  function stop(){
@@ -119,11 +126,13 @@ function init(W,I){
    volume();starting=false;playing=true;present();
   }catch{if(token===attempt){starting=false;present('Ton konnte nicht starten. Bitte erneut antippen.')}}
  }
+ function select(i){if(i===selected)return;const was=playing||starting;selected=i;if(was)start();else present()}
  concertTracks.forEach((track,i)=>{
   const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=track.name+' · '+track.style;
-  b.onclick=()=>{const was=playing||starting;selected=i;paint();present();if(was)start()};li.append(b);ol.append(li);
+  b.onclick=()=>select(i);li.append(b);ol.append(li);
  });
  list.onclick=()=>{more.hidden=!more.hidden;list.setAttribute('aria-expanded',String(!more.hidden))};
+ next.onclick=()=>select((selected+1)%concertTracks.length);
  play.onclick=()=>playing||starting?stop():start();slider.oninput=volume;
  function check(){
   const show=inside();if(panel.hidden===show)panel.hidden=!show;
@@ -136,6 +145,6 @@ function init(W,I){
   if(!inside())return;clock+=dt;
   for(let i=0;i<leds.length;i++){leds[i].emissiveIntensity=(playing?.95:.53)+.22*Math.cos(clock*.82+i*1.6);pools[i].opacity=(playing?.48:.31)+.07*Math.cos(clock*.59+i*1.8)}
  });
- paint();present();check();
+ present();check();
  window.LuxConcert11521={stage,tracks:concertTracks.length,get playing(){return playing},get selected(){return selected}};
 }

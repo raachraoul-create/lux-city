@@ -1,9 +1,9 @@
 {
-  "version": "11.5.23",
+  "version": "11.5.24",
   "released_at": "2026-12-14",
-  "title": "Klarere Farben und freie Spielknöpfe im Querformat",
+  "title": "Neues Bühnenprogramm im Lux Colosseum",
   "notes": [
-    "Die Stadt überspringt beim Start die Erzeugung zweier ungenutzter Oberflächen.",
-    "Tag und Nacht haben klarere Farben. Der Einsatzhinweis im Querformat verdeckt die Spielknöpfe nicht mehr."
+    "Die Bühne zeigt den aktuellen und den nächsten Titel. Mit dem Titelknopf kannst du direkt zum nächsten Stück wechseln.",
+    "Jedes Stück hat seine eigenen Bühnenfarben. Der Ton startet erst auf Wunsch."
   ]
 }
