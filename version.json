@@ -1,9 +1,9 @@
 {
-  "version": "11.5.21",
+  "version": "11.5.22",
   "released_at": "2026-12-14",
-  "title": "Konzerte im Lux Colosseum",
+  "title": "Konzert im Lux Colosseum direkt finden",
   "notes": [
-    "Neue Bühne mit LED-Tafel, sanft wechselnden Lichtern, Lautsprechern und einem Konzertprogramm mit drei eigens erzeugten Musikstücken.",
-    "Konzertton erst per Schalter einschalten, Lautstärke selbst regeln und beim Verlassen automatisch stoppen. Der Stadtton lässt sich separat im Menü aktivieren."
+    "Die Stadtkarte zeigt das Kolosseum unter Wichtige Orte. Über Weg zum Konzert lässt sich der Eingang direkt als Ziel markieren.",
+    "Im Saal gibt es die neue Bühne, sanft wechselnde Lichter und drei selbst erzeugte Konzertstücke mit eigener Lautstärke."
   ]
 }
