@@ -1,3 +1,4 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 let boot=setInterval(()=>{
@@ -101,6 +102,7 @@ function init(W){
   }
 
   // More architectural depth on the existing houses, without touching collisions or door logic.
+  let batchedFacadeDraws=0;
   function facadeDepth(site,i){
     if(!site)return;
     const {x,z,w,d,h,rot=0}=site;
@@ -145,6 +147,7 @@ function init(W){
     if(i%4===0){
       const aw=A(new T.BoxGeometry(2.8,.08,.82),M(0x4e5f6e,.38,.22),-w*.22,3.15,front+.49,g);aw.rotation.x=-.10;
     }
+    batchedFacadeDraws+=batchStaticDetails(T,g);
   }
   (W.houseSites||[]).forEach(facadeDepth);
 
@@ -211,5 +214,5 @@ function init(W){
     }
   });
 
-  window.LuxVisual970={root,version:'9.7.0'};
+  window.LuxVisual970={root,version:'9.7.1',batchedFacadeDraws};
 }

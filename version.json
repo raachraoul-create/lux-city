@@ -1,9 +1,9 @@
 {
-  "version": "11.5.16",
+  "version": "11.5.17",
   "released_at": "2026-12-14",
-  "title": "Stabilerer Stadtverkehr",
+  "title": "Leichter zu zeichnende Hausfassaden",
   "notes": [
-    "Die alte Geradeaus-Steuerung greift nicht mehr ein, sobald das neue Straßennetz aktiv ist. So werden KI-Fahrzeuge und der Bus nicht versehentlich doppelt bewegt.",
-    "Fahrspuren, Ampeln, Haltestellen und die Spielersteuerung bleiben unverändert."
+    "Wiederholte Bauteile an der Hausfront werden gemeinsam gezeichnet, statt jedes einzeln an die Grafikkarte zu senden.",
+    "Fenster, Leuchten, Schatten und Fassadendetails bleiben erhalten. Straßen, Kollisionen und Steuerung ändern sich nicht."
   ]
 }
