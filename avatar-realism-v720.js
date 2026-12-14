@@ -1,3 +1,4 @@
+import {jacketGeometry,shoeGeometry} from './avatar-jacket-v11520.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 let q=setInterval(()=>{
@@ -24,10 +25,9 @@ function build(W){
   const sh=A(new T.CircleGeometry(.36,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.20,depthWrite:false}),0,.008,0,p);sh.rotation.x=-Math.PI/2;sh.castShadow=false;sh.receiveShadow=false;
 
   // Torso with layered anatomy and clothing.
-  const pelvis=cap(female?.155:.175,.18,pants,0,.83,0);pelvis.scale.set(female?1.00:1.06,.85,.78);parts.pelvis=pelvis;
-  const abdomen=cap(female?.145:.16,.24,shirt,0,1.08,0);abdomen.scale.set(.98,1,.72);parts.abdomen=abdomen;
-  const chest=cap(female?.188:.208,.30,shirt,0,1.38,0);chest.scale.set(female?.98:1.07,1,.70);parts.chest=chest;
-  const upperChest=A(new T.BoxGeometry(female?.43:.49,.11,.22),shirt,0,1.53,0);upperChest.scale.z=.78;
+  const pelvis=cap(female?.155:.175,.18,pants,0,.83,0);pelvis.scale.set(female?1.00:1.06,.59,.73);parts.pelvis=pelvis;
+  const chest=A(jacketGeometry(T,female),shirt,0,1.28,0);
+  chest.name='PlayerFittedJacket';parts.chest=parts.abdomen=chest;
   // Shirt/jacket collar and seam details.
   const collarL=A(new T.BoxGeometry(.18,.055,.055),white,-.085,1.59,.11);collarL.rotation.z=-.42;collarL.rotation.x=.25;
   const collarR=A(new T.BoxGeometry(.18,.055,.055),white,.085,1.59,.11);collarR.rotation.z=.42;collarR.rotation.x=.25;
@@ -86,6 +86,7 @@ function build(W){
     const fade=hair.clone();fade.color.lerp(skinC,.33);for(const sx of[-1,1]){const side=A(new T.SphereGeometry(.078,14,9),fade,sx*.126,.073,-.015,head);side.scale.set(.23,.90,1.14)}
   }
 
+  const shoeUpper=shoeGeometry(T),shoeSole=shoeGeometry(T,true);
   // Arms, hands and legs with better joints and shoe details.
   for(const sx of[-1,1]){
     const upper=new T.Group();upper.position.set(sx*(female?.268:.296),1.49,0);p.add(upper);
@@ -98,7 +99,7 @@ function build(W){
 
     const leg=new T.Group();leg.position.set(sx*.098,.81,0);p.add(leg);cap(.073,.30,pants,0,-.145,0,leg);sph(.067,pants,0,-.382,0,leg);
     const ll=new T.Group();ll.position.set(0,-.382,0);leg.add(ll);cap(.057,.28,pants,0,-.135,.018,ll);
-    const ft=new T.Group();ft.position.set(0,-.335,.067);ll.add(ft);A(new T.BoxGeometry(.162,.084,.305),shoe,0,0,.02,ft);A(new T.BoxGeometry(.150,.018,.31),white,0,-.049,.025,ft);A(new T.BoxGeometry(.120,.010,.13),dark,0,.050,.055,ft);for(let z=-.01;z<=.09;z+=.05)A(new T.BoxGeometry(.11,.010,.008),white,0,.052,z,ft);
+    const ft=new T.Group();ft.position.set(0,-.335,.067);ll.add(ft);A(shoeUpper,shoe,0,0,0,ft);A(shoeSole,dark,0,0,0,ft);A(new T.BoxGeometry(.120,.010,.13),dark,0,.050,.055,ft);for(let z=-.01;z<=.09;z+=.05)A(new T.BoxGeometry(.11,.010,.008),white,0,.052,z,ft);
     A(new T.BoxGeometry(.158,.025,.060),dark,0,.008,-.135,ft);
     for(const xx of[-.050,0,.050])A(new T.BoxGeometry(.016,.012,.18),dark,xx,-.061,.025,ft);
     L.legs.push(leg);lowerLegs.push(ll);feet.push(ft);
@@ -109,8 +110,8 @@ function build(W){
   W.registerTick(dt=>{
     const dx=p.position.x-prev.x,dz=p.position.z-prev.z,dist=Math.hypot(dx,dz);const sp=p.visible===false||dist>1.8?0:Math.min(11,dist/Math.max(dt,.001));prev={x:p.position.x,z:p.position.z};idle+=dt;phase+=dt*Math.min(10.5,sp*2.42);
     const moving=sp>.16,run=Math.min(1,sp/8.5),breath=Math.sin(idle*1.25)*.0042;
-    parts.chest.scale.y=1+breath;parts.chest.rotation.x+=((moving?.12*run:0)-parts.chest.rotation.x)*Math.min(1,dt*6);parts.abdomen.scale.y=1+breath*.45;
-    const torso=moving?Math.sin(phase)*.012:Math.sin(idle*.64)*.0035;parts.abdomen.rotation.z+=(torso-parts.abdomen.rotation.z)*Math.min(1,dt*5);parts.pelvis.position.y=.83+(moving?Math.abs(Math.sin(phase*2))*.009:Math.sin(idle*.8)*.002);
+    parts.chest.scale.y=1+breath;parts.chest.rotation.x+=((moving?.045*run:0)-parts.chest.rotation.x)*Math.min(1,dt*6);
+    const torso=moving?Math.sin(phase)*.012:Math.sin(idle*.64)*.0035;parts.chest.rotation.z+=(torso-parts.chest.rotation.z)*Math.min(1,dt*5);parts.pelvis.position.y=.83+(moving?Math.abs(Math.sin(phase*2))*.009:Math.sin(idle*.8)*.002);
     parts.pelvis.rotation.y+=((moving?Math.sin(phase)*.024:0)-parts.pelvis.rotation.y)*Math.min(1,dt*6);
     parts.head.position.y=1.80+(moving?Math.abs(Math.sin(phase*2))*.004:breath*.5);const look=moving?0:Math.sin(idle*.26)*.042;parts.head.rotation.y+=(look-parts.head.rotation.y)*Math.min(1,dt*3);parts.head.rotation.z+=((moving?Math.sin(phase)*.005:Math.sin(idle*.41)*.003)-parts.head.rotation.z)*Math.min(1,dt*5);parts.head.rotation.x+=((moving?0:Math.sin(idle*.23)*.018)-parts.head.rotation.x)*Math.min(1,dt*2.8);
     nextBlink-=dt;if(nextBlink<0){blink=.105;nextBlink=2.4+Math.random()*4.4}if(blink>0)blink-=dt;for(const e of eyes){const t=blink>0?.055:.62;e.scale.y+=(t-e.scale.y)*Math.min(1,dt*30)}

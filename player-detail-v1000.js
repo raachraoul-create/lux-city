@@ -43,8 +43,6 @@ function init(p,cfg){
  A(new T.BoxGeometry(.010,.43,.012),shirtDark,.09,.66,.145);
  // shoe soles / toe cap / laces
  for(const ft of feet){
-   A(new T.BoxGeometry(.168,.026,.318),dark,0,-.055,.025,ft);
-   A(new T.BoxGeometry(.154,.018,.070),white,0,.048,.145,ft);
    for(let z=-.02;z<=.12;z+=.035){let lace=A(new T.BoxGeometry(.11,.008,.010),white,0,.056,z,ft);lace.rotation.y=(z*8)%2?.08:-.08}
  }
  // Eye highlights and subtle lower lid.

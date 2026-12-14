@@ -1,9 +1,9 @@
 {
-  "version": "11.5.19",
+  "version": "11.5.20",
   "released_at": "2026-12-14",
-  "title": "Saubere Außensicht am Spielerauto",
+  "title": "Natürlichere Kleidung für die Spielfigur",
   "notes": [
-    "Innenverkleidungen und doppelte Fensterstreben ragen nicht mehr durch die Karosserie. Spiegel und Scheibenwischer bleiben außen sichtbar.",
-    "Die Fahreransicht behält Innenraum und Instrumente. Steuerung, Fahrzeugmaße und Spielstände ändern sich nicht."
+    "Eine durchgehende, taillierte Jacke und runde Schuhe ersetzen die sichtbar kantigen Bekleidungsteile.",
+    "Gewählte Farben und Frisuren, Körpergröße, Laufanimation und Steuerung bleiben erhalten."
   ]
 }
