@@ -23,18 +23,39 @@ function build(){
  let r=document.createElement('div');r.id='mobileCtl850';r.innerHTML='<div id="joy850"><div id="knob850"></div></div><div id="look850"></div><button id="mapTouch850" class="mobileAction850" aria-label="Karte öffnen">🗺️</button><button id="phoneTouch850" class="mobileAction850" aria-label="Handy öffnen">📱</button><button id="interact850" class="mobileAction850" aria-label="Interagieren">E</button><div id="mobileHint850">INTERAGIEREN</div>';document.body.appendChild(r);
  let joy=r.querySelector('#joy850'),knob=r.querySelector('#knob850');
  function reset(){['w','a','s','d'].forEach(k=>setKey(k,false));knob.style.transform='translate(0,0)'}
- joy.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);let b=joy.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;pulse()});
- joy.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;e.preventDefault();let x=e.clientX-cx,y=e.clientY-cy,m=Math.hypot(x,y),lim=38;if(m>lim){x*=lim/m;y*=lim/m}knob.style.transform='translate('+x+'px,'+y+'px)';setKey('w',y<-8);setKey('s',y>8);setKey('a',x<-8);setKey('d',x>8)});
- joy.addEventListener('pointerup',e=>{e.preventDefault();jid=null;reset()});joy.addEventListener('pointercancel',reset);
- let look=r.querySelector('#look850');look.addEventListener('pointerdown',e=>{e.preventDefault();lid=e.pointerId;lx=e.clientX;ly=e.clientY;look.setPointerCapture(lid)});
+ function capture(el,id){try{el.setPointerCapture(id)}catch{}}
+ function release(el,id){try{if(id!==null&&el.hasPointerCapture(id))el.releasePointerCapture(id)}catch{}}
+ function driveThumb(e){
+   let x=e.clientX-cx,y=e.clientY-cy,m=Math.hypot(x,y),lim=38;
+   if(m>lim){x*=lim/m;y*=lim/m}
+   knob.style.transform='translate('+x+'px,'+y+'px)';
+   setKey('w',y<-8);setKey('s',y>8);setKey('a',x<-8);setKey('d',x>8)
+ }
+ joy.addEventListener('pointerdown',e=>{
+   if(jid!==null||e.button!==0)return;
+   e.preventDefault();jid=e.pointerId;capture(joy,jid);let b=joy.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;
+   driveThumb(e);pulse()
+ });
+ joy.addEventListener('pointermove',e=>{if(e.pointerId===jid){e.preventDefault();driveThumb(e)}});
+ function finishJoy(e){if(e.pointerId!==jid)return;jid=null;reset()}
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(type,finishJoy);
+ let look=r.querySelector('#look850');
+ look.addEventListener('pointerdown',e=>{
+   if(lid!==null||e.button!==0)return;
+   e.preventDefault();lid=e.pointerId;lx=e.clientX;ly=e.clientY;capture(look,lid)
+ });
  look.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;e.preventDefault();let dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;let W=window.LuxWorld;if(W){W.yaw=W.yaw-dx*.00215;if(Number.isFinite(W.pitch))W.pitch=W.pitch-dy*.00155}});
- look.addEventListener('pointerup',()=>lid=null);look.addEventListener('pointercancel',()=>lid=null);
+ function finishLook(e){if(e.pointerId===lid)lid=null}
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])look.addEventListener(type,finishLook);
+ function cancelAll(){const a=jid,b=lid;jid=lid=null;reset();release(joy,a);release(look,b)}
  r.querySelector('#interact850').addEventListener('pointerdown',e=>{e.preventDefault();tapKey('e')});
  r.querySelector('#mapTouch850').addEventListener('pointerdown',e=>{e.preventDefault();pulse();window.LuxNavigation850?.open?.()||window.LuxNavigation840?.open?.()});
  r.querySelector('#phoneTouch850').addEventListener('pointerdown',e=>{e.preventDefault();pulse();let D=window.LuxPhoneDesign791,P=window.LuxPhone790;if(D&&!D.style)D.chooser?.();else P?.toggle?.()});
- addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+ addEventListener('blur',cancelAll);addEventListener('pagehide',cancelAll);
+ matchMedia('(orientation: landscape)').addEventListener?.('change',cancelAll);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAll()});
  // Hide obsolete mobile layer to avoid duplicate E/joystick if an old cached script remains.
  let old=document.getElementById('mobileCtl');if(old)old.style.display='none';
- window.LuxMobileUI850=window.LuxMobileUI851={root:r,reset,tapKey,get lookActive(){return lid!==null}}
+ window.LuxMobileUI850=window.LuxMobileUI851={root:r,reset:cancelAll,tapKey,get lookActive(){return lid!==null}}
 }
 build()})();

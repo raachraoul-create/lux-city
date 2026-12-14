@@ -1,9 +1,9 @@
 {
-  "version": "11.5.28",
+  "version": "11.5.29",
   "released_at": "2026-12-14",
-  "title": "Keine doppelten Markierungen auf den Straßen",
+  "title": "Verlässlichere Touch-Steuerung",
   "notes": [
-    "Alte Gehwege und Fahrbahnmarkierungen bleiben nicht mehr sichtbar, wenn die gebogenen Straßen etwas später laden.",
-    "Die Straßenführung, Steuerung und Spielstände ändern sich nicht."
+    "Der erste Finger behält seinen Joystick oder die Kamera. Ein weiterer Finger im selben Bereich übernimmt die Steuerung nicht mehr.",
+    "Der Joystick reagiert sofort beim Antippen außerhalb der Mitte. Unterbrochene Gesten bleiben nicht aktiv."
   ]
 }
