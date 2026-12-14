@@ -1,9 +1,9 @@
 {
-  "version": "11.5.9",
+  "version": "11.5.10",
   "released_at": "2026-12-14",
-  "title": "Weniger Grafikaufwand an Häusern",
+  "title": "Weniger Grafikaufwand bei entfernten Passanten",
   "notes": [
-    "Die Grafik fasst statische Fenster und Zaunteile älterer Häuser pro Gebäude zusammen. Form, Farben und die Gartenkollision bleiben unverändert.",
-    "Fahrverhalten, Kartenknöpfe, Buslinie, Anmeldung und Spielstände bleiben unverändert."
+    "Sehr kleine Gesichtsdetails werden erst aus der Nähe gezeichnet. Figuren, Kleidung und Bewegungen bleiben sichtbar.",
+    "Verkehr, Fußwege, Kollision, Anmeldung und Spielstände bleiben unverändert."
   ]
 }

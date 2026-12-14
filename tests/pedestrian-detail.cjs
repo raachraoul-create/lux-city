@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('ai-people-v720.js','utf8');
+const read=source.slice(source.indexOf('function shouldDrawPedestrianFace('),source.indexOf('let q=setInterval'));
+const show=vm.runInNewContext(read+'\nshouldDrawPedestrianFace');
+const focalHeight=292/(2*Math.tan(58*Math.PI/360))*1.76;
+assert.equal(show(4,focalHeight,true),true);
+assert.equal(show(12,focalHeight,true),true);
+assert.equal(show(28,focalHeight,true),false);
+assert.equal(show(12,focalHeight,false),true,'details return when camera moves near');
+assert.equal(show(17,focalHeight,true),true,'a visible face remains visible inside the hysteresis band');
+assert.equal(show(17,focalHeight,false),false,'a hidden face does not flicker inside the hysteresis band');
+assert.equal(show(-1,focalHeight,true),false);
+assert.match(source,/if\(camera===W\.camera\)refreshFaceDetail/);
+console.log('PASS: projected facial detail, near/far return, hysteresis, camera depth and one update per render.');
