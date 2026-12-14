@@ -1,9 +1,9 @@
 {
-  "version": "11.5.24",
+  "version": "11.5.25",
   "released_at": "2026-12-14",
-  "title": "Neues Bühnenprogramm im Lux Colosseum",
+  "title": "Leichterer Grafikstart auf dem Handy",
   "notes": [
-    "Die Bühne zeigt den aktuellen und den nächsten Titel. Mit dem Titelknopf kannst du direkt zum nächsten Stück wechseln.",
-    "Jedes Stück hat seine eigenen Bühnenfarben. Der Ton startet erst auf Wunsch."
+    "Lux City beginnt auf dem Handy mit einer leichteren Grafikeinstellung und erhöht sie wieder automatisch, wenn genug Leistung da ist.",
+    "Steuerung, Spielstände und Konzert bleiben unverändert."
   ]
 }
