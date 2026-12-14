@@ -1,10 +1,9 @@
 {
-  "version": "11.5.8",
+  "version": "11.5.9",
   "released_at": "2026-12-14",
-  "title": "Steuerung bei langsamen Bildern stabilisiert",
+  "title": "Weniger Grafikaufwand an Häusern",
   "notes": [
-    "Bei niedriger Bildrate verliert die Bewegung weniger Spielzeit. Lange Hänger und Rückkehr aus einem anderen Tab werden weiterhin begrenzt.",
-    "Fahrzeug- und Gartenkollisionen bleiben unverändert. Es wird pro Bild nicht öfter gezeichnet.",
-    "Die Fahreransicht lässt sich neben der Minikarte antippen. Beide Tasten bleiben getrennt erreichbar."
+    "Die Grafik fasst statische Fenster und Zaunteile älterer Häuser pro Gebäude zusammen. Form, Farben und die Gartenkollision bleiben unverändert.",
+    "Fahrverhalten, Kartenknöpfe, Buslinie, Anmeldung und Spielstände bleiben unverändert."
   ]
 }
