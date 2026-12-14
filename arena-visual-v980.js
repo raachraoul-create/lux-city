@@ -47,7 +47,7 @@ function init(){
  // poster boards / event frames
  for(const sx of[-1,1]){
    A(new T.BoxGeometry(2.6,3.1,.16),dark,sx*7.7,1.65,15.8);
-   let c=document.createElement('canvas');c.width=420;c.height=620;let x=c.getContext('2d');x.fillStyle=sx<0?'#633330':'#2e465b';x.fillRect(0,0,420,620);x.fillStyle='#e6c783';x.font='900 42px Arial';x.textAlign='center';x.fillText('LUX CITY',210,95);x.font='900 58px Arial';x.fillStyle='#fff';x.fillText('EVENT',210,185);x.fillStyle='#d9d3c4';x.font='700 30px Arial';x.fillText('ARENA · LIVE',210,260);x.fillRect(85,315,250,8);x.font='800 27px Arial';x.fillText('EINLASS',210,390);x.fillText('19:00',210,435);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+   let c=document.createElement('canvas');c.width=420;c.height=620;let x=c.getContext('2d');x.fillStyle=sx<0?'#633330':'#2e465b';x.fillRect(0,0,420,620);x.fillStyle='#e6c783';x.font='900 42px Arial';x.textAlign='center';x.fillText('LUX CITY',210,95);x.font='900 58px Arial';x.fillStyle='#fff';x.fillText('KONZERT',210,185);x.fillStyle='#d9d3c4';x.font='700 30px Arial';x.fillText('DREI ORIGINAL-SETS',210,260);x.fillRect(85,315,250,8);x.font='800 27px Arial';x.fillText('PROGRAMM IM SAAL',210,390);x.fillText('TON OPTIONAL',210,435);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
    A(new T.PlaneGeometry(2.25,2.75),new T.MeshBasicMaterial({map:t,toneMapped:false}),sx*7.7,1.70,15.90);
  }
  // flags and night lights

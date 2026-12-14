@@ -35,10 +35,7 @@ function init(g){
    }
  }
  for(const x of[-10.8,10.8])A(new T.BoxGeometry(.16,6.1,.16),metal,x,3.05,-2);
- // scoreboard
- function scoreTex(){let c=document.createElement('canvas');c.width=900;c.height=420;let x=c.getContext('2d');x.fillStyle='#0c1216';x.fillRect(0,0,900,420);x.fillStyle='#d8b75d';x.font='900 58px Arial';x.textAlign='center';x.fillText('LUX COLOSSEUM',450,82);x.fillStyle='#fff';x.font='900 92px Arial';x.fillText('EVENT',450,205);x.font='700 38px Arial';x.fillStyle='#a9bac5';x.fillText('ARENA · LUX CITY',450,280);x.fillStyle='#3e9b6b';x.fillRect(310,325,280,10);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
- A(new T.BoxGeometry(6.5,3.2,.32),dark,0,5.0,-11.7);
- A(new T.PlaneGeometry(6.05,2.80),new T.MeshBasicMaterial({map:scoreTex(),toneMapped:false}),0,5.05,-11.88);
+ // The concert stage owns the clipped-in scoreboard and speaker display.
  // entrance tunnel framing
  for(const x of[-2.7,2.7])A(new T.BoxGeometry(.42,3.0,3.6),stone,x,1.50,11.0);
  A(new T.BoxGeometry(5.8,.42,3.6),stone,0,3.0,11.0);
@@ -46,11 +43,6 @@ function init(g){
  // floor markings / center emblem
  let emblem=A(new T.RingGeometry(1.25,1.48,40),gold,0,.205,-2);emblem.rotation.x=-Math.PI/2;
  let center=A(new T.CircleGeometry(.38,32),gold,0,.207,-2);center.rotation.x=-Math.PI/2;
- // event equipment / speakers
- for(const x of[-5.3,5.3]){
-   A(new T.BoxGeometry(1.05,2.2,.90),dark,x,1.10,-10.4);
-   for(const y of[.58,1.25,1.92]){let sp=A(new T.CylinderGeometry(.28,.28,.035,20),M(0x111416,.28,.26),x,y,-10.87);sp.rotation.x=Math.PI/2}
- }
  if(!mobile){
    // cameras and VIP railing
    for(const x of[-8.5,8.5]){A(new T.CylinderGeometry(.035,.045,2.2,8),metal,x,1.1,6.6);let cam=A(new T.BoxGeometry(.30,.18,.36),dark,x,2.16,6.35);cam.rotation.x=-.18}
