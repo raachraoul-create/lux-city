@@ -1,9 +1,9 @@
 {
-  "version": "11.5.27",
+  "version": "11.5.28",
   "released_at": "2026-12-14",
-  "title": "Bessere Sicht beim Fahren in der Nacht",
+  "title": "Keine doppelten Markierungen auf den Straßen",
   "notes": [
-    "Das vorhandene Abblendlicht beleuchtet die Fahrbahn nachts breiter und deutlicher.",
-    "Tagsüber, beim Parken und an der Steuerung ändert sich nichts."
+    "Alte Gehwege und Fahrbahnmarkierungen bleiben nicht mehr sichtbar, wenn die gebogenen Straßen etwas später laden.",
+    "Die Straßenführung, Steuerung und Spielstände ändern sich nicht."
   ]
 }

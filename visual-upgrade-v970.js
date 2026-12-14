@@ -1,6 +1,18 @@
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
+export function queueLegacyRoadDetails({read,modern,build,drop,schedule=setTimeout}){
+  let mounted=false;
+  schedule(()=>{
+    if(modern())return;
+    const fallback=(read()||[]).filter(rd=>rd?.mesh?.visible!==false&&rd?.mesh);
+    if(fallback.length){build(fallback);mounted=true}
+  },1600);
+  return ()=>{
+    if(mounted&&modern()){mounted=false;drop()}
+  };
+}
+
 let boot=setInterval(()=>{
   const W=window.LuxWorld;
   if(!W?.scene||!W?.renderer||!W?.player||!W?.roads?.length)return;
@@ -46,14 +58,24 @@ function init(W){
     return {w:p.width||10,l:p.depth||40};
   }
 
-  // Sharper original streets: edge strips, curb stones, drain channels and lane detail.
-  for(const rd of W.roads||[]){
-    if(!rd?.mesh)continue;
+  // Straight-road artwork belongs to the legacy fallback only. The modern
+  // road module can initialize after this one during a cold load.
+  const legacyRoadDetails=new T.Group();legacyRoadDetails.name='LuxLegacyStreetDetails970';
+  const reviewLegacyRoads=queueLegacyRoadDetails({
+    read:()=>W.roads, modern:()=>!!window.LuxRoadNetwork1100,
+    build:buildLegacyStreetDetails, drop:()=>{
+      legacyRoadDetails.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
+      root.remove(legacyRoadDetails);legacyRoadDetails.clear();wetMats.length=0;
+    }
+  });
+  function buildLegacyStreetDetails(roads){
+   root.add(legacyRoadDetails);
+   for(const rd of roads){
     const {w,l}=roadSize(rd);
     const g=new T.Group();
     g.position.copy(rd.mesh.position);
     g.rotation.copy(rd.mesh.rotation);
-    root.add(g);
+    legacyRoadDetails.add(g);
 
     const edge=mobile?.15:.18;
     for(const sx of[-1,1]){
@@ -82,6 +104,7 @@ function init(W){
       }
     }
     wetMats.push(rd.mesh.material);
+  }
   }
 
   // Crossings and curb ramps are generated once by city-life from the actual road curves.
@@ -199,6 +222,7 @@ function init(W){
   inst.castShadow=false;inst.receiveShadow=false;root.add(inst);
 
   W.registerTick?.((dt)=>{
+    reviewLegacyRoads();
     const h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60;
     const weather=(window.LuxWeather560||window.LuxWeather470)?.state;
     const rain=weather==='rain',night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5);
