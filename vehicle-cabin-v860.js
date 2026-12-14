@@ -40,7 +40,7 @@ function init(W,PC){
  }
  function createPlayer(){
   const car=PC.car,old=car.getObjectByName('PlayerCabin860');if(old)return old;
-  const g=new T.Group();g.name='PlayerCabin860';(PC.visual||car).add(g);
+  const g=new T.Group();g.name='PlayerCabin860';g.visible=false;(PC.visual||car).add(g);
   const mat=leather[2];
   for(const z of[-.21,.67])for(const x of[-.40,.40])seat(g,x,z,mat,.98);
   B(g,1.49,.17,.43,black,0,1.05,-.67);B(g,1.20,.027,.05,wood,0,1.14,-.79);
@@ -67,7 +67,10 @@ function init(W,PC){
   d.texture.needsUpdate=true
  }
  W.registerTick(dt=>{
-  timer+=dt;nearTick+=dt;
+  const inside=!!PC.driving&&!!window.LuxDriverView1230?.active;
+  if(inside&&!cabin.visible)timer=.26;
+  cabin.visible=inside;
+  if(inside)timer+=dt;nearTick+=dt;
   if(nearTick>.85){nearTick=0;for(let i=0;i<W.cars.length;i++){
    const c=W.cars[i];if(c?.visible!==false&&Math.hypot(c.position.x-W.player.position.x,c.position.z-W.player.position.z)<(mobile?29:51))trafficCar(c,i)
   }
@@ -75,8 +78,8 @@ function init(W,PC){
   if(style!==lastStyle){lastStyle=style;const m=['suv','van','crossover'].includes(style)?leather[1]:['sport','coupe'].includes(style)?leather[0]:leather[2];
    cabin.traverse(o=>{if(o.isMesh&&leather.includes(o.material))o.material=m})}
   }
-  if(cabin.userData.live860?.steering){const k=W.keys||{},turn=((k.d||k.arrowright)||0)-((k.a||k.arrowleft)||0),sw=cabin.userData.live860.steering;sw.rotation.z+=(turn*.32-sw.rotation.z)*Math.min(1,dt*6)}
-  if(timer>.25){timer=0;display()}
+  if(inside&&cabin.userData.live860?.steering){const k=W.keys||{},turn=((k.d||k.arrowright)||0)-((k.a||k.arrowleft)||0),sw=cabin.userData.live860.steering;sw.rotation.z+=(turn*.32-sw.rotation.z)*Math.min(1,dt*6)}
+  if(inside&&timer>.25){timer=0;display()}
  });
  window.LuxVehicleCabin860=window.LuxVehicleCabin1230={version:'12.3.0',player:PC.car,traffic:W.cars}
 }

@@ -1,9 +1,9 @@
 {
-  "version": "11.5.18",
+  "version": "11.5.19",
   "released_at": "2026-12-14",
-  "title": "Müllabfuhr bleibt auf ihrer Tour",
+  "title": "Saubere Außensicht am Spielerauto",
   "notes": [
-    "Der Müllwagen startet zur vorgesehenen Zeit, fährt auf einem vorhandenen kurvigen Stadtring und verschwindet nach seiner Runde wieder am Startpunkt.",
-    "Der normale Stadtverkehr greift nicht mehr in seine Route ein. Bus, Spielersteuerung und Spielstände bleiben unverändert."
+    "Innenverkleidungen und doppelte Fensterstreben ragen nicht mehr durch die Karosserie. Spiegel und Scheibenwischer bleiben außen sichtbar.",
+    "Die Fahreransicht behält Innenraum und Instrumente. Steuerung, Fahrzeugmaße und Spielstände ändern sich nicht."
   ]
 }
