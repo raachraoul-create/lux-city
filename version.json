@@ -1,9 +1,9 @@
 {
-  "version": "11.5.7",
+  "version": "11.5.8",
   "released_at": "2026-12-14",
-  "title": "Weniger separate Hausdetails pro Bild",
+  "title": "Steuerung bei langsamen Bildern stabilisiert",
   "notes": [
-    "Die Grafik zeichnet statische Hausdetails in größeren Gruppen. Form, Materialien, Glas und Beleuchtung bleiben erhalten.",
-    "Straßen, Gartenkollision, Autos, Bus, Handy-Anzeige und Spielstände bleiben unverändert."
+    "Bei niedriger Bildrate verliert die Bewegung weniger Spielzeit. Lange Hänger und Rückkehr aus einem anderen Tab werden weiterhin begrenzt.",
+    "Fahrzeug- und Gartenkollisionen bleiben unverändert. Es wird pro Bild nicht öfter gezeichnet."
   ]
 }

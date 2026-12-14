@@ -38,7 +38,8 @@ function init(W){
      }
    }
  }
- W.registerTick?.(()=>{
+ W.registerTick?.((_dt,_t,willRender=true)=>{
+   if(!willRender)return;
    frames++;shadowFrame++;
    if(R.shadowMap?.enabled&&shadowFrame>=(quality==='high'?4:7)){R.shadowMap.needsUpdate=true;shadowFrame=0}
    const now=performance.now();lod(now);if(now-last<1800)return;
