@@ -1,9 +1,9 @@
 {
-  "version": "11.5.26",
+  "version": "11.5.27",
   "released_at": "2026-12-14",
-  "title": "Natürlichere Pfützen am Straßenrand",
+  "title": "Bessere Sicht beim Fahren in der Nacht",
   "notes": [
-    "Bei Regen liegen die Pfützen jetzt auf der Fahrbahn am Bordstein, nicht halb auf dem Gehweg.",
-    "Die neuen weicheren Wasserränder ändern weder Fahrverhalten noch Steuerung."
+    "Das vorhandene Abblendlicht beleuchtet die Fahrbahn nachts breiter und deutlicher.",
+    "Tagsüber, beim Parken und an der Steuerung ändert sich nichts."
   ]
 }
