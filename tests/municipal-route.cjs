@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('municipal-route-v11518.js','utf8');
+const route=vm.runInNewContext(source.replace('export function','function')+'\nmunicipalServiceLoop');
+const points=[[0,0],[10,0],[10,10],[0,10]];
+const mixed=[{kind:'motorway',points:[[20,10],[24,12],[30,14]]},{kind:'ring',points}];
+const loop=route(mixed,[8,10]);
+assert.deepEqual(JSON.parse(JSON.stringify(loop)),[[10,10],[0,10],[0,0],[10,0],[10,10]]);
+assert.equal(route(null).length,0);
+assert.equal(route([{kind:'ring',points:[[0,0],[4,5],[NaN,10]]}]).length,0);
+assert.deepEqual(points,[[0,0],[10,0],[10,10],[0,10]],'shared lane geometry is never mutated');
+const city=fs.readFileSync('city-life-v860.js','utf8'),lanes=fs.readFileSync('traffic-lanes-v1140.js','utf8');
+assert.match(city,/if\(v\.userData\.bus470\|\|v\.userData\.garbage510\)return/);
+assert.match(city,/if\(v\.userData\.bus470\|\|v\.userData\.garbage510\)continue/);
+assert.match(lanes,/v\.userData\?\.bus470\|\|v\.userData\?\.garbage510/);
+assert.match(lanes,/v\.visible===false\|\|v\.userData\?\.garbage510/);
+console.log('PASS: closed service loop preserves exact legal direction and connected points; modern lane ownership excludes scheduled truck.');

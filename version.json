@@ -1,9 +1,9 @@
 {
-  "version": "11.5.17",
+  "version": "11.5.18",
   "released_at": "2026-12-14",
-  "title": "Leichter zu zeichnende Hausfassaden",
+  "title": "Müllabfuhr bleibt auf ihrer Tour",
   "notes": [
-    "Wiederholte Bauteile an der Hausfront werden gemeinsam gezeichnet, statt jedes einzeln an die Grafikkarte zu senden.",
-    "Fenster, Leuchten, Schatten und Fassadendetails bleiben erhalten. Straßen, Kollisionen und Steuerung ändern sich nicht."
+    "Der Müllwagen startet zur vorgesehenen Zeit, fährt auf einem vorhandenen kurvigen Stadtring und verschwindet nach seiner Runde wieder am Startpunkt.",
+    "Der normale Stadtverkehr greift nicht mehr in seine Route ein. Bus, Spielersteuerung und Spielstände bleiben unverändert."
   ]
 }
