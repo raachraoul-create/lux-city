@@ -1,4 +1,5 @@
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
+import {VERGE_SURFACE_SIZE,vergeSurfacePixels} from './verge-surface-v11513.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 let boot=setInterval(()=>{
@@ -50,12 +51,14 @@ function init(W){
       for(let y=0;y<size;y+=22){x.beginPath();x.moveTo(0,y);x.lineTo(size,y);x.stroke();for(let xx=((y/22)%2)*17;xx<size;xx+=34){x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+22);x.stroke()}}
       for(let i=0;i<1800;i++){x.fillStyle=`rgba(255,255,255,${rnd()*.035})`;x.fillRect(rnd()*size,rnd()*size,1,1)}
     }else if(kind==='grass'){
-      for(let i=0;i<11000;i++){const g=70+Math.floor(rnd()*85);x.fillStyle=`rgba(${35+Math.floor(rnd()*35)},${g},${30+Math.floor(rnd()*35)},${.05+rnd()*.15})`;x.fillRect(rnd()*size,rnd()*size,1,1+rnd()*2)}
+      // Keep the existing downstream placement/texture RNG phase unchanged.
+      for(let i=0;i<11000*7;i++)rnd();
+      x.putImageData(new ImageData(vergeSurfacePixels(),VERGE_SURFACE_SIZE,VERGE_SURFACE_SIZE),0,0);
     }
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=maxAniso;return t;
   }
   function cloneTex(base,rx=1,ry=1){const t=base.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t}
-  const asphaltTex=tex(0x34383b,'asphalt',384),paverTex=tex(0xa9a49b,'paver',256),grassTex=tex(0x6b8e55,'grass',320);
+  const asphaltTex=tex(0x34383b,'asphalt',384),paverTex=tex(0xa9a49b,'paver',256),grassTex=tex(0x6b8e55,'grass',VERGE_SURFACE_SIZE);
   const plaster=[0xe2d3c0,0xcbd8cd,0xd7c5b8,0xe4ddd0,0xc8d2dc,0xdec8b6].map(c=>tex(c,'plaster',256));
   const roofTex=[0x633f34,0x4a4d50,0x765044].map(c=>tex(c,'roof',256));
   W.ground.material.map=cloneTex(grassTex,85,85);W.ground.material.color.setHex(0xffffff);W.ground.material.roughness=.97;W.ground.material.needsUpdate=true;

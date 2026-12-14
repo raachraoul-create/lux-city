@@ -1,9 +1,9 @@
 {
-  "version": "11.5.12",
+  "version": "11.5.13",
   "released_at": "2026-12-14",
-  "title": "Mehr Struktur auf Straßen und Gehwegen",
+  "title": "Natürlichere Grünflächen und Straßenränder",
   "notes": [
-    "Asphalt hat sichtbar feinere Körnung. Gehwege zeigen einzelne Pflastersteine mit Fugen und dezenten Kanten.",
-    "Straßenform, Zebrastreifen, Fahrverhalten und Kollision bleiben gleich. Die beiden vorhandenen Texturen werden ersetzt, keine zusätzlichen Oberflächen gezeichnet."
+    "Grünflächen bekommen sanftere Farbübergänge und eine feinere Grasstruktur statt einer fast einfarbigen Fläche.",
+    "Eine vorhandene Textur wird ersetzt. Geländeform, Kollisionen, Wettereinstellungen und Fahrverhalten ändern sich nicht."
   ]
 }
