@@ -2,7 +2,7 @@
 let q=setInterval(()=>{let W=window.LuxWorld;if(!W?.renderer||!W?.scene||!W?.player)return;clearInterval(q);init(W)},420);
 function init(W){
  const R=W.renderer,S=W.scene,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
- let quality=mobile?'balanced':'balanced',frames=0,last=performance.now(),bad=0,good=0,lodAt=0,shadowFrame=0;
+ let quality=mobile?'low':'balanced',frames=0,last=performance.now(),bad=0,good=0,lodAt=0,shadowFrame=0;
  const decorativeRoots=['LuxResidentialYards1040','LuxIndustrial950','LuxCommercial790','LuxUrban810','LuxCitySquare900','LuxParkingVisual920','LuxRoadWear870','LuxEmergencyBuildings880','LuxMarketVisual940','LuxFuelVisual930','LuxDealerYard1060','LuxWorkshopYard1050'];
  const shadowless=['LuxNature830','LuxAtmosphere780','LuxIntersection820','LuxTransitVisual970','LuxArena980','LuxPremium940','LuxVisual970'];
  function ratio(level){return level==='low'?(mobile?.88:.72):level==='balanced'?(mobile?1.05:.84):(mobile?1.22:.94)}
@@ -16,6 +16,7 @@ function init(W){
      R.shadowMap.autoUpdate=false;
      R.shadowMap.needsUpdate=true;
    }
+   if(W.sun)W.sun.castShadow=mobile&&level!=='low';
    if(W.sun?.shadow?.mapSize){
      const n=shadowSize(level);W.sun.shadow.mapSize.set(n,n);
      if(W.sun.shadow.map){W.sun.shadow.map.dispose?.();W.sun.shadow.map=null}
