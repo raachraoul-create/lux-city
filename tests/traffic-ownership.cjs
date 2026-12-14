@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('game-core-v711.js','utf8');
+const use=vm.runInNewContext(source.slice(source.indexOf('function usesLegacyTraffic('),source.indexOf('function stepWorld('))+'\nusesLegacyTraffic');
+assert.equal(use({speed:7},undefined),true,'finite native traffic still moves before curved roads initialize');
+assert.equal(use({speed:7},{trafficRoutes:[]}),false,'curved-road world cannot use the old straight-line loop');
+assert.equal(use({speed:7,route:[[1,2],[3,4]]},undefined),false,'route-owned car has no double movement');
+assert.equal(use({speed:7,bus470:true},undefined),false,'timetable owns bus');
+assert.equal(use({speed:7,city440:true},undefined),false,'other controllers retain ownership');
+assert.equal(use({},undefined),false,'missing numeric speed cannot poison position');
+assert.equal(use({speed:NaN},undefined),false);
+assert.match(source,/for\(let v of cars\)\{if\(!usesLegacyTraffic\(v\.userData,window\.LuxRoadNetwork1200\)\)continue;let nz3=/);
+console.log('PASS: startup-only legacy straight motion, modern routes and bus own motion, no missing speed propagation.');

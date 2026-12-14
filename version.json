@@ -1,9 +1,9 @@
 {
-  "version": "11.5.15",
+  "version": "11.5.16",
   "released_at": "2026-12-14",
-  "title": "Hauseinfahrten richtig befahrbar",
+  "title": "Stabilerer Stadtverkehr",
   "notes": [
-    "Bei gedrehten Häusern folgt die Kollision den tatsächlichen Hauswänden statt einer zu großen, unsichtbaren Sperre.",
-    "Die mittlere Zufahrt bleibt frei. Zäune abseits der Zufahrt und Hauswände blockieren die Fahrt weiterhin."
+    "Die alte Geradeaus-Steuerung greift nicht mehr ein, sobald das neue Straßennetz aktiv ist. So werden KI-Fahrzeuge und der Bus nicht versehentlich doppelt bewegt.",
+    "Fahrspuren, Ampeln, Haltestellen und die Spielersteuerung bleiben unverändert."
   ]
 }
