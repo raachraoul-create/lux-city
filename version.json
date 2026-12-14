@@ -1,9 +1,9 @@
 {
-  "version": "11.5.30",
+  "version": "11.5.31",
   "released_at": "2026-12-14",
-  "title": "Stadtton leichter einschalten",
+  "title": "Straßenlaternen an der Gehwegkante",
   "notes": [
-    "Im Handy-Querformat findest du Ton an jetzt direkt neben dem Menü.",
-    "Der Ton startet erst beim Antippen. Das Konzert hat weiterhin seinen eigenen Schalter."
+    "Versetzte Straßenlaternen entlang der Hauptstraße und beider Alleen stehen näher am Gehwegrand.",
+    "An Kreuzungen bleiben die neuen Positionen außen vor; Leuchten und Lichtquellen ziehen zusammen um."
   ]
 }
