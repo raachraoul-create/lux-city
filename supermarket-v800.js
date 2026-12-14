@@ -45,6 +45,11 @@ function init(){
    '<div class="row"><b>Wocheneinkauf klein</b><br>6 Mahlzeiten · 2 Getränke · 34 € <button data-shop="small">KAUFEN</button></div>'+
    '<div class="row"><b>Getränkepack</b><br>6 Getränke · 12 € <button data-shop="drink">KAUFEN</button></div>'+
    '<div class="row"><b>Familienkorb</b><br>10 Mahlzeiten · 6 Getränke · 54 € <button data-shop="family">KAUFEN</button></div>';
+   if(window.LuxSharedMarket){
+     const market=document.createElement('button');market.type='button';market.textContent='ONLINE-MARKTHALLE';market.style.minHeight='44px';
+     market.onclick=()=>window.LuxSharedMarket.open({canStay:()=>near()&&openNow(),onBack:open});
+     b.append(market);
+   }
    b.querySelector('[data-shop="small"]').onclick=()=>buy(6,2,34,'klein');b.querySelector('[data-shop="drink"]').onclick=()=>buy(0,6,12,'Getränke');b.querySelector('[data-shop="family"]').onclick=()=>buy(10,6,54,'Familie')
  }
  function consumeMeal(){if(state.meals<=0){alert('Der Kühlschrank ist leer. Kauf zuerst Lebensmittel im Lux Markt.');return false}state.meals--;save();return true}
