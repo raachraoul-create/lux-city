@@ -1,9 +1,9 @@
 {
-  "version": "11.5.31",
-  "released_at": "2026-12-14",
-  "title": "Straßenlaternen an der Gehwegkante",
+  "version": "11.5.32",
+  "released_at": "2026-12-15",
+  "title": "Ruhigere Details am Sichtfeldrand",
   "notes": [
-    "Versetzte Straßenlaternen entlang der Hauptstraße und beider Alleen stehen näher am Gehwegrand.",
-    "An Kreuzungen bleiben die neuen Positionen außen vor; Leuchten und Lichtquellen ziehen zusammen um."
+    "Straßendetails blenden sich an der Sichtgrenze nicht mehr bei jeder kleinen Bewegung erneut ein.",
+    "Die maximale Sichtweite für diese Details bleibt gleich."
   ]
 }
