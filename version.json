@@ -1,9 +1,9 @@
 {
-  "version": "11.5.33",
+  "version": "11.5.34",
   "released_at": "2026-12-15",
-  "title": "Wartehäuschen an den Bushaltestellen",
+  "title": "Klarere Farben bei Sonnenschein",
   "notes": [
-    "Die beiden vorhandenen Wartehäuschen stehen jetzt neben den Haltestellen Zentrum Süd und Zentrum Nord.",
-    "Der Gehweg bleibt frei. Busroute und Haltepunkte bleiben unverändert."
+    "Bei klarem Tageslicht wirken Himmel und Sonnenlicht etwas kräftiger.",
+    "Nacht und Regen behalten ihre bisherigen Farben."
   ]
 }

@@ -217,6 +217,7 @@ function init(W){
   const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x4d8bc5)},horizon:{value:new T.Color(0xc3dce9)},ground:{value:new T.Color(0x93aeb3)}},vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 horizon;uniform vec3 ground;void main(){float h=smoothstep(-0.05,.70,vP.y);vec3 c=mix(horizon,top,h);float g=smoothstep(-.32,-.05,vP.y);c=mix(ground,c,g);gl_FragColor=vec4(c,1.0);
 #include <colorspace_fragment>
 }`});
+  const clearTop=new T.Color(0x3679b7),clearHorizon=new T.Color(0xb4d8ec);
   const sky=new T.Mesh(skyGeo,skyMat);sky.frustumCulled=false;root.add(sky);
   const fill=new T.HemisphereLight(0xdcefff,0x445640,mobile?.15:.24);S.add(fill);
 
@@ -228,7 +229,11 @@ function init(W){
     windowGlow.emissiveIntensity=night?.70:dusk?.27:.025;lampBulb.emissiveIntensity=night?1.35:dusk?.65:.16;
     if(h>=20||h<5.5){skyMat.uniforms.top.value.setHex(0x142440);skyMat.uniforms.horizon.value.setHex(0x435f83);skyMat.uniforms.ground.value.setHex(0x243546)}
     else if(h>=18||h<7.5){skyMat.uniforms.top.value.setHex(0x4a6d9d);skyMat.uniforms.horizon.value.setHex(0xd89876);skyMat.uniforms.ground.value.setHex(0x8a8476)}
-    else{skyMat.uniforms.top.value.setHex(0x4d8bc5);skyMat.uniforms.horizon.value.setHex(0xc3dce9);skyMat.uniforms.ground.value.setHex(0x93aeb3)}
+    else{skyMat.uniforms.top.value.setHex(0x4d8bc5);skyMat.uniforms.horizon.value.setHex(0xc3dce9);skyMat.uniforms.ground.value.setHex(0x93aeb3);
+      const weather=window.LuxWeather770?.state;
+      const clear=weather==='clear'?Math.min(1,Math.max(0,(h-7.5)/1.5),Math.max(0,(18-h)/1.5))*.70:0;
+      if(clear>0){skyMat.uniforms.top.value.lerp(clearTop,clear);skyMat.uniforms.horizon.value.lerp(clearHorizon,clear)}
+    }
   });
 
   window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,version:'9.6.0'};
