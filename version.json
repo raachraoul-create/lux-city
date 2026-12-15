@@ -1,9 +1,9 @@
 {
-  "version": "11.5.34",
+  "version": "11.5.35",
   "released_at": "2026-12-15",
-  "title": "Klarere Farben bei Sonnenschein",
+  "title": "Weniger Rechenarbeit für Gartendetails",
   "notes": [
-    "Bei klarem Tageslicht wirken Himmel und Sonnenlicht etwas kräftiger.",
-    "Nacht und Regen behalten ihre bisherigen Farben."
+    "Feststehende Gartendetails berechnen ihre Position nicht mehr in jedem Bild neu.",
+    "Aussehen, Beleuchtung und spielbare Wege bleiben unverändert."
   ]
 }

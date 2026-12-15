@@ -91,6 +91,9 @@ function init(){
    // subtle porch light, visual-only.
    const lm=M(0xffdfad,.28,.02,0xffbd64,0);warm.push(lm);A(new T.BoxGeometry(.18,.28,.16),lm,-.82,2.18,front+.20,g);
  });
+ // Yard transforms are authored once. Material LEDs and quality visibility still update normally.
+ root.updateWorldMatrix(true,true);
+ root.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false});
  W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19.4||h<6.4,dusk=(h>=18&&h<19.4)||(h>=6.4&&h<7.3);for(const m of warm)m.emissiveIntensity+=( (night?.78:dusk?.28:.02)-m.emissiveIntensity)*Math.min(1,dt*2.3)});
  window.LuxResidentialYards1040={version:'10.4.0',root,count:W.houseSites.length}
 }
