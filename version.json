@@ -1,9 +1,9 @@
 {
-  "version": "11.5.32",
+  "version": "11.5.33",
   "released_at": "2026-12-15",
-  "title": "Ruhigere Details am Sichtfeldrand",
+  "title": "Wartehäuschen an den Bushaltestellen",
   "notes": [
-    "Straßendetails blenden sich an der Sichtgrenze nicht mehr bei jeder kleinen Bewegung erneut ein.",
-    "Die maximale Sichtweite für diese Details bleibt gleich."
+    "Die beiden vorhandenen Wartehäuschen stehen jetzt neben den Haltestellen Zentrum Süd und Zentrum Nord.",
+    "Der Gehweg bleibt frei. Busroute und Haltepunkte bleiben unverändert."
   ]
 }
