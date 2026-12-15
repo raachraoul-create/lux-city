@@ -1,9 +1,9 @@
 {
-  "version": "11.5.35",
+  "version": "11.5.36",
   "released_at": "2026-12-15",
-  "title": "Weniger Rechenarbeit für Gartendetails",
+  "title": "Anmeldung ohne überlagertes Fenster",
   "notes": [
-    "Feststehende Gartendetails berechnen ihre Position nicht mehr in jedem Bild neu.",
-    "Aussehen, Beleuchtung und spielbare Wege bleiben unverändert."
+    "Die Charakterauswahl öffnet sich erst nach der Anmeldung.",
+    "Bereits gespeicherte Charaktere bleiben erhalten."
   ]
 }
