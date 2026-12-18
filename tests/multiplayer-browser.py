@@ -126,5 +126,23 @@ with sync_playwright() as pw:
     alice.wait_for_timeout(2400)
     assert alice.evaluate(snapshot, "RestOnly") == first
     print("Same-account tab leave, final departure, and REST-only fallback all verified", flush=True)
+    for expected in [2,3]:
+        alice.evaluate("""() => {
+          dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+          if (LuxMultiplayer500.realtimeStatus !== 'CLOSED') throw Error('channel stayed active');
+          // Return before the retired channel's server acknowledgement.
+          dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+          dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+        }""")
+        alice.wait_for_function(
+            """n => __multiFixture.channels.length === n &&
+            LuxMultiplayer500.realtimeStatus === 'SUBSCRIBED'""", arg=expected, timeout=6000)
+        assert alice.evaluate("__multiFixture.removed") == expected-1
+        alice.evaluate("""() => __multiFixture.channels[0].signal('CHANNEL_ERROR')""")
+        assert alice.evaluate("LuxMultiplayer500.realtimeStatus") == "SUBSCRIBED"
+        peer = bob.evaluate("LuxMultiplayer500.forceSync(); __multiFixture.sent.at(-1)")
+        alice.evaluate("p => __multiFixture.channels.at(-1).deliver(p)", peer)
+        assert alice.evaluate(snapshot, "Bob")["x"] == peer["x"]
+    print("Two simulated browser Back restores reconnect once, ignore retired callbacks and receive a peer", flush=True)
     browser.close()
 server.shutdown()

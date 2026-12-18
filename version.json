@@ -1,10 +1,10 @@
 {
-  "version": "11.5.39",
+  "version": "11.5.40",
   "released_at": "2026-12-18",
-  "title": "Dichteres Stadtzentrum und gestaffelte Viertel",
+  "title": "Mehrspieler-Verbindung nach der Rückkehr",
   "notes": [
-    "Vier Hochhäuser und kompakte Häuserblöcke geben dem Zentrum eine erkennbare Skyline.",
-    "Zum Stadtrand werden die Häuser niedriger und stehen weiter auseinander.",
-    "Vorhandene Fahrbahnen, Haltestellen und Eingänge bleiben frei. Die neuen Gebäude haben Kollisionen."
+    "Beim Zurückkehren auf die bereits geladene Spielseite baut das Spiel die Echtzeitverbindung neu auf.",
+    "Verzögerte Rückmeldungen der alten Verbindung werden ignoriert.",
+    "Keine Änderungen an Konten, Spieldaten oder Serverrechten."
   ]
 }

@@ -33,10 +33,12 @@ export function createClient() {
       };
     },
     channel() {
+      const active=state.channels.find(c=>!c.retired);
+      if(active) return active;
       const callbacks = {};
       const c = {
         on(type,{event},fn) { callbacks[type+':'+event]=fn; return c; },
-        subscribe(fn) { queueMicrotask(()=>fn('SUBSCRIBED')); return c; },
+        subscribe(fn) { if(c.signal) throw Error('Channel already subscribed'); c.signal=fn; queueMicrotask(()=>fn('SUBSCRIBED')); return c; },
         track: async()=> 'ok', untrack:async()=> 'ok',
         send: async({payload})=>{state.sent.push(structuredClone(payload));return 'ok'},
         presenceState:()=>state.roster,
@@ -50,7 +52,12 @@ export function createClient() {
       state.channels.push(c);
       return c;
     },
-    async removeChannel(){}
+    async removeChannel(c){
+      state.removed=(state.removed||0)+1;
+      await new Promise(resolve=>setTimeout(resolve,200));
+      c.retired=true;
+      c.signal?.('CLOSED');
+    }
   };
   return client;
 }

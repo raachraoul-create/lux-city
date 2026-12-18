@@ -16,6 +16,8 @@ let THREE = null;
 let scene = null;
 let client = null;
 let channel = null;
+let retiringChannel = null;
+let pageActive = true;
 let selfId = null;
 let started = false;
 let realtimeStatus = "WAITING";
@@ -387,21 +389,27 @@ function broadcastLocal(force = false) {
 }
 
 function startRealtime() {
+  if (!pageActive || channel || retiringChannel) return;
   try {
-    channel = client.channel(CHANNEL_NAME, {
+    const owner = client.channel(CHANNEL_NAME, {
       config: {
         broadcast: { self: false, ack: false },
         presence: { key: selfId }
       }
     });
 
-    channel
+    channel = owner;
+    realtimeStatus = "CONNECTING";
+    updateOnlineButton();
+    owner
       .on("broadcast", { event: "player_state" }, event => {
+        if (owner !== channel) return;
         const p = event?.payload || event;
         if (p && String(p.id) !== getPlayerId()) updateRemoteAvatar(p, "realtime");
       })
       .on("presence", { event: "sync" }, () => {
-        const state = channel.presenceState?.() || {};
+        if (owner !== channel) return;
+        const state = owner.presenceState?.() || {};
         const present = new Set();
         for (const entries of Object.values(state)) {
           for (const entry of entries || []) {
@@ -421,7 +429,6 @@ function startRealtime() {
         updateOnlineButton();
       })
       .on("presence", { event: "leave" }, ({ leftPresences }) => {
-        const owner = channel;
         // Presence emits leave and sync in the same update. Read the merged
         // state afterward so closing one tab does not erase another tab.
         queueMicrotask(() => {
@@ -440,20 +447,21 @@ function startRealtime() {
         });
       })
       .subscribe(async (status, err) => {
+        if (owner !== channel) return;
         realtimeStatus = status;
         updateOnlineButton();
         if (err) noteError("realtime", err);
         if (status === "SUBSCRIBED") {
           try {
-            await channel.track({
+            await owner.track({
               id: selfId,
               name: getName(),
               joined_at: new Date().toISOString()
             });
           } catch (e) {
-            noteError("presence track", e);
+            if (owner === channel) noteError("presence track", e);
           }
-          broadcastLocal(true);
+          if (owner === channel) broadcastLocal(true);
         }
       });
   } catch (e) {
@@ -611,11 +619,30 @@ function addOnlineButton() {
   hud.appendChild(btn);
 }
 
-function cleanup() {
-  try { channel?.untrack?.(); } catch {}
-  try { if (client && channel) client.removeChannel(channel); } catch {}
+function suspendRealtime() {
+  pageActive = false;
+  const owner = channel;
   channel = null;
   realtimeStatus = "CLOSED";
+  updateOnlineButton();
+  if (!owner) return;
+
+  // Unsubscribing removes presence. Wait for removal before reopening the
+  // same Supabase topic; the SDK can otherwise return the retired channel.
+  const removal = Promise.resolve().then(() => client.removeChannel(owner));
+  retiringChannel = removal;
+  void removal.catch(e => noteError("realtime cleanup", e)).finally(() => {
+    if (retiringChannel === removal) retiringChannel = null;
+    if (pageActive && accountReady()) startRealtime();
+  });
+}
+
+function resumeRealtime() {
+  pageActive = true;
+  if (!started || !accountReady()) return;
+  pruneRemotePlayers();
+  lastLocalSample = null;
+  startRealtime();
 }
 
 function start() {
@@ -652,11 +679,12 @@ function start() {
 
   setInterval(() => pruneRemotePlayers(), 3000);
 
-  window.addEventListener("pagehide", cleanup, { once: true });
   updateOnlineButton();
 }
 
 addOnlineButton();
+window.addEventListener("pagehide", suspendRealtime);
+window.addEventListener("pageshow", resumeRealtime);
 
 const boot = setInterval(() => {
   if (!started) start();
