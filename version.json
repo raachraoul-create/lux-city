@@ -1,10 +1,10 @@
 {
-  "version": "11.5.38",
+  "version": "11.5.39",
   "released_at": "2026-12-18",
-  "title": "Bäckerei: Kasse und Kundenfluss",
+  "title": "Dichteres Stadtzentrum und gestaffelte Viertel",
   "notes": [
-    "Kunden gehen nach dem Kauf wieder hinaus; die Warteschlange bleibt in Bewegung.",
-    "Eine Aushilfe verkauft vorhandene Ware zu Öffnungszeiten im laufenden Spiel. Bei leerem Lager gibt es keine Buchung.",
-    "Die Betriebstasten bleiben beim Antippen stabil."
+    "Vier Hochhäuser und kompakte Häuserblöcke geben dem Zentrum eine erkennbare Skyline.",
+    "Zum Stadtrand werden die Häuser niedriger und stehen weiter auseinander.",
+    "Vorhandene Fahrbahnen, Haltestellen und Eingänge bleiben frei. Die neuen Gebäude haben Kollisionen."
   ]
 }
