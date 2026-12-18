@@ -20,7 +20,7 @@ function init(){
  }
  const addCount=Math.max(0,42-W.npcs.length);
  for(let i=0;i<addCount;i++){let p=human(i),rt=routes[(i+W.npcs.length)%routes.length],idx=(i*13)%rt.length;p.userData.route=rt;p.userData.routeIndex=idx;p.userData.walkSpeed=.92+(i%5)*.08;p.userData.pause=0;p.userData.pauseEvery=7+(i%4);p.userData.steps=0;p.userData.activity=i%4;p.userData.densityIndex=W.npcs.length+i;p.position.set(rt[idx][0],0,rt[idx][1]);let n=rt[(idx+1)%rt.length];p.rotation.y=Math.atan2(n[0]-p.position.x,n[1]-p.position.z);S.add(p);W.npcs.push(p)}
- function assignSafe(p,i){let rt=routes[i%routes.length],idx=((i*17)+(p.userData.routeIndex||0))%rt.length;p.userData.route=rt;p.userData.routeIndex=idx;p.userData.walkSpeed=p.userData.walkSpeed||(.98+(i%5)*.07);p.userData.routineExcluded=true;p.userData.safePed860=true}
+ function assignSafe(p,i){if(p.userData.customer740)return;let rt=routes[i%routes.length],idx=((i*17)+(p.userData.routeIndex||0))%rt.length;p.userData.route=rt;p.userData.routeIndex=idx;p.userData.walkSpeed=p.userData.walkSpeed||(.98+(i%5)*.07);p.userData.routineExcluded=true;p.userData.safePed860=true}
  W.npcs.forEach(assignSafe);
  // Reassert only if another legacy routine tries to replace the safe route.
  setInterval(()=>W.npcs.forEach((p,i)=>{let safeCustom=p.userData?.safeDerived880&&Array.isArray(p.userData.route);if(!p.userData.safePed860||(!routes.includes(p.userData.route)&&!safeCustom))assignSafe(p,i)}),1200);

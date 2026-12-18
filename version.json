@@ -1,10 +1,10 @@
 {
-  "version": "11.5.37",
+  "version": "11.5.38",
   "released_at": "2026-12-18",
-  "title": "Flüssigere Mitspieler und neue Zugabe im Kolosseum",
+  "title": "Bäckerei: Kasse und Kundenfluss",
   "notes": [
-    "Alte Netzwerkpositionen überschreiben frische Bewegungen anderer Spieler nicht mehr. Beim Wechsel zwischen Tabs bleibt die Anzeige stabiler.",
-    "Beckericher Nuecht ergänzt das Konzertprogramm mit einem vierten, eigens erzeugten Musikstück.",
-    "Die Konzertlautstärke wird auf diesem Gerät gespeichert. Musik bleibt freiwillig und stoppt beim Verlassen."
+    "Kunden gehen nach dem Kauf wieder hinaus; die Warteschlange bleibt in Bewegung.",
+    "Eine Aushilfe verkauft vorhandene Ware zu Öffnungszeiten im laufenden Spiel. Bei leerem Lager gibt es keine Buchung.",
+    "Die Betriebstasten bleiben beim Antippen stabil."
   ]
 }

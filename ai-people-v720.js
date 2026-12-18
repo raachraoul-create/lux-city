@@ -6,7 +6,7 @@ let q=setInterval(()=>{if(!window.LuxWorld?.npcs?.length)return;clearInterval(q)
 const facialDetail=[],viewForward=new T.Vector3();
 let viewportHeight=innerHeight;addEventListener('resize',()=>{viewportHeight=innerHeight});
 function A(g,m,x,y,z,p){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o}function cap(r,l,m,x,y,z,p){return A(new T.CapsuleGeometry(r,l,5,10),m,x,y,z,p)}
-W.npcs.forEach((p,i)=>{for(let ch of [...p.children])p.remove(ch);let female=i%3===1,h=1.64+(i%8)*.035,skin=M(skins[i%skins.length],.62),top=M(tops[i%tops.length],.78),pant=M(pants[i%pants.length],.82),hair=M(hairC[i%hairC.length],.7),shoe=M(i%3?0x191b1d:0xe8e7e3,.5),L={arms:[],legs:[]},la=[],ll=[],hr=new T.Group(),face=[];
+W.npcs.forEach((p,i)=>{if(p.userData.customer740)return;for(let ch of [...p.children])p.remove(ch);let female=i%3===1,h=1.64+(i%8)*.035,skin=M(skins[i%skins.length],.62),top=M(tops[i%tops.length],.78),pant=M(pants[i%pants.length],.82),hair=M(hairC[i%hairC.length],.7),shoe=M(i%3?0x191b1d:0xe8e7e3,.5),L={arms:[],legs:[]},la=[],ll=[],hr=new T.Group(),face=[];
 function detail(geo,mat,x,y,z){const mesh=A(geo,mat,x,y,z,hr);face.push(mesh);return mesh}
 let pelvis=cap(female?.145:.16,.18,pant,0,.82,0,p);pelvis.scale.z=.76;let torso=cap(female?.165:.185,.30,top,0,1.27,0,p);torso.scale.set(female?.96:1.04,1,.72);A(new T.BoxGeometry(female?.40:.46,.06,.18),top,0,1.45,0,p);cap(.048,.06,skin,0,1.57,0,p);
 hr.position.set(0,h-.18,0);p.add(hr);let head=A(new T.SphereGeometry(.145,18,13),skin,0,.02,0,hr);head.scale.set(.90,1.02,.90);let jaw=A(new T.SphereGeometry(.108,16,12),skin,0,-.065,.016,hr);jaw.scale.set(.92,.68,.84);
