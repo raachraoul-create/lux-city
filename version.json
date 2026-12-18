@@ -1,9 +1,10 @@
 {
-  "version": "11.5.36",
-  "released_at": "2026-12-15",
-  "title": "Anmeldung ohne überlagertes Fenster",
+  "version": "11.5.37",
+  "released_at": "2026-12-18",
+  "title": "Flüssigere Mitspieler und neue Zugabe im Kolosseum",
   "notes": [
-    "Die Charakterauswahl öffnet sich erst nach der Anmeldung.",
-    "Bereits gespeicherte Charaktere bleiben erhalten."
+    "Alte Netzwerkpositionen überschreiben frische Bewegungen anderer Spieler nicht mehr. Beim Wechsel zwischen Tabs bleibt die Anzeige stabiler.",
+    "Beckericher Nuecht ergänzt das Konzertprogramm mit einem vierten, eigens erzeugten Musikstück.",
+    "Die Konzertlautstärke wird auf diesem Gerät gespeichert. Musik bleibt freiwillig und stoppt beim Verlassen."
   ]
 }

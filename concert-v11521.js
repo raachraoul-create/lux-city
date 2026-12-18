@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {concertTracks,createConcertSamples} from './concert-sound-v11521.js';
+import {concertTracks,createConcertSamples} from './concert-sound-v11521.js?b=20261218';
 const timer=setInterval(()=>{
  const W=window.LuxWorld,I=window.LuxInteriors530;
  if(!W?.scene||!I?.groups?.colosseum)return;
@@ -10,7 +10,7 @@ function init(W,I){
  const dark=new T.MeshStandardMaterial({color:0x171b28,roughness:.67,metalness:.18});
  const frame=new T.MeshStandardMaterial({color:0x354354,roughness:.36,metalness:.46});
  const cap=new T.MeshStandardMaterial({color:0x243b51,roughness:.62,metalness:.18});
- const sets=[[0x52cbe9,0x9be8ed,0xffc97e],[0x777bff,0xfd8fdf,0x73ddfc],[0xffb66b,0xf982a9,0xffdf9a]];
+ const sets=[[0x52cbe9,0x9be8ed,0xffc97e],[0x777bff,0xfd8fdf,0x73ddfc],[0xffb66b,0xf982a9,0xffdf9a],[0x5fe5ae,0x88c2ff,0xd4f5b5]];
  const leds=sets[0].map(c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.70,roughness:.50}));
  const make=(g,m,x,y,z)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);stage.add(a);return a};
  const box=(w,h,d,m,x,y,z)=>make(new T.BoxGeometry(w,h,d),m,x,y,z);
@@ -70,17 +70,20 @@ function init(W,I){
  next=panel.querySelector('.concert-next'),more=panel.querySelector('.concert-more'),status=panel.querySelector('.concert-status'),
  ol=panel.querySelector('ol'),slider=panel.querySelector('input');
  let selected=0,playing=false,starting=false,attempt=0,clock=0,context,bus,current=null;
+ const volumeKey='luxConcertVolumeV1';
+ function readVolume(){try{const saved=localStorage.getItem(volumeKey);if(saved&&/^\d{1,3}$/.test(saved))return Math.min(100,Number(saved))}catch{}return 45}
+ slider.value=String(readVolume());
  const buffers=new Map();
  function inside(){return I.inside==='colosseum'&&document.body.classList.contains('game-ready')&&!document.hidden}
  function paint(){
   const track=concertTracks[selected],x=ctx2;
-  const g=x.createLinearGradient(0,0,768,320);g.addColorStop(0,'#141a36');g.addColorStop(1,['#205377','#573785','#62374a'][selected]);
+  const g=x.createLinearGradient(0,0,768,320);g.addColorStop(0,'#141a36');g.addColorStop(1,['#205377','#573785','#62374a','#245345'][selected]);
   x.fillStyle=g;x.fillRect(0,0,768,320);
   x.fillStyle='#badff3';x.font='bold 34px Arial';x.textAlign='center';x.fillText(playing?'LUX COLOSSEUM  •  LIVE':'LUX COLOSSEUM  •  BEREIT',384,65);
   x.fillStyle='#f8f6ff';x.font='bold 58px Arial';x.fillText(track.name,384,151,688);
   x.fillStyle='#d8dfff';x.font='bold 28px Arial';x.fillText(track.style,384,193);
   x.font='bold 30px Arial';x.fillText('Danach: '+concertTracks[(selected+1)%concertTracks.length].name,384,251,696);
-  x.fillStyle=['#70e1ff','#d7a9ff','#ffc994'][selected];x.fillRect(200,274,368,5);
+  x.fillStyle=['#70e1ff','#d7a9ff','#ffc994','#a5efc2'][selected];x.fillRect(200,274,368,5);
   for(let i=0;i<leds.length;i++){leds[i].color.setHex(sets[selected][i]);leds[i].emissive.setHex(sets[selected][i]);pools[i].color.setHex(sets[selected][i])}
   screenMap.needsUpdate=true;
  }
@@ -102,6 +105,7 @@ function init(W,I){
   playing=false;present();
  }
  function volume(){if(bus){const amount=Math.max(0,Math.min(1,Number(slider.value)/100));bus.gain.setTargetAtTime(2.3*amount,context.currentTime,.025)}}
+ function saveVolume(){try{localStorage.setItem(volumeKey,slider.value)}catch{}}
  async function start(){
   if(!inside())return;
   stop();starting=true;present();const token=attempt,index=selected;
@@ -133,7 +137,7 @@ function init(W,I){
  });
  list.onclick=()=>{more.hidden=!more.hidden;list.setAttribute('aria-expanded',String(!more.hidden))};
  next.onclick=()=>select((selected+1)%concertTracks.length);
- play.onclick=()=>playing||starting?stop():start();slider.oninput=volume;
+ play.onclick=()=>playing||starting?stop():start();slider.oninput=()=>{volume();saveVolume()};
  function check(){
   const show=inside();if(panel.hidden===show)panel.hidden=!show;
   if(!show&&(playing||starting))stop();

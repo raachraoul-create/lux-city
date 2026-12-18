@@ -5,8 +5,11 @@ const SUPABASE_KEY = "sb_publishable_hPmeWT0ZKpJ-H__ZU5FcAA_gptC6L1E";
 const fallbackClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const CHANNEL_NAME = "lux-city-world-v500";
+const PLAYER_TTL_MS = 14000;
+const LIVE_PRIORITY_MS = 2600;
 const avatars = new Map();
 const remoteState = new Map();
+const departed = new Map();
 
 let W = null;
 let THREE = null;
@@ -21,6 +24,8 @@ let lastSent = null;
 let lastSentAt = 0;
 let lastLocalSample = null;
 let chatPollId = null;
+let databaseWrite = false;
+let databaseRead = false;
 
 const now = () => Date.now();
 const finite = (v, d = 0) => Number.isFinite(Number(v)) ? Number(v) : d;
@@ -174,11 +179,28 @@ function createRemoteAvatar(p) {
   return root;
 }
 
-function updateRemoteAvatar(p) {
+function updateRemoteAvatar(p, source) {
   if (!p?.id) return;
   const id = String(p.id);
   if (!id || id === getPlayerId()) return;
 
+  const at = now();
+  const sampledAt = Date.parse(source === "realtime" ? p.sent_at : p.updated_at);
+  if (!Number.isFinite(sampledAt)) return;
+  const previous = remoteState.get(id);
+  const recentDeparture = departed.get(id);
+  if (source === "database" && (
+    at - sampledAt >= PLAYER_TTL_MS ||
+    (recentDeparture && at - recentDeparture < PLAYER_TTL_MS) ||
+    at - (previous?.lastRealtimeAt ?? -Infinity) < LIVE_PRIORITY_MS
+  )) return;
+
+  // A repeated REST row is not a heartbeat. Delayed responses must not
+  // rewind the current real-time target or keep a disconnected avatar alive.
+  if (previous?.source === source && sampledAt <= previous.sampledAt) return;
+  if (source === "database" && previous && sampledAt <= previous.sampledAt) return;
+
+  if (source === "realtime") departed.delete(id);
   let avatar = avatars.get(id);
   if (!avatar) avatar = createRemoteAvatar(p);
   if (!avatar) return;
@@ -207,7 +229,9 @@ function updateRemoteAvatar(p) {
     name: newName,
     x, y, z,
     rot: avatar.userData.targetRot,
-    seenAt: now()
+    sampledAt,
+    source,
+    lastRealtimeAt: source === "realtime" ? at : previous?.lastRealtimeAt
   });
 }
 
@@ -227,14 +251,17 @@ function removeRemote(id) {
   updateOnlineButton();
 }
 
-function pruneRemotePlayers(maxAgeMs = 12000) {
+function pruneRemotePlayers(maxAgeMs = PLAYER_TTL_MS) {
   const t = now();
+  for (const [id, at] of departed) {
+    if (t - at >= PLAYER_TTL_MS) departed.delete(id);
+  }
   for (const [id, avatar] of avatars) {
     if (t - finite(avatar.userData.lastSeen, 0) > maxAgeMs) removeRemote(id);
   }
 }
 
-function snapshotLocal() {
+function snapshotLocal(trackMovement = true) {
   const p = W?.player?.position;
   if (!p) return null;
 
@@ -249,10 +276,10 @@ function snapshotLocal() {
     sent_at: new Date().toISOString()
   };
 
-  if (lastLocalSample) {
+  if (trackMovement && lastLocalSample) {
     sample.moving = Math.hypot(sample.x - lastLocalSample.x, sample.z - lastLocalSample.z) > .012;
   }
-  lastLocalSample = { x: sample.x, z: sample.z };
+  if (trackMovement) lastLocalSample = { x: sample.x, z: sample.z };
   return sample;
 }
 
@@ -274,50 +301,74 @@ function noteError(scope, error) {
   console.warn("[LuxCity Multiplayer]", msg);
 }
 
+async function withDatabaseDeadline(query) {
+  const controller = new AbortController();
+  const clock = setTimeout(() => controller.abort(), 5000);
+  try {
+    return await query.abortSignal(controller.signal);
+  } finally {
+    clearTimeout(clock);
+  }
+}
+
 async function writeDatabaseState() {
-  if (!started || !client || !getPlayerId()) return;
-  const s = snapshotLocal();
+  if (!started || !client || !getPlayerId() || databaseWrite) return;
+  const s = snapshotLocal(false);
   if (!s) return;
-  const { error } = await client.from("players").upsert({
-    id: s.id,
-    name: s.name,
-    x: s.x,
-    y: s.y,
-    z: s.z,
-    rot: s.rot,
-    updated_at: s.sent_at
-  }, { onConflict: "id" });
-  if (error) noteError("players upsert", error);
+  databaseWrite = true;
+  try {
+    const { error } = await withDatabaseDeadline(client.from("players").upsert({
+      id: s.id,
+      name: s.name,
+      x: s.x,
+      y: s.y,
+      z: s.z,
+      rot: s.rot,
+      updated_at: s.sent_at
+    }, { onConflict: "id" }));
+    if (error) noteError("players upsert", error);
+  } catch (e) {
+    noteError("players upsert", e);
+  } finally {
+    databaseWrite = false;
+  }
 }
 
 async function pollDatabasePlayers() {
-  if (!started || !client || !getPlayerId()) return;
-  const since = new Date(now() - 20000).toISOString();
-  const { data, error } = await client
-    .from("players")
-    .select("id,name,x,y,z,rot,updated_at")
-    .gt("updated_at", since)
-    .order("updated_at", { ascending: false })
-    .limit(50);
+  if (!started || !client || !getPlayerId() || databaseRead) return;
+  databaseRead = true;
+  try {
+    const since = new Date(now() - PLAYER_TTL_MS).toISOString();
+    const { data, error } = await withDatabaseDeadline(client
+      .from("players")
+      .select("id,name,x,y,z,rot,updated_at")
+      .gt("updated_at", since)
+      .order("updated_at", { ascending: false })
+      .limit(50));
 
-  if (error) {
-    noteError("players read", error);
-    return;
-  }
+    if (error) {
+      noteError("players read", error);
+      return;
+    }
 
-  for (const p of data || []) {
-    if (String(p.id) === getPlayerId()) continue;
-    updateRemoteAvatar({
-      ...p,
-      moving: remoteState.has(String(p.id))
-        ? Math.hypot(
-            finite(p.x) - finite(remoteState.get(String(p.id))?.x),
-            finite(p.z) - finite(remoteState.get(String(p.id))?.z)
-          ) > .02
-        : false
-    });
+    for (const p of data || []) {
+      const id = String(p.id);
+      if (id === getPlayerId()) continue;
+      const previous = remoteState.get(id);
+      updateRemoteAvatar({
+        ...p,
+        moving: !!previous && Math.hypot(
+          finite(p.x) - finite(previous.x),
+          finite(p.z) - finite(previous.z)
+        ) > .02
+      }, "database");
+    }
+    pruneRemotePlayers();
+  } catch (e) {
+    noteError("players read", e);
+  } finally {
+    databaseRead = false;
   }
-  pruneRemotePlayers(14000);
 }
 
 function broadcastLocal(force = false) {
@@ -347,7 +398,7 @@ function startRealtime() {
     channel
       .on("broadcast", { event: "player_state" }, event => {
         const p = event?.payload || event;
-        if (p && String(p.id) !== getPlayerId()) updateRemoteAvatar(p);
+        if (p && String(p.id) !== getPlayerId()) updateRemoteAvatar(p, "realtime");
       })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState?.() || {};
@@ -370,10 +421,23 @@ function startRealtime() {
         updateOnlineButton();
       })
       .on("presence", { event: "leave" }, ({ leftPresences }) => {
-        for (const p of leftPresences || []) {
-          const id = String(p?.id || p?.user_id || "");
-          if (id && id !== getPlayerId()) removeRemote(id);
-        }
+        const owner = channel;
+        // Presence emits leave and sync in the same update. Read the merged
+        // state afterward so closing one tab does not erase another tab.
+        queueMicrotask(() => {
+          if (!owner || owner !== channel || realtimeStatus !== "SUBSCRIBED") return;
+          const remaining = new Set(
+            Object.values(owner.presenceState?.() || {}).flat()
+              .map(p => String(p?.id || p?.user_id || ""))
+          );
+          for (const p of leftPresences || []) {
+            const id = String(p?.id || p?.user_id || "");
+            if (id && id !== getPlayerId() && !remaining.has(id)) {
+              departed.set(id, now());
+              removeRemote(id);
+            }
+          }
+        });
       })
       .subscribe(async (status, err) => {
         realtimeStatus = status;
@@ -586,7 +650,7 @@ function start() {
     pollDatabasePlayers();
   }, 1100);
 
-  setInterval(() => pruneRemotePlayers(14000), 3000);
+  setInterval(() => pruneRemotePlayers(), 3000);
 
   window.addEventListener("pagehide", cleanup, { once: true });
   updateOnlineButton();

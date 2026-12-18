@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const code=fs.readFileSync('concert-sound-v11521.js','utf8').replace(/\bexport /g,'')+'\n;({concertTracks,createConcertSamples})';
 const {concertTracks,createConcertSamples}=vm.runInNewContext(code);
-assert.equal(concertTracks.length,3);
-assert.equal(new Set(concertTracks.map(t=>t.name)).size,3);
-assert.equal(new Set(concertTracks.map(t=>t.bpm)).size,3);
+assert.equal(concertTracks.length,4);
+assert.equal(new Set(concertTracks.map(t=>t.name)).size,4);
+assert.equal(new Set(concertTracks.map(t=>t.bpm)).size,4);
 const stats=[];
 for(let i=0;i<concertTracks.length;i++){
  const a=createConcertSamples(i,24000);let sum=0,peak=0,maxDelta=0;
@@ -18,7 +18,7 @@ for(let i=0;i<concertTracks.length;i++){
  stats.push([concertTracks[i].name,Math.round(a.length/240)/100,peak.toFixed(3),rms.toFixed(3)]);
 }
 assert.equal(createConcertSamples(1,8000)[3201],createConcertSamples(1,8000)[3201]);
-assert.throws(()=>createConcertSamples(3),{name:'RangeError'});
+assert.throws(()=>createConcertSamples(4),{name:'RangeError'});
 const event=fs.readFileSync('concert-v11521.js','utf8');
 assert.match(event,/if\(!inside\(\)\)return;\s*stop\(\)/);
 assert.match(event,/source\.stop\(t\+\.13\)/);
@@ -26,4 +26,4 @@ assert.match(event,/if\(document\.hidden\)stop\(\)/);
 assert.match(event,/bus\.gain\.setTargetAtTime\(2\.3\*amount/);
 const city=fs.readFileSync('audio-v840.js','utf8');
 assert.doesNotMatch(city,/addEventListener\(ev,.*unlock/);
-console.log('PASS: three bounded original PCM loops; seconds, peak and RMS:',JSON.stringify(stats));
+console.log('PASS: four bounded original PCM loops; seconds, peak and RMS:',JSON.stringify(stats));
