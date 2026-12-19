@@ -1,10 +1,10 @@
 {
-  "version": "11.5.40",
-  "released_at": "2026-12-18",
-  "title": "Mehrspieler-Verbindung nach der Rückkehr",
+  "version": "11.5.41",
+  "released_at": "2026-12-19",
+  "title": "Regen und nasse Straßen klingen anders",
   "notes": [
-    "Beim Zurückkehren auf die bereits geladene Spielseite baut das Spiel die Echtzeitverbindung neu auf.",
-    "Verzögerte Rückmeldungen der alten Verbindung werden ignoriert.",
-    "Keine Änderungen an Konten, Spieldaten oder Serverrechten."
+    "Bei eingeschaltetem Stadtton hörst du draußen Regen; nachts und in Gebäuden leiser.",
+    "Reifen klingen auf nassen Straßen heller als auf trockenen.",
+    "Regen- und Fahrgeräusche werden während des Konzerts leise. Der Stadtton bleibt freiwillig."
   ]
 }
