@@ -1,5 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=2026121902';
+import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 let tries=0;
 const t=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,C=window.LuxCollision500;
@@ -37,7 +38,7 @@ function build(W,R,C,S,doors){
   box(g.body,0,top-.50,width*.86,.048,.042,.044,metal);
   const mid=(top-.50+.30)/2,height=top-.81;
   for(let j=0;j<bays;j++){
-   const offset=(j-(bays-1)/2)*gap, door=j===(i%bays);
+   const door=j===(i%bays), offset=door?shopDoorOffset(b,alongX):(j-(bays-1)/2)*gap;
    box(g.body,offset,mid,gap*.95,height,.024,.044,rail);
    box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#61777e':glass[(i+j)%glass.length]);
    if(door){
@@ -80,7 +81,7 @@ function build(W,R,C,S,doors){
    insert(true,w,d);insert(false,d,w);
   }
  }
- let shopfronts=0;
+ const fronts=[];
  for(const b of lots){
   const g=group(b),i=b.style%colors.length,x=b.x,z=b.z,w=b.w,d=b.d,h=b.h;
   const base=colors[i],trim=accent[i],tower=b.zone==='tower';
@@ -89,7 +90,7 @@ function build(W,R,C,S,doors){
   g.base.push([x,.032,z,w+1,.05,d+1,b.zone==='edge'?'#9b9b84':'#a9a49a']);
   g.body.push([x,plinth/2,z,w,plinth,d,trim]);
   const front=streetFacingFacade(b,R.roadPaths);
-  if(front){shopfront(g,b,front,plinth,i);shopfronts++;}
+  if(front){shopfront(g,b,front,plinth,i);fronts.push({lot:b,front});}
   for(const side of [-1,1]){
    if(front?.alongX&&front.side===side)continue;
    g.faces.push([x-w*.25,1.3,z+side*(d/2+.015),w*.22,1.6,.04,glass[i]]);
@@ -106,6 +107,9 @@ function build(W,R,C,S,doors){
    if(i%2===0)g.body.push([x+w*.18,h+.45,z-d*.18,w*.36,.8,d*.38,trim]);
   }
  }
+ const paths=storefrontPaving({roads:R.roadPaths,lots,fronts,houses:W.houseSites,buildings:S.buildings,
+  obstacles:W.obstacles,doors:Object.values(doors),junctions:R.junctions});
+ for(const p of paths)group(p.lot).base.push([p.x,.030,p.z,p.hx*2,.048,p.hz*2,'#acaa9f']);
  for(const q of chunks.values()){
   instanced(q.body,material,'DistrictStructures',!mobile);
   instanced(q.faces,reflect,'DistrictGlazing');
@@ -118,5 +122,5 @@ function build(W,R,C,S,doors){
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.57:h>=17||h<8?.23:.07;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length, shopfronts};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,paths};
 }

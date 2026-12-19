@@ -1,9 +1,9 @@
 {
-  "version": "11.5.42",
+  "version": "11.5.43",
   "released_at": "2026-12-19",
-  "title": "Schaufenster an den Innenstadtstraßen",
+  "title": "Gepflasterte Wege in der Innenstadt",
   "notes": [
-    "Straßenseitige Erdgeschosse in der Innenstadt bekommen Schaufenster, farbige Leisten und gläserne Eingänge.",
-    "Wohnrand, Straßen, Laufwege und Gebäudekollisionen bleiben unverändert."
+    "Wo der Platz reicht, führen kurze gepflasterte Wege vom Gehweg zu den Schaufenstern.",
+    "Fahrbahnen, Kreuzungen, Grundstücke und Kollisionen bleiben unverändert."
   ]
 }
