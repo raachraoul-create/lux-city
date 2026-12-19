@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {generateDistrictLayout} from './district-layout-v11539.js';
+import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=2026121902';
 let tries=0;
 const t=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,C=window.LuxCollision500;
@@ -23,6 +23,31 @@ function build(W,R,C,S,doors){
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color();
+ const storefrontColors=['#356c63','#be7952','#375671','#9a4f49','#716283'];
+ function shopfront(g,b,front,plinth,i){
+  const {alongX,side}=front,width=(alongX?b.w:b.d),half=(alongX?b.d:b.w)/2;
+  const box=(list,offset,y,w,h,near,thickness,color)=>{
+   const step=side*(half+near);
+   list.push(alongX?[b.x+offset,y,b.z+step,w,h,thickness,color]:[b.x+step,y,b.z+offset,thickness,h,w,color]);
+  };
+  const top=Math.min(plinth-.11,3.55), bays=b.zone==='tower'?4:3, gap=width*.84/bays;
+  const rail='#29343b', metal='#baad99', fascia=storefrontColors[i];
+  box(g.body,0,top-.24,width*.86,.46,.025,.048,fascia);
+  box(g.body,0,.16,width*.86,.29,.020,.040,rail);
+  box(g.body,0,top-.50,width*.86,.048,.042,.044,metal);
+  const mid=(top-.50+.30)/2,height=top-.81;
+  for(let j=0;j<bays;j++){
+   const offset=(j-(bays-1)/2)*gap, door=j===(i%bays);
+   box(g.body,offset,mid,gap*.95,height,.024,.044,rail);
+   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#61777e':glass[(i+j)%glass.length]);
+   if(door){
+    box(g.body,offset,mid,.052,height*.92,.057,.032,metal);
+    box(g.body,offset+gap*.075,mid-.08,.09,.19,.062,.025,metal);
+   }else{
+    box(g.body,offset,mid-height*.18,gap*.82,.040,.060,.028,metal);
+   }
+  }
+ }
  function group(b){const k=Math.floor((b.x+87)/175)+':'+Math.floor((b.z+87)/175);if(!chunks.has(k))chunks.set(k,{body:[],faces:[],base:[]});return chunks.get(k)}
  function instanced(records,mat,name,cast=false){
   if(!records.length)return;
@@ -55,6 +80,7 @@ function build(W,R,C,S,doors){
    insert(true,w,d);insert(false,d,w);
   }
  }
+ let shopfronts=0;
  for(const b of lots){
   const g=group(b),i=b.style%colors.length,x=b.x,z=b.z,w=b.w,d=b.d,h=b.h;
   const base=colors[i],trim=accent[i],tower=b.zone==='tower';
@@ -62,7 +88,10 @@ function build(W,R,C,S,doors){
   // Margins remain navigable. A kerb collar never extends onto the existing walkway.
   g.base.push([x,.032,z,w+1,.05,d+1,b.zone==='edge'?'#9b9b84':'#a9a49a']);
   g.body.push([x,plinth/2,z,w,plinth,d,trim]);
+  const front=streetFacingFacade(b,R.roadPaths);
+  if(front){shopfront(g,b,front,plinth,i);shopfronts++;}
   for(const side of [-1,1]){
+   if(front?.alongX&&front.side===side)continue;
    g.faces.push([x-w*.25,1.3,z+side*(d/2+.015),w*.22,1.6,.04,glass[i]]);
    g.faces.push([x+w*.21,1.3,z+side*(d/2+.015),w*.22,1.6,.04,glass[i]]);
   }
@@ -89,5 +118,5 @@ function build(W,R,C,S,doors){
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.57:h>=17||h<8?.23:.07;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length};
+ window.LuxDistrict11539={node, lots, batches:node.children.length, shopfronts};
 }

@@ -54,3 +54,24 @@ export function generateDistrictLayout({roads,houses=[],buildings=[],obstacles=[
  }
  return lots;
 }
+
+// Pick the facade pointing toward the nearest street, never toward a courtyard.
+// Use the actual path (including bends), and omit buildings deep inside a block.
+export function streetFacingFacade(lot, roads){
+ if(lot.zone==='edge')return null;
+ let best=Infinity, vx=0,vz=0;
+ for(const {pts,width,closed,sidewalk} of roads){
+  for(let i=0;i<pts.length-(closed?0:1);i++){
+   const [ax,az]=pts[i],[bx,bz]=pts[(i+1)%pts.length],dx=bx-ax,dz=bz-az,d2=dx*dx+dz*dz;
+   if(!d2)continue;
+   const t=clip(((lot.x-ax)*dx+(lot.z-az)*dz)/d2,0,1);
+   const ex=ax+t*dx-lot.x,ez=az+t*dz-lot.z;
+   const setback=Math.hypot(ex,ez)-width/2-(sidewalk?3.15:1.55);
+   if(setback<best){best=setback;vx=ex;vz=ez;}
+  }
+ }
+ if(!Number.isFinite(best))return null;
+ const alongX=Math.abs(vz)>=Math.abs(vx), direction=alongX?vz:vx;
+ const halfDepth=(alongX?lot.d:lot.w)/2;
+ return best-halfDepth<=12&&direction!==0?{alongX,side:Math.sign(direction)}:null;
+}

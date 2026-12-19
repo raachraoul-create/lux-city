@@ -1,10 +1,9 @@
 {
-  "version": "11.5.41",
+  "version": "11.5.42",
   "released_at": "2026-12-19",
-  "title": "Regen und nasse Straßen klingen anders",
+  "title": "Schaufenster an den Innenstadtstraßen",
   "notes": [
-    "Bei eingeschaltetem Stadtton hörst du draußen Regen; nachts und in Gebäuden leiser.",
-    "Reifen klingen auf nassen Straßen heller als auf trockenen.",
-    "Regen- und Fahrgeräusche werden während des Konzerts leise. Der Stadtton bleibt freiwillig."
+    "Straßenseitige Erdgeschosse in der Innenstadt bekommen Schaufenster, farbige Leisten und gläserne Eingänge.",
+    "Wohnrand, Straßen, Laufwege und Gebäudekollisionen bleiben unverändert."
   ]
 }

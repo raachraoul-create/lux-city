@@ -17,5 +17,15 @@ const assert=require('node:assert/strict');
   for(const a of plan){if(a===b)continue;assert.ok(Math.abs(a.x-b.x)>=(a.w+b.w)/2+3.3 || Math.abs(a.z-b.z)>=(a.d+b.d)/2+3.3);}
   assert.ok(Number.isFinite(b.h)&&b.h>=7.6&&b.h<=65);
  }
+ const north={pts:[[-100,-20],[100,-20]],width:10,sidewalk:true,closed:false};
+ const west={pts:[[-20,-100],[-20,100]],width:10,sidewalk:true,closed:false};
+ const lot={x:0,z:0,w:12,d:12,zone:'tower'};
+ assert.deepEqual(D.streetFacingFacade(lot,[north]),{alongX:true,side:-1});
+ assert.deepEqual(D.streetFacingFacade(lot,[west]),{alongX:false,side:-1});
+ assert.deepEqual(D.streetFacingFacade({...lot,x:-40},[north,west]),{alongX:true,side:-1});
+ assert.deepEqual(D.streetFacingFacade({...lot,x:-40,z:30},[west]),{alongX:false,side:1});
+ assert.equal(D.streetFacingFacade({...lot,zone:'edge'},[north]),null);
+ assert.equal(D.streetFacingFacade({...lot,z:40},[north]),null);
+ assert.equal(D.streetFacingFacade(lot,[{...north,pts:[[0,0],[0,0]]}]),null);
  console.log('PASS deterministic density gradient, road clearance, protected doors, footprint spacing');
 })().catch(e=>{console.error(e);process.exit(1)});
