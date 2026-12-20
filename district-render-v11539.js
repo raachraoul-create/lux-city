@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
 import {installMasonryFinish} from './district-masonry-v11553.js';
 import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=2026121902';
@@ -95,7 +96,7 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   });
   m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();node.add(m);
  }
- function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null,finish=1){
+ function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null,finish=1,guarded=false){
   g.body.push([x,y+h/2,z,w,h,d,b,finish]);
   g.body.push([x,y+h+.13,z,w+.18,.26,d+.18,s]);
   const floors=Math.max(2,Math.round(h/(style==='tower'?3.09:2.86)));
@@ -113,6 +114,9 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
       if(street?.alongX===along&&street.side===side&&i===(style==='tower'?1:0)){
        const sy=yy-wh/2-.022,ledge=side*(dep/2+.042),sw=ww+.16;
        g.body.push(along?[x+delta,sy,z+ledge,sw,.105,.068,sill]:[x+ledge,sy,z+delta,.068,.105,sw,sill]);
+       if(guarded&&(j===Math.floor(count/2)||j===Math.floor(count/2)-1)){
+        g.body.push(...windowGuardBoxes({alongX:along,side,x,z,depth:dep,delta,sillY:sy,width:ww}));
+       }
       }
      }
     }
@@ -120,7 +124,7 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
    insert(true,w,d);insert(false,d,w);
   }
  }
- const fronts=[];
+ const fronts=[],guardLots=[];
  for(const b of lots){
   const g=group(b),i=b.style%colors.length,x=b.x,z=b.z,w=b.w,d=b.d,h=b.h;
   const base=colors[i],trim=accent[i],roof=rooftop[i],tower=b.zone==='tower';
@@ -142,7 +146,9 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
    g.body.push([x+.4,h+.65,z-.38,w*.44,1.30,d*.37,roof]);
    if(i%2===0)g.body.push([x,h+2.25,z,.13,2.95,.13,'#6c7778']);
   }else{
-   shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone,front,stone[i],i===3?2:1);
+   const guarded=!!front&&b.zone==='block'&&guardLots.length<MAX_GUARD_BLOCKS;
+   if(guarded)guardLots.push(b);
+   shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone,front,stone[i],i===3?2:1,guarded);
    if(i%2===0)g.body.push([x+w*.18,h+.45,z-d*.18,w*.36,.8,d*.38,roof]);
   }
  }
@@ -161,5 +167,5 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,paths};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths};
 }

@@ -1,9 +1,9 @@
 {
-  "version": "11.5.54",
+  "version": "11.5.55",
   "released_at": "2026-12-20",
-  "title": "Warme Schaufenster in der Abendstadt",
+  "title": "Balkongeländer an den Wohnfassaden",
   "notes": [
-    "Abends schimmern die Läden wärmer als die Wohnungen darüber. Die Fensterrahmen bleiben dunkel.",
-    "Die Abendstimmung kommt ohne zusätzliche Lichtquellen aus. Stadt und Spielablauf bleiben gleich."
+    "Schmale Metallgeländer an ausgewählten Wohnungsfenstern über den Läden geben der Straße mehr Tiefe.",
+    "Die Geländer sind rein optisch. Straßen und begehbare Flächen bleiben unverändert."
   ]
 }
