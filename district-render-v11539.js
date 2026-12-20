@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {installMasonryFinish} from './district-masonry-v11553.js';
 import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=2026121902';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
@@ -24,6 +25,7 @@ function build(W,R,C,S,doors){
  const rooftop=['#454d53','#376468','#826348','#673c3e','#576368'];
  const glass=['#233943','#345865','#497789','#365664','#2d4357'];
  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:.03});
+ installMasonryFinish(T,material);
  const paneFinish=new T.DataTexture(makePanePixels(),PANE_SIZE,PANE_SIZE,T.RGBAFormat);
  paneFinish.colorSpace=T.SRGBColorSpace;
  paneFinish.magFilter=T.LinearFilter;paneFinish.minFilter=T.LinearMipmapLinearFilter;paneFinish.generateMipmaps=true;
@@ -70,7 +72,11 @@ function build(W,R,C,S,doors){
  function instanced(records,mat,name,cast=false){
   if(!records.length)return;
   const glazing=mat===reflect;
-  const m=new T.InstancedMesh(glazing?pane:unit,mat,records.length);m.name=name;m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;
+  const masonry=mat===material;
+  const geometry=masonry?unit.clone():glazing?pane:unit;
+  if(masonry)geometry.setAttribute('luxMasonryMode',
+    new T.InstancedBufferAttribute(Uint8Array.from(records,r=>r[7]??0),1));
+  const m=new T.InstancedMesh(geometry,mat,records.length);m.name=name;m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;
   records.forEach(([x,y,z,w,h,d,c],i)=>{
    const cross=glazing&&w<.06;
    tmp.position.set(x,y,z);tmp.rotation.y=cross?Math.PI/2:0;tmp.scale.set(cross?d:w,h,glazing?1:d);
@@ -78,8 +84,8 @@ function build(W,R,C,S,doors){
   });
   m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();node.add(m);
  }
- function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null){
-  g.body.push([x,y+h/2,z,w,h,d,b]);
+ function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null,finish=1){
+  g.body.push([x,y+h/2,z,w,h,d,b,finish]);
   g.body.push([x,y+h+.13,z,w+.18,.26,d+.18,s]);
   const floors=Math.max(2,Math.round(h/(style==='tower'?3.09:2.86)));
   const maxCols=style==='tower'?8:6;
@@ -120,12 +126,12 @@ function build(W,R,C,S,doors){
   }
   if(tower){
    const setback=h*(i%2===0?.73:.83);
-   shell(g,x,z,w,d,plinth,setback-plinth,base,trim,'tower',front,stone[i]);
-   shell(g,x+.22,z-.35,w*.79,d*.81,setback,h-setback,base,roof,'tower');
+   shell(g,x,z,w,d,plinth,setback-plinth,base,trim,'tower',front,stone[i],i===3?2:1);
+   shell(g,x+.22,z-.35,w*.79,d*.81,setback,h-setback,base,roof,'tower',null,null,i===3?2:1);
    g.body.push([x+.4,h+.65,z-.38,w*.44,1.30,d*.37,roof]);
    if(i%2===0)g.body.push([x,h+2.25,z,.13,2.95,.13,'#6c7778']);
   }else{
-   shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone,front,stone[i]);
+   shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone,front,stone[i],i===3?2:1);
    if(i%2===0)g.body.push([x+w*.18,h+.45,z-d*.18,w*.36,.8,d*.38,roof]);
   }
  }

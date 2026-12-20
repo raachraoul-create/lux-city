@@ -28,7 +28,8 @@ out.mkdir(parents=True,exist_ok=True)
 window_finish=os.environ.get("TEST_DISTRICT_WINDOWS")=="1"
 turf=os.environ.get("TEST_TURF")=="1"
 facades=os.environ.get("TEST_DISTRICT_FACADES")=="1"
-baseline=("d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
+masonry=os.environ.get("TEST_DISTRICT_MASONRY")=="1"
+baseline=("c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
    "b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09")
 base_files={}
 for name in (("district-render-v11539.js","verge-surface-v11513.js") if turf else ("district-render-v11539.js",)):
@@ -68,6 +69,8 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
         route.abort()
     ctx.route("**/*",intercepted)
     page=ctx.new_page()
+    problems=[]
+    page.on("console",lambda msg: problems.append(msg.text) if "Shader Error" in msg.text or "VALIDATE_STATUS" in msg.text else None)
     if lot_fixture:
         page.add_init_script("window.lotFixtureForTest="+json.dumps(lot_fixture))
     page.add_init_script("""(() => {
@@ -129,6 +132,8 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       const map=W.ground.material.map;
       const ground=[map.image.width,map.image.height,map.repeat.x,map.repeat.y,map.anisotropy, W.ground.geometry.attributes.position.count];
       const colors=D.node.children.map(n=>Array.from(n.instanceColor.array.slice(0,21)));
+      const wallMode=D.node.children.filter(n=>n.name==='DistrictStructures').flatMap(n=>Array.from(n.geometry.getAttribute('luxMasonryMode')?.array??[]));
+      const programs=[...new Set(D.node.children.filter(n=>n.name==='DistrictStructures').map(n=>n.material.customProgramCacheKey()))];
       const maps=[...new Set(D.node.children.filter(n=>n.name==='DistrictGlazing').map(n=>n.material.map).filter(Boolean))].map(m=>[m.image.width,m.image.height,m.image.data.length,m.generateMipmaps]);
       W.renderer.shadowMap.enabled=oldShadows;
       hidden.forEach(node=>{node.visible=true;});
@@ -136,13 +141,14 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       document.body.appendChild(img);
       await img.decode();
       return {pick,clear,solid,lots:D.lots,footprints:W.districtFootprints,roads,batches:D.batches,
-        districtPng,colors,tris,maps,ground,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
+        districtPng,colors,tris,maps,wallMode,programs,ground,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
         gl:W.renderer.getContext().getParameter(W.renderer.getContext().VERSION)};
     }""",{"position":camera,"turf":turf})
     suffix=("touch" if mobile else "desktop")+("-before" if previous else "-after")
     page.locator("#photoFixture").screenshot(path=out/(suffix+".png"))
     import base64
     (out/(suffix+"-district.png")).write_bytes(base64.b64decode(result.pop("districtPng").split(",",1)[1]))
+    assert not problems, problems
     ctx.close()
     return result
 with sync_playwright() as pw:
@@ -161,6 +167,11 @@ with sync_playwright() as pw:
             assert after["maps"]==before["maps"]
             assert 0<after["tris"]-before["tris"]<=3600
             assert [(n,c) for n,c in after["counts"] if n!="DistrictStructures"]==[(n,c) for n,c in before["counts"] if n!="DistrictStructures"]
+        elif masonry:
+            assert after["colors"]==before["colors"] and after["maps"]==before["maps"]
+            assert before["wallMode"]==[] and set(after["wallMode"])=={0,1,2}
+            assert after["programs"]==["lux-district-masonry-v1"]
+            assert sum(v!=0 for v in after["wallMode"])==sum(1+(b["zone"]=="tower") for b in after["lots"])
         elif turf:
             assert after["colors"]==before["colors"]
             assert after["ground"]==before["ground"] and after["ground"][:4]==[320,320,85,85]
@@ -172,8 +183,8 @@ with sync_playwright() as pw:
         diff=ImageChops.difference(Image.open(out/(kind+"-before-district.png")).convert("RGB"),
                                   Image.open(out/(kind+"-after-district.png")).convert("RGB"))
         box=diff.getbbox()
-        changed=sum(1 for pixel in diff.getdata() if max(pixel)>8)
-        assert box and changed>(900 if window_finish else 2500), (box,changed)
+        changed=sum(1 for pixel in diff.getdata() if max(pixel)>(3 if masonry else 8))
+        assert box and changed>(500 if masonry else 900 if window_finish else 2500), (box,changed)
         if turf:
             from PIL import ImageStat
             def foreground_sigma(suffix):

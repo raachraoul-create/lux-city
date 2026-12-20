@@ -1,9 +1,9 @@
 {
-  "version": "11.5.52",
+  "version": "11.5.53",
   "released_at": "2026-12-20",
-  "title": "Glaubwürdigere Ladenfassaden",
+  "title": "Ziegel und Putz für die Stadtfassaden",
   "notes": [
-    "Straßenseitige Ladenfronten mit Steinrahmen, wärmeren Schaufenstern und schmalen Glasstreben.",
-    "Eine durchgehende Steinleiste und Fensterbänke trennen die Läden optisch von den Wohnungen darüber."
+    "Wohnungen über den Läden haben jetzt je nach Gebäude fein gekörnten Putz oder sichtbare Ziegelfugen.",
+    "Schaufenster und Dächer bleiben unverändert. Die Fassaden brauchen keine zusätzlichen Stadtmodelle."
   ]
 }
