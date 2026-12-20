@@ -31,6 +31,17 @@ function build(W,R,C,S,doors){
  paneFinish.magFilter=T.LinearFilter;paneFinish.minFilter=T.LinearMipmapLinearFilter;paneFinish.generateMipmaps=true;
  paneFinish.needsUpdate=true;
  const reflect=new T.MeshStandardMaterial({color:0xffffff,map:paneFinish,roughness:.43,metalness:.19,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
+ // Tinted shop panes read as warm interiors after dusk; blue residences keep a softer glow.
+ // Reuse the pane texture already sampled by Three so its darker perimeter stays a frame.
+ reflect.customProgramCacheKey=()=> 'lux-district-dusk-v1';
+ reflect.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+#if defined(USE_MAP) && (defined(USE_COLOR) || defined(USE_COLOR_ALPHA))
+float warmInterior = smoothstep(0.012, 0.075, vColor.r - vColor.b);
+float paneCenter = smoothstep(0.25, 0.8, sampledDiffuseColor.g);
+totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
+#endif`);
+ };
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color();

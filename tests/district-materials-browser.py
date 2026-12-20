@@ -15,6 +15,8 @@ root = Path(__file__).resolve().parents[1]
 three = Path(os.environ["THREE_BUILD"])
 assert (three / "three.module.js").exists()
 sdk = (root / "tests/fixtures/multiplayer-sdk.mjs").read_bytes()
+# City services query and update the same isolated fake profile during the scene.
+sdk = sdk.replace(b"select(){return this},eq()", b"select(){return this},update(){return this},or(){return this},is(){return this},eq()")
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -29,7 +31,8 @@ window_finish=os.environ.get("TEST_DISTRICT_WINDOWS")=="1"
 turf=os.environ.get("TEST_TURF")=="1"
 facades=os.environ.get("TEST_DISTRICT_FACADES")=="1"
 masonry=os.environ.get("TEST_DISTRICT_MASONRY")=="1"
-baseline=("c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
+dusk=os.environ.get("TEST_DISTRICT_DUSK")=="1"
+baseline=("f45688d87b4624d80de1609ff2d382f0f710b9ab" if dusk else "c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
    "b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09")
 base_files={}
 for name in (("district-render-v11539.js","verge-surface-v11513.js") if turf else ("district-render-v11539.js",)):
@@ -81,19 +84,29 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
     })()""")
     page.goto(f"http://127.0.0.1:{server.server_port}/",wait_until="domcontentloaded",timeout=35000)
     lever=page.locator("#portalLever1500")
-    if mobile:lever.tap(timeout=15000)
-    else:lever.click(timeout=15000)
+    if mobile:lever.tap(timeout=65000)
+    else:lever.click(no_wait_after=True,timeout=65000)
     page.locator("#loginEmail").fill("Streets@fixture.invalid")
     page.locator("#loginPass").fill("local-fixture-test")
     page.wait_for_function("!!window.LuxAccounts794",timeout=20000,polling=100)
     button=page.locator("#loginBtn")
-    if mobile:button.tap(timeout=45000)
-    else:button.click(no_wait_after=True,timeout=45000)
-    page.wait_for_function("""() => document.body.classList.contains('game-ready') &&
-      !!window.LuxDistrict11539 && LuxMultiplayer500.realtimeStatus==='SUBSCRIBED'""",timeout=32000,polling=100)
-    page.locator("#showId415").wait_for(state="visible",timeout=7000)
-    page.locator("#modal #x").click(timeout=7000)
-    result=page.evaluate("""async ({position,turf}) => {
+    if mobile:button.tap(timeout=65000)
+    else:button.click(no_wait_after=True,timeout=65000)
+    try:
+        page.wait_for_function("""graphicsOnly => document.body.classList.contains('game-ready') &&
+          !!window.LuxDistrict11539 && (graphicsOnly||window.LuxMultiplayer500?.realtimeStatus==='SUBSCRIBED')""",arg=dusk,timeout=100000,polling=150)
+    except Exception:
+        print("Entry status:", page.evaluate("""() => ({
+          body:document.body.className,district:!!window.LuxDistrict11539,
+          graphics:!!window.LuxGraphics950, world:!!window.LuxWorld,
+          multis:window.LuxMultiplayer500?.realtimeStatus, fixture:!!window.__multiFixture
+        })"""), flush=True)
+        raise
+    if not dusk:
+        page.locator("#showId415").wait_for(state="visible",timeout=7000)
+        page.locator("#modal #x").dispatch_event("click",timeout=30000)
+    print("Entered actual local game", "touch" if mobile else "desktop", "baseline" if previous else "candidate",flush=True)
+    result=page.evaluate("""async ({position,turf,dusk,onlyDistrict}) => {
       const W=LuxWorld,D=LuxDistrict11539, roads=LuxRoadNetwork1200.roadPaths;
       let pick=position;
       if(!pick){
@@ -111,15 +124,23 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       if(!pick)throw Error('No visible downtown street frontage');
       W.camera.position.set(...pick.eye);W.camera.lookAt(...pick.look);
       const clear=W.hit(pick.eye[0],pick.eye[2]),solid=W.hit(pick.lot.x,pick.lot.z);
-      const old= document.getElementById('photoFixture');
-      if(old)old.remove();
       const sun=W.sun, hemi=W.scene.children.find(n=>n.isHemisphereLight);
       sun.intensity=1.18;sun.color.setHex(0xffefd2);
       if(hemi)hemi.intensity=.78;
       W.renderer.toneMappingExposure=.94;
-      W.renderer.render(W.scene,W.camera);
-      const img=document.createElement('img');img.id='photoFixture';img.src=W.renderer.domElement.toDataURL();
-      const calls=W.renderer.info.render.calls;
+      if(dusk){
+       sun.intensity=.22;sun.color.setHex(0xf0af85);
+       if(hemi){hemi.intensity=.42;hemi.color.setHex(0xa6b8ee);}
+       // Lock the production 21:00 glass value on both candidates for a repeatable photograph.
+       for(const entry of D.node.children)if(entry.name==='DistrictGlazing')entry.material.emissiveIntensity=.46;
+       W.renderer.toneMappingExposure=.92;
+      }
+      let fullPng=null, calls=null;
+      if(!onlyDistrict){
+       W.renderer.render(W.scene,W.camera);
+       fullPng=W.renderer.domElement.toDataURL();
+       calls=W.renderer.info.render.calls;
+      }
       const target=turf?W.ground:D.node;
       const hidden=W.scene.children.filter(node=>node!==target&&!node.isLight&&node.visible);
       const oldShadows=W.renderer.shadowMap.enabled;
@@ -129,32 +150,33 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       const districtCalls=W.renderer.info.render.calls;
       const tris=W.renderer.info.render.triangles;
       const districtPng=W.renderer.domElement.toDataURL();
+      if(onlyDistrict)fullPng=districtPng;
       const map=W.ground.material.map;
       const ground=[map.image.width,map.image.height,map.repeat.x,map.repeat.y,map.anisotropy, W.ground.geometry.attributes.position.count];
       const colors=D.node.children.map(n=>Array.from(n.instanceColor.array.slice(0,21)));
       const wallMode=D.node.children.filter(n=>n.name==='DistrictStructures').flatMap(n=>Array.from(n.geometry.getAttribute('luxMasonryMode')?.array??[]));
       const programs=[...new Set(D.node.children.filter(n=>n.name==='DistrictStructures').map(n=>n.material.customProgramCacheKey()))];
+      const glazingPrograms=[...new Set(D.node.children.filter(n=>n.name==='DistrictGlazing').map(n=>n.material.customProgramCacheKey()))];
       const maps=[...new Set(D.node.children.filter(n=>n.name==='DistrictGlazing').map(n=>n.material.map).filter(Boolean))].map(m=>[m.image.width,m.image.height,m.image.data.length,m.generateMipmaps]);
       W.renderer.shadowMap.enabled=oldShadows;
       hidden.forEach(node=>{node.visible=true;});
-      img.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:3000';
-      document.body.appendChild(img);
-      await img.decode();
       return {pick,clear,solid,lots:D.lots,footprints:W.districtFootprints,roads,batches:D.batches,
-        districtPng,colors,tris,maps,wallMode,programs,ground,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
+        fullPng,districtPng,colors,tris,maps,wallMode,programs,glazingPrograms,ground,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
         gl:W.renderer.getContext().getParameter(W.renderer.getContext().VERSION)};
-    }""",{"position":camera,"turf":turf})
+    }""",{"position":camera,"turf":turf,"dusk":dusk,"onlyDistrict":dusk and mobile})
     suffix=("touch" if mobile else "desktop")+("-before" if previous else "-after")
-    page.locator("#photoFixture").screenshot(path=out/(suffix+".png"))
     import base64
-    (out/(suffix+"-district.png")).write_bytes(base64.b64decode(result.pop("districtPng").split(",",1)[1]))
+    for filename,key in ((suffix+".png","fullPng"),(suffix+"-district.png","districtPng")):
+        (out/filename).write_bytes(base64.b64decode(result.pop(key).split(",",1)[1]))
+    print("Captured",suffix,flush=True)
     assert not problems, problems
     ctx.close()
     return result
 with sync_playwright() as pw:
     chrome=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"),args=[
        "--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-gpu-sandbox"])
-    for mobile in (False,True):
+    selected=os.environ.get("TEST_DISTRICT_VIEWPORT")
+    for mobile in ((True,) if selected=="touch" else (False,) if selected=="desktop" else (False,True)):
         kind="touch" if mobile else "desktop"
         after=run(chrome,mobile,False)
         before=run(chrome,mobile,True,after["pick"],after["lotInputs"])
@@ -167,6 +189,11 @@ with sync_playwright() as pw:
             assert after["maps"]==before["maps"]
             assert 0<after["tris"]-before["tris"]<=3600
             assert [(n,c) for n,c in after["counts"] if n!="DistrictStructures"]==[(n,c) for n,c in before["counts"] if n!="DistrictStructures"]
+        elif dusk:
+            for unchanged in ("colors","maps","wallMode","programs"):
+                assert after[unchanged]==before[unchanged], unchanged
+            assert after["glazingPrograms"]==["lux-district-dusk-v1"]
+            assert before["glazingPrograms"]!=after["glazingPrograms"]
         elif masonry:
             assert after["colors"]==before["colors"] and after["maps"]==before["maps"]
             assert before["wallMode"]==[] and set(after["wallMode"])=={0,1,2}

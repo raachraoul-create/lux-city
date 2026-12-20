@@ -1,9 +1,9 @@
 {
-  "version": "11.5.53",
+  "version": "11.5.54",
   "released_at": "2026-12-20",
-  "title": "Ziegel und Putz für die Stadtfassaden",
+  "title": "Warme Schaufenster in der Abendstadt",
   "notes": [
-    "Wohnungen über den Läden haben jetzt je nach Gebäude fein gekörnten Putz oder sichtbare Ziegelfugen.",
-    "Schaufenster und Dächer bleiben unverändert. Die Fassaden brauchen keine zusätzlichen Stadtmodelle."
+    "Abends schimmern die Läden wärmer als die Wohnungen darüber. Die Fensterrahmen bleiben dunkel.",
+    "Die Abendstimmung kommt ohne zusätzliche Lichtquellen aus. Stadt und Spielablauf bleiben gleich."
   ]
 }
