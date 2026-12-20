@@ -1,9 +1,9 @@
 {
-  "version": "11.5.43",
-  "released_at": "2026-12-19",
-  "title": "Gepflasterte Wege in der Innenstadt",
+  "version": "11.5.44",
+  "released_at": "2026-12-20",
+  "title": "Mehrspieler verbindet sich bei Aussetzern erneut",
   "notes": [
-    "Wo der Platz reicht, führen kurze gepflasterte Wege vom Gehweg zu den Schaufenstern.",
-    "Fahrbahnen, Kreuzungen, Grundstücke und Kollisionen bleiben unverändert."
+    "Bei einer festhängenden Live-Verbindung versucht das Spiel, sie ohne Neuladen neu aufzubauen.",
+    "Verbindet sich der Dienst selbst wieder, wird der zusätzliche Versuch abgebrochen."
   ]
 }

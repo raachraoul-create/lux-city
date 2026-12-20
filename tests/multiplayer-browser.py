@@ -144,5 +144,66 @@ with sync_playwright() as pw:
         alice.evaluate("p => __multiFixture.channels.at(-1).deliver(p)", peer)
         assert alice.evaluate(snapshot, "Bob")["x"] == peer["x"]
     print("Two simulated browser Back restores reconnect once, ignore retired callbacks and receive a peer", flush=True)
+    # SDK recovery within the grace window must not recreate its channel.
+    alice.evaluate("""() => {
+      const cc=__multiFixture.channels.at(-1);
+      cc.signal('CHANNEL_ERROR');
+      cc.signal('SUBSCRIBED');
+    }""")
+    alice.wait_for_timeout(4350)
+    assert alice.evaluate("__multiFixture.channels.length") == 3
+    assert alice.evaluate("LuxMultiplayer500.realtimeStatus") == "SUBSCRIBED"
+
+    # An unexpected terminal status cannot leave the game in SYNC forever.
+    alice.evaluate("""() => {
+      __multiFixture.joinStatus='TIMED_OUT';
+      const cc=__multiFixture.channels.at(-1);
+      cc.signal('CLOSED');
+      cc.signal('CLOSED');
+    }""")
+    assert alice.locator("#online432").text_content().startswith("SYNC ")
+    alice.wait_for_function("__multiFixture.channels.length === 4 && LuxMultiplayer500.realtimeStatus === 'TIMED_OUT'",
+                            timeout=9500, polling=100)
+    assert alice.evaluate("__multiFixture.channels.filter(c=>!c.retired).length") == 1
+    alice.evaluate("__multiFixture.channels[2].signal('SUBSCRIBED')")
+    assert alice.evaluate("LuxMultiplayer500.realtimeStatus") == "TIMED_OUT"
+    alice.wait_for_timeout(4350)
+    assert alice.evaluate("__multiFixture.channels.length") == 4, "failed retry did not back off"
+    alice.evaluate("__multiFixture.joinStatus='SUBSCRIBED'")
+    alice.wait_for_function("__multiFixture.channels.length === 5 && LuxMultiplayer500.realtimeStatus === 'SUBSCRIBED'",
+                            timeout=10000, polling=100)
+    assert alice.evaluate("__multiFixture.channels.filter(c=>!c.retired).length") == 1
+    peer = bob.evaluate("LuxMultiplayer500.forceSync(); __multiFixture.sent.at(-1)")
+    alice.evaluate("p => __multiFixture.channels.at(-1).deliver(p)", peer)
+    assert alice.evaluate(snapshot, "Bob")["x"] == peer["x"]
+    alice.evaluate("id => __multiFixture.channels[3].leave([{id}],{})", "Bob")
+    assert alice.evaluate(snapshot, "Bob") is not None, "old presence callback removed Bob"
+    print("SDK self-recovery cancels retry; terminal failure reopens once, backs off, then receives fresh position", flush=True)
+
+    # Real Chromium offline toggle suppresses retries; online rearms without reload.
+    alice.context.set_offline(True)
+    alice.evaluate("__multiFixture.channels.at(-1).signal('CHANNEL_ERROR')")
+    alice.wait_for_timeout(4350)
+    assert alice.evaluate("__multiFixture.channels.length") == 5
+    alice.context.set_offline(False)
+    alice.wait_for_function("__multiFixture.channels.length === 6 && LuxMultiplayer500.realtimeStatus === 'SUBSCRIBED'",
+                            timeout=9500, polling=100)
+    # While an error is pending, pagehide and actual logout cancel the timer.
+    alice.evaluate("""() => {
+      __multiFixture.channels.at(-1).signal('CHANNEL_ERROR');
+      dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+    }""")
+    alice.wait_for_timeout(4350)
+    assert alice.evaluate("__multiFixture.channels.length") == 6
+    alice.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+    alice.wait_for_function("__multiFixture.channels.length === 7 && LuxMultiplayer500.realtimeStatus === 'SUBSCRIBED'",
+                            timeout=7500, polling=100)
+    alice.evaluate("__multiFixture.channels.at(-1).signal('TIMED_OUT')")
+    with alice.expect_navigation(wait_until="domcontentloaded",timeout=12000):
+        alice.locator("#logout").evaluate("(el) => el.click()")
+    alice.wait_for_timeout(4350)
+    assert alice.evaluate("__multiFixture.channels.length") == 0
+    assert not alice.evaluate("document.body.classList.contains('game-ready')")
+    print("Offline suppressed retry, online rearmed, pagehide cancelled, actual logout stayed disconnected", flush=True)
     browser.close()
 server.shutdown()

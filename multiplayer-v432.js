@@ -7,6 +7,9 @@ const fallbackClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 const CHANNEL_NAME = "lux-city-world-v500";
 const PLAYER_TTL_MS = 14000;
 const LIVE_PRIORITY_MS = 2600;
+const RETRY_FIRST_MS = 4000;
+const RETRY_MAX_MS = 30000;
+const failedRealtime = new Set(["CLOSED", "CHANNEL_ERROR", "TIMED_OUT", "ERROR"]);
 const avatars = new Map();
 const remoteState = new Map();
 const departed = new Map();
@@ -17,6 +20,8 @@ let scene = null;
 let client = null;
 let channel = null;
 let retiringChannel = null;
+let retryTimer = null;
+let retryDelay = RETRY_FIRST_MS;
 let pageActive = true;
 let selfId = null;
 let started = false;
@@ -388,8 +393,25 @@ function broadcastLocal(force = false) {
   }).catch?.(e => noteError("broadcast send", e));
 }
 
+function clearRealtimeRetry() {
+  if (retryTimer !== null) clearTimeout(retryTimer);
+  retryTimer = null;
+}
+
+function scheduleRealtimeRetry(owner) {
+  if (!pageActive || !accountReady() || navigator.onLine === false || retryTimer !== null) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (!pageActive || !accountReady() || navigator.onLine === false ||
+        channel !== owner || !failedRealtime.has(realtimeStatus)) return;
+    retryDelay = Math.min(RETRY_MAX_MS, retryDelay * 2);
+    if (owner) retireRealtime(owner);
+    else startRealtime();
+  }, retryDelay);
+}
+
 function startRealtime() {
-  if (!pageActive || channel || retiringChannel) return;
+  if (!pageActive || channel || retiringChannel || navigator.onLine === false) return;
   try {
     const owner = client.channel(CHANNEL_NAME, {
       config: {
@@ -451,7 +473,10 @@ function startRealtime() {
         realtimeStatus = status;
         updateOnlineButton();
         if (err) noteError("realtime", err);
+        if (failedRealtime.has(status)) scheduleRealtimeRetry(owner);
         if (status === "SUBSCRIBED") {
+          clearRealtimeRetry();
+          retryDelay = RETRY_FIRST_MS;
           try {
             await owner.track({
               id: selfId,
@@ -466,7 +491,9 @@ function startRealtime() {
       });
   } catch (e) {
     realtimeStatus = "ERROR";
+    updateOnlineButton();
     noteError("realtime init", e);
+    scheduleRealtimeRetry(channel);
   }
 }
 
@@ -621,11 +648,16 @@ function addOnlineButton() {
 
 function suspendRealtime() {
   pageActive = false;
+  clearRealtimeRetry();
   const owner = channel;
-  channel = null;
   realtimeStatus = "CLOSED";
   updateOnlineButton();
-  if (!owner) return;
+  if (owner) retireRealtime(owner);
+}
+
+function retireRealtime(owner) {
+  if (owner !== channel) return;
+  channel = null;
 
   // Unsubscribing removes presence. Wait for removal before reopening the
   // same Supabase topic; the SDK can otherwise return the retired channel.
@@ -685,6 +717,12 @@ function start() {
 addOnlineButton();
 window.addEventListener("pagehide", suspendRealtime);
 window.addEventListener("pageshow", resumeRealtime);
+window.addEventListener("offline", clearRealtimeRetry);
+window.addEventListener("online", () => {
+  if (!started || !pageActive || !accountReady()) return;
+  if (!channel) startRealtime();
+  else if (failedRealtime.has(realtimeStatus)) scheduleRealtimeRetry(channel);
+});
 
 const boot = setInterval(() => {
   if (!started) start();

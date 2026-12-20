@@ -1,6 +1,6 @@
 // Isolated SDK replacement for the browser test. No network or actual auth.
 const state = window.__multiFixture = {
-  sent: [], rows: [], roster: {}, writes: 0, polls: 0, channels: []
+  sent: [], rows: [], roster: {}, writes: 0, polls: 0, channels: [], joinStatus: "SUBSCRIBED"
 };
 let session = null;
 export function createClient() {
@@ -38,7 +38,7 @@ export function createClient() {
       const callbacks = {};
       const c = {
         on(type,{event},fn) { callbacks[type+':'+event]=fn; return c; },
-        subscribe(fn) { if(c.signal) throw Error('Channel already subscribed'); c.signal=fn; queueMicrotask(()=>fn('SUBSCRIBED')); return c; },
+        subscribe(fn) { if(c.signal) throw Error('Channel already subscribed'); c.signal=fn; queueMicrotask(()=>fn(state.joinStatus)); return c; },
         track: async()=> 'ok', untrack:async()=> 'ok',
         send: async({payload})=>{state.sent.push(structuredClone(payload));return 'ok'},
         presenceState:()=>state.roster,
