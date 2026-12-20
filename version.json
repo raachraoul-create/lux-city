@@ -1,9 +1,9 @@
 {
-  "version": "11.5.45",
+  "version": "11.5.46",
   "released_at": "2026-12-20",
-  "title": "Grafik erholt sich nach einer Unterbrechung",
+  "title": "Die verschwundene Frühstückstüte",
   "notes": [
-    "Bei unterbrochener Grafik wartet das Spiel, statt mit eingefrorenem Bild weiterzulaufen.",
-    "Kommt die Grafik zurück, geht es ohne Neuladen weiter. Sonst gibt es eine sichtbare Möglichkeit zum Neuladen."
+    "Über die Stadtkarte startet eine optionale Mini-Mission mit drei Orten.",
+    "Lies die Hinweise bei der Bäckerei, der Gemeinde und am Konzertplatz."
   ]
 }

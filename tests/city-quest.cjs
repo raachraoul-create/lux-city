@@ -1,0 +1,27 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const run = async () => {
+ const source=fs.readFileSync('city-quest-v11546.js','utf8');
+ const {createCityQuest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ let d={bakery:{x:-92,z:-85.3},townhall:{x:-150,z:27},colosseum:{x:195,z:135}};
+ const q=createCityQuest(()=>d);
+ assert.equal(q.start(),true);assert.equal(q.start(),false);
+ assert.equal(q.target().id,'bakery');
+ assert.equal(q.read({x:0,z:0}),null);
+ assert.equal(q.read(d.colosseum),null,'No out-of-order clues');
+ assert.match(q.read(d.bakery).clue,/Rathaus/);
+ assert.equal(q.target().id,'townhall');
+ assert.equal(q.read(d.bakery),null);
+ assert.match(q.read(d.townhall).clue,/Gebäck/);
+ assert.equal(q.target().id,'colosseum');
+ const ending=q.read(d.colosseum);
+ assert.match(ending.clue,/Croissants/);assert.equal(ending.complete,true);
+ assert.equal(q.index,q.count);assert.equal(q.read(d.colosseum),null);
+ q.cancel();assert.equal(q.index,-1);assert.equal(q.start(),true);
+ d=null;assert.equal(q.target(),null);assert.equal(q.read({x:-92,z:-85.3}),null);
+ const nav=fs.readFileSync('navigation-v861.js','utf8');
+ assert.match(nav,/if\(way\?\.owner!==owner\)return false/);
+ assert.match(nav,/navCityQuest11546/);
+ console.log('Quest order, distance guard, no double claim, replay, and navigation-owner separation verified.');
+};
+run().catch(e=>{console.error(e);process.exitCode=1});
