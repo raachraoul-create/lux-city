@@ -1,9 +1,9 @@
 {
-  "version": "11.5.47",
+  "version": "11.5.48",
   "released_at": "2026-12-20",
-  "title": "Handy-Grafik beim Drehen stabilisieren",
+  "title": "Backstuben-Chaos",
   "notes": [
-    "Bei unterbrochener Grafik wartet der Qualitätsregler, statt die Grafik beim Drehen neu einzustellen.",
-    "Sobald die Grafik zurück ist, übernimmt das Spiel die letzte Bildschirmgröße."
+    "Über die Stadtkarte drei schräge Kunden bedienen und Bestellungen in der richtigen Reihenfolge einpacken.",
+    "Freiwilliges Minispiel ohne Zeitdruck, Ausgaben oder zusätzliche 3D-Modelle."
   ]
 }
