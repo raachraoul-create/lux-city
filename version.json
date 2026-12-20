@@ -1,9 +1,9 @@
 {
-  "version": "11.5.50",
+  "version": "11.5.51",
   "released_at": "2026-12-20",
-  "title": "Mehr Tiefe für die Stadtfenster",
+  "title": "Natürlichere Grünflächen",
   "notes": [
-    "Schmale Rahmenkanten und angedeutete Himmelsspiegelungen machen das Glas weniger flach.",
-    "Eine kleine gemeinsame Textur statt zusätzlicher 3D-Modelle oder Spiegelungsberechnungen."
+    "Feinere, weichere Wiesenstruktur mit weniger dunklen Wiederholungsmustern entlang der Wege.",
+    "Gleiche Texturgröße und unveränderte Geländeform, Straßen und Spielfunktionen."
   ]
 }

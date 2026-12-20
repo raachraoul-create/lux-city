@@ -19,15 +19,17 @@ function makeField(cells,tag){
  };
 }
 export function vergeSurfacePixels(){
- const n=VERGE_SURFACE_SIZE,out=new Uint8ClampedArray(n*n*4),meadow=makeField(4,21),tuft=makeField(12,39);
+ const n=VERGE_SURFACE_SIZE,out=new Uint8ClampedArray(n*n*4),meadow=makeField(7,21),tuft=makeField(19,39);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const i=(y*n+x)*4;
   const patch=meadow(x,y),stipple=tuft(x,y),grain=hash(x+83,y+194)-.5;
-  // Patch color, low tuft stipple and fine blade flecks are all baked once.
-  const tone=patch*54+stipple*33+grain*21;
-  out[i]=114+tone+patch*14;
-  out[i+1]=143+tone+stipple*7;
-  out[i+2]=94+tone*.74-stipple*6;
+  // Small-scale, less contrasty turf prevents dark repeating bands at a low camera angle.
+  // Dry grass leans gently toward olive without adding another map or render pass.
+  const tone=patch*17+stipple*20+grain*19;
+  const dry=Math.max(0,patch+.16)*20;
+  out[i]=117+tone+dry;
+  out[i+1]=145+tone+dry*.20;
+  out[i+2]=103+tone*.71-dry*.27;
   out[i+3]=255;
  }
  return out;

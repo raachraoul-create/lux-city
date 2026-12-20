@@ -26,9 +26,11 @@ from PIL import Image, ImageChops
 out=Path(os.environ.get("LUX_STREET_OUTPUT","/tmp/luxstreet-captures"))
 out.mkdir(parents=True,exist_ok=True)
 window_finish=os.environ.get("TEST_DISTRICT_WINDOWS")=="1"
-baseline="b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09"
+turf=os.environ.get("TEST_TURF")=="1"
+baseline=("853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
+   "b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09")
 base_files={}
-for name in ("district-render-v11539.js",):
+for name in (("district-render-v11539.js","verge-surface-v11513.js") if turf else ("district-render-v11539.js",)):
     base_files[name]=subprocess.check_output(["git","show",f"{baseline}:{name}"],cwd=root)
 def run(browser, mobile, previous, camera=None, lot_fixture=None):
     viewport={"width":844 if mobile else 1050,"height":390 if mobile else 640}
@@ -46,6 +48,8 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
             return route.fulfill(json={"current":{"weather_code":0,"rain":0,"cloud_cover":8}},headers={"Access-Control-Allow-Origin":"*"})
         if url.startswith(f"http://127.0.0.1:{server.server_port}/"):
             file=urlparse(url).path.rsplit("/",1)[-1]
+            if file=="verge-surface-v11513.js" and turf and previous:
+                return route.fulfill(content_type="text/javascript",body=base_files[file])
             if file=="district-render-v11539.js":
                 source=base_files[file].decode() if previous else (root/file).read_text()
                 insertion="const lots=generateDistrictLayout({roads:R.roadPaths,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors)});"
@@ -85,7 +89,7 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       !!window.LuxDistrict11539 && LuxMultiplayer500.realtimeStatus==='SUBSCRIBED'""",timeout=32000,polling=100)
     page.locator("#showId415").wait_for(state="visible",timeout=7000)
     page.locator("#modal #x").click(timeout=7000)
-    result=page.evaluate("""async (position) => {
+    result=page.evaluate("""async ({position,turf}) => {
       const W=LuxWorld,D=LuxDistrict11539, roads=LuxRoadNetwork1200.roadPaths;
       let pick=position;
       if(!pick){
@@ -95,9 +99,9 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
        for(const b of candidates){
         const f=streetFacingFacade(b,roads);if(!f)continue;
         const hv=(f.alongX?b.d:b.w)/2,u=f.side*(hv+11);
-        const point=[b.x+(f.alongX?5:u),2.7,b.z+(f.alongX?u:5)];
+        const point=[b.x+(f.alongX?5:u),turf?4.7:2.7,b.z+(f.alongX?u:5)];
         if(W.hit(point[0],point[2]))continue;
-        pick={eye:point,look:[b.x+(f.alongX?0:f.side*hv),3.6,b.z+(f.alongX?f.side*hv:0)],lot:b,front:f};break;
+        pick={eye:point,look:[b.x+(f.alongX?0:f.side*hv),turf?0.6:3.6,b.z+(f.alongX?f.side*hv:0)],lot:b,front:f};break;
        }
       }
       if(!pick)throw Error('No visible downtown street frontage');
@@ -112,7 +116,8 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       W.renderer.render(W.scene,W.camera);
       const img=document.createElement('img');img.id='photoFixture';img.src=W.renderer.domElement.toDataURL();
       const calls=W.renderer.info.render.calls;
-      const hidden=W.scene.children.filter(node=>node!==D.node&&!node.isLight&&node.visible);
+      const target=turf?W.ground:D.node;
+      const hidden=W.scene.children.filter(node=>node!==target&&!node.isLight&&node.visible);
       const oldShadows=W.renderer.shadowMap.enabled;
       hidden.forEach(node=>{node.visible=false;});
       W.renderer.shadowMap.enabled=false;
@@ -120,6 +125,8 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       const districtCalls=W.renderer.info.render.calls;
       const tris=W.renderer.info.render.triangles;
       const districtPng=W.renderer.domElement.toDataURL();
+      const map=W.ground.material.map;
+      const ground=[map.image.width,map.image.height,map.repeat.x,map.repeat.y,map.anisotropy, W.ground.geometry.attributes.position.count];
       const colors=D.node.children.map(n=>Array.from(n.instanceColor.array.slice(0,21)));
       const maps=[...new Set(D.node.children.filter(n=>n.name==='DistrictGlazing').map(n=>n.material.map).filter(Boolean))].map(m=>[m.image.width,m.image.height,m.image.data.length,m.generateMipmaps]);
       W.renderer.shadowMap.enabled=oldShadows;
@@ -128,9 +135,9 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       document.body.appendChild(img);
       await img.decode();
       return {pick,clear,solid,lots:D.lots,footprints:W.districtFootprints,roads,batches:D.batches,
-        districtPng,colors,tris,maps,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
+        districtPng,colors,tris,maps,ground,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
         gl:W.renderer.getContext().getParameter(W.renderer.getContext().VERSION)};
-    }""",camera)
+    }""",{"position":camera,"turf":turf})
     suffix=("touch" if mobile else "desktop")+("-before" if previous else "-after")
     page.locator("#photoFixture").screenshot(path=out/(suffix+".png"))
     import base64
@@ -149,7 +156,10 @@ with sync_playwright() as pw:
             assert before[key]==after[key],key
         assert not after["clear"] and after["solid"],after["pick"]
         assert after["districtCalls"]==before["districtCalls"]>0
-        if window_finish:
+        if turf:
+            assert after["colors"]==before["colors"]
+            assert after["ground"]==before["ground"] and after["ground"][:4]==[320,320,85,85]
+        elif window_finish:
             assert after["colors"]==before["colors"]
             assert before["maps"]==[] and after["maps"]==[[32,32,4096,True]],after["maps"]
         else:
@@ -159,6 +169,16 @@ with sync_playwright() as pw:
         box=diff.getbbox()
         changed=sum(1 for pixel in diff.getdata() if max(pixel)>8)
         assert box and changed>(900 if window_finish else 2500), (box,changed)
+        if turf:
+            from PIL import ImageStat
+            def foreground_sigma(suffix):
+                shot=Image.open(out/(kind+suffix+"-district.png")).convert("L")
+                w,h=shot.size
+                crop=shot.crop((int(w*.22),int(h*.70),int(w*.78),int(h*.93)))
+                return ImageStat.Stat(crop).stddev[0]
+            prev_sigma, next_sigma=foreground_sigma("-before"),foreground_sigma("-after")
+            assert next_sigma<prev_sigma*.9,(prev_sigma,next_sigma)
+            print("Lower grass tonal contrast in near foreground:",prev_sigma,next_sigma,flush=True)
         print(json.dumps({"mode":kind,"batches":after["batches"],"roadCamera":after["pick"],
           "districtCallsBefore":before["districtCalls"],"districtCallsAfter":after["districtCalls"],
           "districtTriangles":after["tris"],"differentPixels":changed,"pixelDiff":box},ensure_ascii=False),flush=True)
