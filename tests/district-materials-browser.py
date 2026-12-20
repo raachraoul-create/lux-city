@@ -25,7 +25,8 @@ import subprocess
 from PIL import Image, ImageChops
 out=Path(os.environ.get("LUX_STREET_OUTPUT","/tmp/luxstreet-captures"))
 out.mkdir(parents=True,exist_ok=True)
-baseline="c0787d4400662b79b654082ea5a97543f4ed7e09"
+window_finish=os.environ.get("TEST_DISTRICT_WINDOWS")=="1"
+baseline="b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09"
 base_files={}
 for name in ("district-render-v11539.js",):
     base_files[name]=subprocess.check_output(["git","show",f"{baseline}:{name}"],cwd=root)
@@ -120,13 +121,14 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       const tris=W.renderer.info.render.triangles;
       const districtPng=W.renderer.domElement.toDataURL();
       const colors=D.node.children.map(n=>Array.from(n.instanceColor.array.slice(0,21)));
+      const maps=[...new Set(D.node.children.filter(n=>n.name==='DistrictGlazing').map(n=>n.material.map).filter(Boolean))].map(m=>[m.image.width,m.image.height,m.image.data.length,m.generateMipmaps]);
       W.renderer.shadowMap.enabled=oldShadows;
       hidden.forEach(node=>{node.visible=true;});
       img.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:3000';
       document.body.appendChild(img);
       await img.decode();
       return {pick,clear,solid,lots:D.lots,footprints:W.districtFootprints,roads,batches:D.batches,
-        districtPng,colors,tris,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
+        districtPng,colors,tris,maps,shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
         gl:W.renderer.getContext().getParameter(W.renderer.getContext().VERSION)};
     }""",camera)
     suffix=("touch" if mobile else "desktop")+("-before" if previous else "-after")
@@ -147,12 +149,16 @@ with sync_playwright() as pw:
             assert before[key]==after[key],key
         assert not after["clear"] and after["solid"],after["pick"]
         assert after["districtCalls"]==before["districtCalls"]>0
-        assert after["colors"]!=before["colors"]
+        if window_finish:
+            assert after["colors"]==before["colors"]
+            assert before["maps"]==[] and after["maps"]==[[32,32,4096,True]],after["maps"]
+        else:
+            assert after["colors"]!=before["colors"]
         diff=ImageChops.difference(Image.open(out/(kind+"-before-district.png")).convert("RGB"),
                                   Image.open(out/(kind+"-after-district.png")).convert("RGB"))
         box=diff.getbbox()
         changed=sum(1 for pixel in diff.getdata() if max(pixel)>8)
-        assert box and changed>2500, (box,changed)
+        assert box and changed>(900 if window_finish else 2500), (box,changed)
         print(json.dumps({"mode":kind,"batches":after["batches"],"roadCamera":after["pick"],
           "districtCallsBefore":before["districtCalls"],"districtCallsAfter":after["districtCalls"],
           "districtTriangles":after["tris"],"differentPixels":changed,"pixelDiff":box},ensure_ascii=False),flush=True)

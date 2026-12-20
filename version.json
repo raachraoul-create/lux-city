@@ -1,9 +1,9 @@
 {
-  "version": "11.5.49",
+  "version": "11.5.50",
   "released_at": "2026-12-20",
-  "title": "Mehr Kontrast für die Innenstadt",
+  "title": "Mehr Tiefe für die Stadtfenster",
   "notes": [
-    "Kalkstein, Ziegel und Putz heben sich mit kräftigeren Fassadenfarben und dunkleren Dächern klarer ab.",
-    "Kühleres Fensterglas am Tag und warme Fenster bei Nacht. Unveränderte Gebäudeform und Kartenstruktur."
+    "Schmale Rahmenkanten und angedeutete Himmelsspiegelungen machen das Glas weniger flach.",
+    "Eine kleine gemeinsame Textur statt zusätzlicher 3D-Modelle oder Spiegelungsberechnungen."
   ]
 }

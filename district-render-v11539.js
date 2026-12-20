@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=2026121902';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 let tries=0;
@@ -23,7 +24,11 @@ function build(W,R,C,S,doors){
  const rooftop=['#454d53','#376468','#826348','#673c3e','#576368'];
  const glass=['#233943','#345865','#497789','#365664','#2d4357'];
  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:.03});
- const reflect=new T.MeshStandardMaterial({color:0xffffff,roughness:.43,metalness:.19,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
+ const paneFinish=new T.DataTexture(makePanePixels(),PANE_SIZE,PANE_SIZE,T.RGBAFormat);
+ paneFinish.colorSpace=T.SRGBColorSpace;
+ paneFinish.magFilter=T.LinearFilter;paneFinish.minFilter=T.LinearMipmapLinearFilter;paneFinish.generateMipmaps=true;
+ paneFinish.needsUpdate=true;
+ const reflect=new T.MeshStandardMaterial({color:0xffffff,map:paneFinish,roughness:.43,metalness:.19,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color();
