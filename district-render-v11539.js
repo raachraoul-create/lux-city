@@ -16,15 +16,18 @@ function build(W,R,C,S,doors){
  if(!lots.length)return;
  const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  const node=new T.Group();node.name='LuxDistrict11539';W.scene.add(node);
- const colors=['#ded2ba','#aebbbb','#bdab9a','#b99786','#cccbc0'];
- const accent=['#8c8981','#5d777b','#a89b8c','#9e8874','#656c70'];
- const glass=['#28414a','#354d57','#52727d','#4b5553','#334854'];
+ // Material values only: preserve the existing meshes, batches and lot geometry.
+ // Limestone, oxidized copper, pale sandstone, brick, ivory plaster.
+ const colors=['#ead8b4','#9dbdb7','#d8b27b','#bc725d','#e4dfcd'];
+ const accent=['#64605b','#395c62','#827058','#68444a','#4d5b68'];
+ const rooftop=['#454d53','#376468','#826348','#673c3e','#576368'];
+ const glass=['#233943','#345865','#497789','#365664','#2d4357'];
  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:.03});
- const reflect=new T.MeshStandardMaterial({color:0xffffff,roughness:.43,metalness:.19,emissive:0x462e19,emissiveIntensity:.07,side:T.DoubleSide});
+ const reflect=new T.MeshStandardMaterial({color:0xffffff,roughness:.43,metalness:.19,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color();
- const storefrontColors=['#356c63','#be7952','#375671','#9a4f49','#716283'];
+ const storefrontColors=['#317e71','#bb663a','#35688c','#a54247','#735788'];
  function shopfront(g,b,front,plinth,i){
   const {alongX,side}=front,width=(alongX?b.w:b.d),half=(alongX?b.d:b.w)/2;
   const box=(list,offset,y,w,h,near,thickness,color)=>{
@@ -32,7 +35,7 @@ function build(W,R,C,S,doors){
    list.push(alongX?[b.x+offset,y,b.z+step,w,h,thickness,color]:[b.x+step,y,b.z+offset,thickness,h,w,color]);
   };
   const top=Math.min(plinth-.11,3.55), bays=b.zone==='tower'?4:3, gap=width*.84/bays;
-  const rail='#29343b', metal='#baad99', fascia=storefrontColors[i];
+  const rail='#25323a', metal='#c6ad83', fascia=storefrontColors[i];
   box(g.body,0,top-.24,width*.86,.46,.025,.048,fascia);
   box(g.body,0,.16,width*.86,.29,.020,.040,rail);
   box(g.body,0,top-.50,width*.86,.048,.042,.044,metal);
@@ -40,7 +43,7 @@ function build(W,R,C,S,doors){
   for(let j=0;j<bays;j++){
    const door=j===(i%bays), offset=door?shopDoorOffset(b,alongX):(j-(bays-1)/2)*gap;
    box(g.body,offset,mid,gap*.95,height,.024,.044,rail);
-   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#61777e':glass[(i+j)%glass.length]);
+   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#739299':glass[(i+j)%glass.length]);
    if(door){
     box(g.body,offset,mid,.052,height*.92,.057,.032,metal);
     box(g.body,offset+gap*.075,mid-.08,.09,.19,.062,.025,metal);
@@ -84,7 +87,7 @@ function build(W,R,C,S,doors){
  const fronts=[];
  for(const b of lots){
   const g=group(b),i=b.style%colors.length,x=b.x,z=b.z,w=b.w,d=b.d,h=b.h;
-  const base=colors[i],trim=accent[i],tower=b.zone==='tower';
+  const base=colors[i],trim=accent[i],roof=rooftop[i],tower=b.zone==='tower';
   const plinth=tower?4.0:b.zone==='block'?2.55:1.75;
   // Margins remain navigable. A kerb collar never extends onto the existing walkway.
   g.base.push([x,.032,z,w+1,.05,d+1,b.zone==='edge'?'#9b9b84':'#a9a49a']);
@@ -99,12 +102,12 @@ function build(W,R,C,S,doors){
   if(tower){
    const setback=h*(i%2===0?.73:.83);
    shell(g,x,z,w,d,plinth,setback-plinth,base,trim,'tower');
-   shell(g,x+.22,z-.35,w*.79,d*.81,setback,h-setback,base,trim,'tower');
-   g.body.push([x+.4,h+.65,z-.38,w*.44,1.30,d*.37,trim]);
+   shell(g,x+.22,z-.35,w*.79,d*.81,setback,h-setback,base,roof,'tower');
+   g.body.push([x+.4,h+.65,z-.38,w*.44,1.30,d*.37,roof]);
    if(i%2===0)g.body.push([x,h+2.25,z,.13,2.95,.13,'#6c7778']);
   }else{
    shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone);
-   if(i%2===0)g.body.push([x+w*.18,h+.45,z-d*.18,w*.36,.8,d*.38,trim]);
+   if(i%2===0)g.body.push([x+w*.18,h+.45,z-d*.18,w*.36,.8,d*.38,roof]);
   }
  }
  const paths=storefrontPaving({roads:R.roadPaths,lots,fronts,houses:W.houseSites,buildings:S.buildings,
@@ -120,7 +123,7 @@ function build(W,R,C,S,doors){
  let last=-1;
  W.registerTick?.(()=>{
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
-  reflect.emissiveIntensity=h>=19||h<6?.57:h>=17||h<8?.23:.07;
+  reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
  window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,paths};
 }
