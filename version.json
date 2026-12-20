@@ -1,9 +1,9 @@
 {
-  "version": "11.5.46",
+  "version": "11.5.47",
   "released_at": "2026-12-20",
-  "title": "Die verschwundene Frühstückstüte",
+  "title": "Handy-Grafik beim Drehen stabilisieren",
   "notes": [
-    "Über die Stadtkarte startet eine optionale Mini-Mission mit drei Orten.",
-    "Lies die Hinweise bei der Bäckerei, der Gemeinde und am Konzertplatz."
+    "Bei unterbrochener Grafik wartet der Qualitätsregler, statt die Grafik beim Drehen neu einzustellen.",
+    "Sobald die Grafik zurück ist, übernimmt das Spiel die letzte Bildschirmgröße."
   ]
 }

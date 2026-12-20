@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('performance-governor-v1080.js','utf8');
 function run(mobile) {
   let now=0,tick,init; const listeners={};
-  const r={shadowMap:{},setPixelRatio(n){this.pixelRatio=n},setSize(){}};
+  const r={shadowMap:{},writes:0,setPixelRatio(n){this.pixelRatio=n;this.writes++},setSize(){this.writes++}};
   const sun={castShadow:false,shadow:{mapSize:{set(n){this.width=n}}}};
   const W={renderer:r,scene:{getObjectByName(){return null}},player:{position:{x:0,z:0}},sun,registerTick(fn){tick=fn}};
   const context={window:{LuxWorld:W},performance:{now:()=>now},setInterval(fn){init=fn},clearInterval(){},
@@ -21,6 +21,20 @@ function run(mobile) {
   simulate(8,60); assert.equal(api.quality,'high');assert.equal(r.pixelRatio,1.22);assert.equal(sun.castShadow,true);
   simulate(8,25);assert.equal(api.quality,'low');assert.equal(r.shadowMap.enabled,false);assert.equal(sun.castShadow,false);
   api.apply('balanced');listeners.resize();assert.equal(api.quality,'balanced');assert.equal(r.pixelRatio,1.05);
+  let disposals=0;sun.shadow.map={dispose(){disposals++}};
+  const before=r.writes;
+  W.graphicsPaused=true;
+  listeners.resize();api.apply('low');listeners.resize();
+  assert.equal(r.writes,before,'resize and quality requests must not touch the renderer while lost');
+  assert.equal(disposals,0);
+  assert.equal(api.quality,'balanced');
+  W.graphicsPaused=false;
+  tick(0,now,false);
+  assert.equal(r.writes,before,'a simulation-only step must not flush the deferred work');
+  tick(0,now,true);
+  assert.equal(r.writes,before+2,'coalesce all deferred requests into one apply');
+  assert.equal(disposals,1);assert.equal(api.quality,'low');
+  tick(0,now,true);assert.equal(r.writes,before+2);
 }
 run(true);run(false);
 for(const file of ['world-graphics-v920.js','premium-render-v940.js','visual-upgrade-v970.js']) {

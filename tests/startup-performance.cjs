@@ -72,7 +72,7 @@ const read = name => fs.readFileSync(name, 'utf8');
   context.window.LuxPerformance740.apply('low');
   assert.deepEqual(calls,['balanced','low']);
   assert.equal(ratioCalls,baseline);
-  assert.match(read('performance-governor-v1080.js'),/if\(!willRender\)return;\s*frames\+\+/);
+  assert.match(read('performance-governor-v1080.js'),/if\(!willRender\|\|W\.graphicsPaused\)return;\s*(?:if\(pending!==null\)apply\(pending\);\s*)?frames\+\+/);
   assert.match(read('performance-v740.js'),/if\(!willRender\)return;.*frames\+\+/);
   console.log('PASS: deferred world startup, session resume, hidden/login pause, frame limit, single quality controller');
 })().catch(error=>{console.error(error);process.exitCode=1});

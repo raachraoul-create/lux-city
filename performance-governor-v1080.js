@@ -7,7 +7,11 @@ function init(W){
  const shadowless=['LuxNature830','LuxAtmosphere780','LuxIntersection820','LuxTransitVisual970','LuxArena980','LuxPremium940','LuxVisual970'];
  function ratio(level){return level==='low'?(mobile?.88:.72):level==='balanced'?(mobile?1.05:.84):(mobile?1.22:.94)}
  function shadowSize(level){return level==='low'?(mobile?384:640):level==='balanced'?(mobile?512:1024):(mobile?768:1280)}
+ // Resize can fire while Three is waiting for WebGL restoration.
+ let pending=null;
  function apply(level){
+   if(W.graphicsPaused){pending=level;return}
+   pending=null;
    quality=level;
    R.setPixelRatio(Math.min(devicePixelRatio||1,ratio(level)));
    R.setSize(innerWidth,innerHeight,false);
@@ -40,7 +44,8 @@ function init(W){
    }
  }
  W.registerTick?.((_dt,_t,willRender=true)=>{
-   if(!willRender)return;
+   if(!willRender||W.graphicsPaused)return;
+   if(pending!==null)apply(pending);
    frames++;shadowFrame++;
    if(R.shadowMap?.enabled&&shadowFrame>=(quality==='high'?4:7)){R.shadowMap.needsUpdate=true;shadowFrame=0}
    const now=performance.now();lod(now);if(now-last<1800)return;
@@ -50,7 +55,7 @@ function init(W){
    else if(good>=4){if(quality==='low')apply('balanced');else if(quality==='balanced')apply('high');good=0}
    window.LuxSmooth1080.lastFps=Math.round(fps);
  });
- addEventListener('resize',()=>apply(quality));
+ addEventListener('resize',()=>apply(pending??quality));
  apply(quality);
  window.LuxSmooth1080={version:'10.8.2',get quality(){return quality},lastFps:0,apply}
 }
