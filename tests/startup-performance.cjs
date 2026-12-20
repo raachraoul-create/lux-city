@@ -24,7 +24,8 @@ const read = name => fs.readFileSync(name, 'utf8');
 
   const body=core.slice(core.indexOf('function loop(t){'),core.indexOf('function stepWorld('));
   let rendered=0; const steps=[];
-  const frame=vm.createContext({document,requestAnimationFrame:()=>{},stepWorld(dt,t,willRender){steps.push([dt,t,willRender])},r:{render(){rendered++}},s:{},cam:{}});
+  const graphicsRecovery={paused:false};
+  const frame=vm.createContext({document,graphicsRecovery,requestAnimationFrame:()=>{},stepWorld(dt,t,willRender){steps.push([dt,t,willRender])},r:{render(){rendered++}},s:{},cam:{}});
   vm.runInContext('let last=0;'+body,frame);
   document.hidden=true; vm.runInContext('loop(100)',frame); assert.equal(rendered,0);
   document.hidden=false; ready=false; vm.runInContext('loop(200)',frame); assert.equal(rendered,0);
@@ -40,6 +41,11 @@ const read = name => fs.readFileSync(name, 'utf8');
   document.hidden=true; vm.runInContext('loop(12000)',frame);
   document.hidden=false; vm.runInContext('loop(12017)',frame);
   assert.deepEqual(steps.at(-1),[.017,12017,true],'Return from a hidden tab must not catch up time');
+  graphicsRecovery.paused=true;
+  const previousRender=rendered,previousSteps=steps.length;
+  vm.runInContext('loop(85000)',frame);
+  assert.equal(rendered,previousRender);assert.equal(steps.length,previousSteps);
+  graphicsRecovery.paused=false;
   // A background browser can stop delivering RAF entirely. Rebase at change,
   // then establish a new foreground timestamp instead of simulating lost time.
   document.hidden=true;vm.runInContext('rebaseFrameClock()',frame);

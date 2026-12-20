@@ -1,3 +1,4 @@
+import {installGraphicsRecovery} from './graphics-recovery-v11545.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import {installRenderBudget} from './render-budget-v1232.js?b=20261213';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
@@ -9,7 +10,17 @@ await new Promise(resolve=>{
   });
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
 });
-const perfMobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;const c=document.getElementById('game'),r=new T.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance'});r.setPixelRatio(Math.min(devicePixelRatio||1,perfMobile?.88:.84));r.setSize(innerWidth,innerHeight);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;r.shadowMap.enabled=false;r.shadowMap.type=T.PCFSoftShadowMap;const s=new T.Scene();s.background=new T.Color(0xa8c9df);s.fog=new T.Fog(0xa8c9df,300,760);const cam=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1000);s.add(new T.HemisphereLight(0xeaf5ff,0x52623e,1.55));const sun=new T.DirectionalLight(0xfff0ce,2.15);sun.position.set(120,190,70);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-240;sun.shadow.camera.right=240;sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;sun.shadow.bias=-.00035;s.add(sun);const M=(x,a=.7,b=.03)=>new T.MeshStandardMaterial({color:x,roughness:a,metalness:b});function A(g,m,x,y,z,p=s){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}let gr=A(new T.PlaneGeometry(1000,1000),M(0x709653),0,0,0);gr.rotation.x=-Math.PI/2;
+const perfMobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
+const c=document.getElementById('game');
+let handleInterrupted=()=>{},handleRestored=()=>{};
+const graphicsRecovery=installGraphicsRecovery(c,{
+ onInterrupted:()=>handleInterrupted(),
+ onRestored:()=>handleRestored(),
+});
+let r;
+try{r=new T.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance'});}
+catch(error){graphicsRecovery.unavailable();throw error}
+r.setPixelRatio(Math.min(devicePixelRatio||1,perfMobile?.88:.84));r.setSize(innerWidth,innerHeight);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;r.shadowMap.enabled=false;r.shadowMap.type=T.PCFSoftShadowMap;const s=new T.Scene();s.background=new T.Color(0xa8c9df);s.fog=new T.Fog(0xa8c9df,300,760);const cam=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,1000);s.add(new T.HemisphereLight(0xeaf5ff,0x52623e,1.55));const sun=new T.DirectionalLight(0xfff0ce,2.15);sun.position.set(120,190,70);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-240;sun.shadow.camera.right=240;sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;sun.shadow.bias=-.00035;s.add(sun);const M=(x,a=.7,b=.03)=>new T.MeshStandardMaterial({color:x,roughness:a,metalness:b});function A(g,m,x,y,z,p=s){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}let gr=A(new T.PlaneGeometry(1000,1000),M(0x709653),0,0,0);gr.rotation.x=-Math.PI/2;
 const roads=[];function road(x,z,w,l,rot=0){let q=A(new T.BoxGeometry(w,.1,l),M(0x3d4245),x,.05,z);q.rotation.y=rot;roads.push({x,z,w:rot?w:l,l:rot?l:w,rot,mesh:q})}road(0,0,15,700);road(-125,0,11,480);road(125,0,11,480);road(0,135,11,360,Math.PI/2);road(0,-135,11,360,Math.PI/2);
 function onRoad(x,z,pad=9){return Math.abs(x)<7.5+pad||Math.abs(x+125)<5.5+pad&&Math.abs(z)<240+pad||Math.abs(x-125)<5.5+pad&&Math.abs(z)<240+pad||Math.abs(z-135)<5.5+pad&&Math.abs(x)<180+pad||Math.abs(z+135)<5.5+pad&&Math.abs(x)<180+pad}
 const obstacles=[];const wall=[0xe1d4c1,0xd8d8d0,0xcbd8d2,0xe5c9b9,0xd4c6b5];const houseSites=[],reservedSites=[[-92,-92,24],[91,-91,25],[-91,91,25],[91,91,31],[-92,218,32],[92,218,35],[-92,-218,34],[92,-218,29],[210,92,37],[210,-92,34],[-210,-92,38],[-108,-15,24],[-88,42,23],[-143,63,25],[-150,20,25],[-165,38,18],[-176,55,18],[-190,72,18],[220,135,35],[160,205,34]];
@@ -30,7 +41,7 @@ function releaseMotion(){for(const k of motionKeys)key[k]=0}
 addEventListener('keydown',e=>{
  const k=controlKey(e);
  if(motionKeys.has(k)){
-  if(!document.body.classList.contains('game-ready')||editable()||editable(e.target)){key[k]=0;return}
+  if(graphicsRecovery.paused||!document.body.classList.contains('game-ready')||editable()||editable(e.target)){key[k]=0;return}
   e.preventDefault();
  }
  key[k]=1;
@@ -39,10 +50,24 @@ addEventListener('keyup',e=>{key[controlKey(e)]=0},{passive:true});
 addEventListener('blur',releaseMotion);
 document.addEventListener('visibilitychange',()=>{rebaseFrameClock();if(document.hidden)releaseMotion()});
 document.addEventListener('focusin',e=>{if(editable(e.target))releaseMotion()});
-c.onclick=()=>c.requestPointerLock?.();addEventListener('mousemove',e=>{if(document.pointerLockElement===c||document.pointerLockElement===document.body){yaw-=e.movementX*.001;pitch=Math.max(-.55,Math.min(.3,pitch-e.movementY*.001))}});addEventListener('resize',()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});const luxTicks=[];let last=performance.now();function anim(p,a,t){let L=p.userData.limbs;if(!L)return;let sw=Math.sin(t*7+(p.userData.phase||0))*.55*a;L.arms[0].rotation.x=sw;L.arms[1].rotation.x=-sw;L.legs[0].rotation.x=-sw;L.legs[1].rotation.x=sw}
+c.onclick=()=>{if(!graphicsRecovery.paused)c.requestPointerLock?.()};addEventListener('mousemove',e=>{if(document.pointerLockElement===c||document.pointerLockElement===document.body){yaw-=e.movementX*.001;pitch=Math.max(-.55,Math.min(.3,pitch-e.movementY*.001))}});function resizeGame(){if(graphicsRecovery.paused)return;r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resizeGame);
+const luxTicks=[];let last=performance.now();
+handleInterrupted=()=>{
+ releaseMotion();
+ window.LuxMobileUI851?.reset?.();
+ if(document.pointerLockElement===c)document.exitPointerLock?.();
+ rebaseFrameClock();
+};
+handleRestored=()=>{
+ releaseMotion();
+ rebaseFrameClock();
+ // Three's restore handler runs on the same event. Resize only after it has rebuilt the renderer.
+ requestAnimationFrame(resizeGame);
+};function anim(p,a,t){let L=p.userData.limbs;if(!L)return;let sw=Math.sin(t*7+(p.userData.phase||0))*.55*a;L.arms[0].rotation.x=sw;L.arms[1].rotation.x=-sw;L.legs[0].rotation.x=-sw;L.legs[1].rotation.x=sw}
 function loop(t){
  requestAnimationFrame(loop);
- if(document.hidden||!document.body.classList.contains('game-ready')){last=t;return}
+ if(graphicsRecovery.paused||document.hidden||!document.body.classList.contains('game-ready')){last=t;return}
  if(last===null){last=t;return}
  const elapsed=t-last;
  if(elapsed<1000/60-.5)return;

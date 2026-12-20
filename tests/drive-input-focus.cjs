@@ -8,7 +8,8 @@ function runInput(source, legacy=false) {
  const listeners={},docEvents={},key={};
  let ready=true,rebases=0;
  const document={activeElement:{tagName:"CANVAS"},hidden:false,body:{classList:{contains:()=>ready}},addEventListener:(name,fn)=>docEvents[name]=fn};
- new Function("document","addEventListener","key","controlKey","rebaseFrameClock",source)(document,(name,fn)=>listeners[name]=fn,key,e=>e.key.toLowerCase(),()=>rebases++);
+ const graphicsRecovery={paused:false};
+ new Function("document","addEventListener","key","controlKey","rebaseFrameClock","graphicsRecovery",source)(document,(name,fn)=>listeners[name]=fn,key,e=>e.key.toLowerCase(),()=>rebases++,graphicsRecovery);
  function send(name,k,target=document.activeElement) {let defaultPrevented=false;listeners[name]?.({key:k,target,preventDefault(){defaultPrevented=true}});return defaultPrevented}
  document.activeElement={tagName:"INPUT"};
  const editableDefault=send("keydown","w");
@@ -18,6 +19,7 @@ function runInput(source, legacy=false) {
  send("keyup","w");const playingDefault=send("keydown","w");const whenPlaying=key.w;listeners.blur?.();const afterBlur=key.w;
  key.s=1;document.hidden=true;docEvents.visibilitychange?.();const afterMobileHidden=key.s;document.hidden=false;docEvents.visibilitychange?.();assert.equal(rebases,2);
  key.arrowleft=1;docEvents.focusin?.({target:{tagName:"DIV",isContentEditable:true}});const afterContentFocus=key.arrowleft;
+ graphicsRecovery.paused=true;const duringGraphicsLoss=send("keydown","d");assert.equal(key.d,0);assert.equal(duringGraphicsLoss,false);graphicsRecovery.paused=false;
  const menuDefault=send("keydown","ArrowUp",{tagName:"SELECT"});const afterSelect=key.arrowup;
  key.d=1;send("keyup","d");const keyboardRelease=key.d;
  key.a=1;key.a=0;const pointerRelease=key.a;
