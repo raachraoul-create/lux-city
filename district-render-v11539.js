@@ -17,7 +17,7 @@ function build(W,R,C,S,doors){
  if(!lots.length)return;
  const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  const node=new T.Group();node.name='LuxDistrict11539';W.scene.add(node);
- // Material values only: preserve the existing meshes, batches and lot geometry.
+ // Keep architectural trim in the existing static batches, inside the lot collision margin.
  // Limestone, oxidized copper, pale sandstone, brick, ivory plaster.
  const colors=['#ead8b4','#9dbdb7','#d8b27b','#bc725d','#e4dfcd'];
  const accent=['#64605b','#395c62','#827058','#68444a','#4d5b68'];
@@ -32,7 +32,9 @@ function build(W,R,C,S,doors){
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color();
- const storefrontColors=['#317e71','#bb663a','#35688c','#a54247','#735788'];
+ const storefrontColors=['#286457','#995736','#2e546b','#773a42','#574668'];
+ const shopGlass=['#786b53','#8d7556','#665f4e','#8b7861','#706553'];
+ const stone=['#c9b68f','#adb3a6','#beb095','#c0a08a','#c5bdb0'];
  function shopfront(g,b,front,plinth,i){
   const {alongX,side}=front,width=(alongX?b.w:b.d),half=(alongX?b.d:b.w)/2;
   const box=(list,offset,y,w,h,near,thickness,color)=>{
@@ -41,19 +43,26 @@ function build(W,R,C,S,doors){
   };
   const top=Math.min(plinth-.11,3.55), bays=b.zone==='tower'?4:3, gap=width*.84/bays;
   const rail='#25323a', metal='#c6ad83', fascia=storefrontColors[i];
+  // A continuous stone lintel reads as the floor line above separate shop bays.
+  box(g.body,0,plinth-.065,width*.984,.13,.048,.056,stone[i]);
   box(g.body,0,top-.24,width*.86,.46,.025,.048,fascia);
-  box(g.body,0,.16,width*.86,.29,.020,.040,rail);
+  box(g.body,0,top-.082,width*.836,.022,.053,.033,metal);
+  box(g.body,0,.16,width*.86,.29,.020,.040,'#494744');
   box(g.body,0,top-.50,width*.86,.048,.042,.044,metal);
+  for(const s of [-1,1]){
+   box(g.body,s*width*.460,top*.48,width*.048,top*.94,.034,.054,stone[i]);
+  }
   const mid=(top-.50+.30)/2,height=top-.81;
   for(let j=0;j<bays;j++){
    const door=j===(i%bays), offset=door?shopDoorOffset(b,alongX):(j-(bays-1)/2)*gap;
    box(g.body,offset,mid,gap*.95,height,.024,.044,rail);
-   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#739299':glass[(i+j)%glass.length]);
+   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#667e80':shopGlass[(i+j)%shopGlass.length]);
    if(door){
     box(g.body,offset,mid,.052,height*.92,.057,.032,metal);
     box(g.body,offset+gap*.075,mid-.08,.09,.19,.062,.025,metal);
    }else{
     box(g.body,offset,mid-height*.18,gap*.82,.040,.060,.028,metal);
+    box(g.body,offset,mid+.08,.042,height*.80,.058,.022,rail);
    }
   }
  }
@@ -69,7 +78,7 @@ function build(W,R,C,S,doors){
   });
   m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();node.add(m);
  }
- function shell(g,x,z,w,d,y,h,b,s,style){
+ function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null){
   g.body.push([x,y+h/2,z,w,h,d,b]);
   g.body.push([x,y+h+.13,z,w+.18,.26,d+.18,s]);
   const floors=Math.max(2,Math.round(h/(style==='tower'?3.09:2.86)));
@@ -83,6 +92,11 @@ function build(W,R,C,S,doors){
       const delta=-width/2+(j+.5)*width/count,ww=width/count*(style==='tower'?.76:.59);
       const c=glass[(j+i+count+(side>0?1:0))%glass.length];
       g.faces.push(along?[x+delta,yy,z+side*(dep/2+.011),ww,wh,.037,c]:[x+side*(dep/2+.011),yy,z+delta,.037,wh,ww,c]);
+      // Visible stone sills on the first residential row facing the street.
+      if(street?.alongX===along&&street.side===side&&i===(style==='tower'?1:0)){
+       const sy=yy-wh/2-.022,ledge=side*(dep/2+.042),sw=ww+.16;
+       g.body.push(along?[x+delta,sy,z+ledge,sw,.105,.068,sill]:[x+ledge,sy,z+delta,.068,.105,sw,sill]);
+      }
      }
     }
    };
@@ -106,12 +120,12 @@ function build(W,R,C,S,doors){
   }
   if(tower){
    const setback=h*(i%2===0?.73:.83);
-   shell(g,x,z,w,d,plinth,setback-plinth,base,trim,'tower');
+   shell(g,x,z,w,d,plinth,setback-plinth,base,trim,'tower',front,stone[i]);
    shell(g,x+.22,z-.35,w*.79,d*.81,setback,h-setback,base,roof,'tower');
    g.body.push([x+.4,h+.65,z-.38,w*.44,1.30,d*.37,roof]);
    if(i%2===0)g.body.push([x,h+2.25,z,.13,2.95,.13,'#6c7778']);
   }else{
-   shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone);
+   shell(g,x,z,w,d,plinth,h-plinth,base,trim,b.zone,front,stone[i]);
    if(i%2===0)g.body.push([x+w*.18,h+.45,z-d*.18,w*.36,.8,d*.38,roof]);
   }
  }

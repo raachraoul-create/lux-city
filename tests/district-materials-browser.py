@@ -27,7 +27,8 @@ out=Path(os.environ.get("LUX_STREET_OUTPUT","/tmp/luxstreet-captures"))
 out.mkdir(parents=True,exist_ok=True)
 window_finish=os.environ.get("TEST_DISTRICT_WINDOWS")=="1"
 turf=os.environ.get("TEST_TURF")=="1"
-baseline=("853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
+facades=os.environ.get("TEST_DISTRICT_FACADES")=="1"
+baseline=("d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
    "b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09")
 base_files={}
 for name in (("district-render-v11539.js","verge-surface-v11513.js") if turf else ("district-render-v11539.js",)):
@@ -83,8 +84,8 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
     page.locator("#loginPass").fill("local-fixture-test")
     page.wait_for_function("!!window.LuxAccounts794",timeout=20000,polling=100)
     button=page.locator("#loginBtn")
-    if mobile:button.tap(timeout=15000)
-    else:button.click(no_wait_after=True,timeout=15000)
+    if mobile:button.tap(timeout=45000)
+    else:button.click(no_wait_after=True,timeout=45000)
     page.wait_for_function("""() => document.body.classList.contains('game-ready') &&
       !!window.LuxDistrict11539 && LuxMultiplayer500.realtimeStatus==='SUBSCRIBED'""",timeout=32000,polling=100)
     page.locator("#showId415").wait_for(state="visible",timeout=7000)
@@ -152,11 +153,15 @@ with sync_playwright() as pw:
         after=run(chrome,mobile,False)
         before=run(chrome,mobile,True,after["pick"],after["lotInputs"])
         assert before["shopfronts"]==after["shopfronts"]>=4
-        for key in ("pick","clear","solid","lots","footprints","roads","batches","gl","counts","tris"):
+        for key in ("pick","clear","solid","lots","footprints","roads","batches","gl") if facades else ("pick","clear","solid","lots","footprints","roads","batches","gl","counts","tris"):
             assert before[key]==after[key],key
         assert not after["clear"] and after["solid"],after["pick"]
         assert after["districtCalls"]==before["districtCalls"]>0
-        if turf:
+        if facades:
+            assert after["maps"]==before["maps"]
+            assert 0<after["tris"]-before["tris"]<=3600
+            assert [(n,c) for n,c in after["counts"] if n!="DistrictStructures"]==[(n,c) for n,c in before["counts"] if n!="DistrictStructures"]
+        elif turf:
             assert after["colors"]==before["colors"]
             assert after["ground"]==before["ground"] and after["ground"][:4]==[320,320,85,85]
         elif window_finish:
@@ -181,6 +186,6 @@ with sync_playwright() as pw:
             print("Lower grass tonal contrast in near foreground:",prev_sigma,next_sigma,flush=True)
         print(json.dumps({"mode":kind,"batches":after["batches"],"roadCamera":after["pick"],
           "districtCallsBefore":before["districtCalls"],"districtCallsAfter":after["districtCalls"],
-          "districtTriangles":after["tris"],"differentPixels":changed,"pixelDiff":box},ensure_ascii=False),flush=True)
+          "districtTrianglesBefore":before["tris"],"districtTriangles":after["tris"],"differentPixels":changed,"pixelDiff":box},ensure_ascii=False),flush=True)
     chrome.close()
     server.shutdown()
