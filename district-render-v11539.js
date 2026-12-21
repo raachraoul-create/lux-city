@@ -61,7 +61,9 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   box(g.body,0,plinth-.065,width*.984,.13,.048,.056,stone[i]);
   box(g.body,0,top-.24,width*.86,.46,.025,.048,fascia);
   box(g.body,0,top-.082,width*.836,.022,.053,.033,metal);
-  box(g.body,0,.16,width*.86,.29,.020,.040,'#494744');
+  // Keep the doorway flush and frame each bay with weathered stone at ground level.
+  // Bake the sill and its cap into the existing structural instance batches.
+  const plinthStone=['#746f64','#7d827b','#8b795f','#765c52','#7b776c'][i];
   box(g.body,0,top-.50,width*.86,.048,.042,.044,metal);
   for(const s of [-1,1]){
    box(g.body,s*width*.460,top*.48,width*.048,top*.94,.034,.054,stone[i]);
@@ -72,9 +74,12 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
    box(g.body,offset,mid,gap*.95,height,.024,.044,rail);
    box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#667e80':shopGlass[(i+j)%shopGlass.length]);
    if(door){
+    box(g.body,offset,.027,gap*.82,.045,.045,.072,'#7c7b74');
     box(g.body,offset,mid,.052,height*.92,.057,.032,metal);
     box(g.body,offset+gap*.075,mid-.08,.09,.19,.062,.025,metal);
    }else{
+    box(g.body,offset,.19,gap*.91,.34,.034,.064,plinthStone);
+    box(g.body,offset,.37,gap*.935,.045,.051,.098,stone[i]);
     box(g.body,offset,mid-height*.18,gap*.82,.040,.060,.028,metal);
     box(g.body,offset,mid+.08,.042,height*.80,.058,.022,rail);
    }

@@ -33,7 +33,9 @@ facades=os.environ.get("TEST_DISTRICT_FACADES")=="1"
 masonry=os.environ.get("TEST_DISTRICT_MASONRY")=="1"
 dusk=os.environ.get("TEST_DISTRICT_DUSK")=="1"
 guards=os.environ.get("TEST_DISTRICT_GUARDS")=="1"
-baseline=("6c11c3b3cc1b9cb8859e360d9f6cf8ab3d955f3e" if guards else "f45688d87b4624d80de1609ff2d382f0f710b9ab" if dusk else "c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
+plinth=os.environ.get("TEST_DISTRICT_PLINTH")=="1"
+facades=facades or plinth
+baseline=("7aac907f4eccc69af8cb939fbaed818cf8a977ea" if plinth else "6c11c3b3cc1b9cb8859e360d9f6cf8ab3d955f3e" if guards else "f45688d87b4624d80de1609ff2d382f0f710b9ab" if dusk else "c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
    "b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09")
 base_files={}
 for name in (("district-render-v11539.js","verge-surface-v11513.js") if turf else ("district-render-v11539.js",)):
@@ -95,7 +97,7 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
     else:button.click(no_wait_after=True,timeout=65000)
     try:
         page.wait_for_function("""graphicsOnly => document.body.classList.contains('game-ready') &&
-          !!window.LuxDistrict11539 && (graphicsOnly||window.LuxMultiplayer500?.realtimeStatus==='SUBSCRIBED')""",arg=(dusk or guards),timeout=100000,polling=150)
+          !!window.LuxDistrict11539 && (graphicsOnly||window.LuxMultiplayer500?.realtimeStatus==='SUBSCRIBED')""",arg=(dusk or guards or plinth),timeout=100000,polling=150)
     except Exception:
         print("Entry status:", page.evaluate("""() => ({
           body:document.body.className,district:!!window.LuxDistrict11539,
@@ -103,11 +105,11 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
           multis:window.LuxMultiplayer500?.realtimeStatus, fixture:!!window.__multiFixture
         })"""), flush=True)
         raise
-    if not (dusk or guards):
+    if not (dusk or guards or plinth):
         page.locator("#showId415").wait_for(state="visible",timeout=7000)
         page.locator("#modal #x").dispatch_event("click",timeout=30000)
     print("Entered actual local game", "touch" if mobile else "desktop", "baseline" if previous else "candidate",flush=True)
-    result=page.evaluate("""async ({position,turf,dusk,guards,onlyDistrict}) => {
+    result=page.evaluate("""async ({position,turf,dusk,guards,plinth,onlyDistrict}) => {
       const W=LuxWorld,D=LuxDistrict11539, roads=LuxRoadNetwork1200.roadPaths;
       let pick=position;
       if(!pick){
@@ -116,14 +118,14 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
          .concat(D.lots.filter(b=>b.zone==='block'), D.lots.filter(b=>b.zone==='tower'));
        for(const b of candidates){
         const f=streetFacingFacade(b,roads);if(!f)continue;
-        const hv=(f.alongX?b.d:b.w)/2,u=f.side*(hv+(guards?7:11));
-        const point=[b.x+(f.alongX?5:u),turf?4.7:guards?3.4:2.7,b.z+(f.alongX?u:5)];
+        const hv=(f.alongX?b.d:b.w)/2,u=f.side*(hv+((guards||plinth)?7:11));
+        const point=[b.x+(f.alongX?5:u),turf?4.7:guards?3.4:plinth?1.65:2.7,b.z+(f.alongX?u:5)];
         if(W.hit(point[0],point[2]))continue;
-        pick={eye:point,look:[b.x+(f.alongX?0:f.side*hv),turf?0.6:guards?4.4:3.6,b.z+(f.alongX?f.side*hv:0)],lot:b,front:f};break;
+        pick={eye:point,look:[b.x+(f.alongX?0:f.side*hv),turf?0.6:guards?4.4:plinth?.72:3.6,b.z+(f.alongX?f.side*hv:0)],lot:b,front:f};break;
        }
       }
       if(!pick)throw Error('No visible downtown street frontage');
-      if(guards){
+      if(guards||plinth){
        // Freeze the compare camera and output dimensions independently of the adaptive governor.
        const width=innerWidth,height=innerHeight;
        W.renderer.setPixelRatio(1);W.renderer.setSize(width,height,false);
@@ -170,7 +172,7 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       return {pick,clear,solid,lots:D.lots,footprints:W.districtFootprints,roads,batches:D.batches,
         fullPng,districtPng,colors,tris,maps,wallMode,programs,glazingPrograms,ground,guardLots:D.guardLots??[],shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
         gl:W.renderer.getContext().getParameter(W.renderer.getContext().VERSION)};
-    }""",{"position":camera,"turf":turf,"dusk":dusk,"guards":guards,"onlyDistrict":(dusk or guards) and mobile})
+    }""",{"position":camera,"turf":turf,"dusk":dusk,"guards":guards,"plinth":plinth,"onlyDistrict":(dusk or guards or plinth) and mobile})
     suffix=("touch" if mobile else "desktop")+("-before" if previous else "-after")
     import base64
     for filename,key in ((suffix+".png","fullPng"),(suffix+"-district.png","districtPng")):
@@ -229,7 +231,7 @@ with sync_playwright() as pw:
         diff=ImageChops.difference(before_image,after_image)
         box=diff.getbbox()
         changed=sum(1 for pixel in diff.getdata() if max(pixel)>(3 if masonry else 8))
-        assert box and changed>(410 if guards else 500 if masonry else 900 if window_finish else 2500), (box,changed)
+        assert box and changed>(410 if guards or plinth else 500 if masonry else 900 if window_finish else 2500), (box,changed)
         if turf:
             from PIL import ImageStat
             def foreground_sigma(suffix):
