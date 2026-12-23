@@ -1,22 +1,29 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {installCurtainWall,towerComposition} from './district-skyline-v11564.js';
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
 import {installMasonryFinish} from './district-masonry-v11553.js';
 import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261223v63';
-import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=2026121902';
+import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
-let tries=0;
+let tries=0,readyDeadline=0;
+// All static obstacle producers have finished before reserving new city lots.
+// This is an asynchronous barrier; the game itself, controls, login and traffic
+// do not wait. If a separate module fails to initialize, render safe legacy lots
+// after a bounded timeout rather than hang or claim unavailable new density.
+export const DISTRICT_STATIC_PRODUCERS=['LuxSupermarket801','LuxPremium940','LuxCityActivity570','LuxInteriors530','LuxEmergencyVehicles980','LuxHomes520','LuxVehicleBusiness800'];
 const t=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,C=window.LuxCollision500;
  const S=window.LuxCityServices,doors=window.LuxSystems330?.doors;
- // Wait for the settled world before reserving lots; do not generate users' property.
  if(W?.scene&&R?.roadPaths&&C&&S?.buildings&&doors&&window.LuxGraphics950){
-  clearInterval(t);build(W,R,C,S,doors);
+  if(!readyDeadline)readyDeadline=performance.now()+20000;
+  const stableStatic=DISTRICT_STATIC_PRODUCERS.every(k=>!!window[k]);
+  if(stableStatic||performance.now()>=readyDeadline){clearInterval(t);build(W,R,C,S,doors,stableStatic);}
  }else if(++tries>240)clearInterval(t)
 },340);
-function build(W,R,C,S,doors){
+function build(W,R,C,S,doors,stableStatic){
  if(window.LuxDistrict11539)return;
- const lots=generateDistrictLayout({roads:R.roadPaths,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors)});
+ const lots=generateDistrictLayout({roads:R.roadPaths,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),expand:stableStatic});
  if(!lots.length)return;
  const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  const node=new T.Group();node.name='LuxDistrict11539';W.scene.add(node);
@@ -44,6 +51,7 @@ float paneCenter = smoothstep(0.25, 0.8, sampledDiffuseColor.g);
 totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
 #endif`);
  };
+ const towerMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.36,metalness:.18});installCurtainWall(T,towerMaterial);
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const roofGeometry=hipRoofGeometry(T),roofTile=new T.DataTexture(slatePixels(),64,64,T.RGBAFormat);
@@ -90,7 +98,7 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
    }
   }
  }
- function group(b){const k=Math.floor((b.x+87)/175)+':'+Math.floor((b.z+87)/175);if(!chunks.has(k))chunks.set(k,{body:[],faces:[],base:[],roofs:[]});return chunks.get(k)}
+ function group(b){const k=Math.floor((b.x+87)/175)+':'+Math.floor((b.z+87)/175);if(!chunks.has(k))chunks.set(k,{body:[],faces:[],base:[],roofs:[],towers:[]});return chunks.get(k)}
  function instanced(records,mat,name,cast=false){
   if(!records.length)return;
   const glazing=mat===reflect;
@@ -109,13 +117,13 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
  function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null,finish=1,guarded=false,variant=0){
   g.body.push([x,y+h/2,z,w,h,d,b,finish]);
   g.body.push([x,y+h+.13,z,w+.14,.26,d+.14,s]);
-  const floors=Math.max(2,Math.round(h/(style==='tower'?3.09:2.86)));
-  const maxCols=style==='tower'?8:6;
+  const floors=Math.max(style==='edge'?1:2,Math.round(h/(style==='tower'?3.09:style==='edge'?2.65:2.86)));
+  const maxCols=style==='tower'?8:style==='edge'?4:6;
   const floor=h/floors;
   // One thin rectangular full-floor band instead of four façade boxes per floor.
   for(let k=1;k<floors;k++){if(style==='tower'&&k%(mobile?3:2)!==0)continue;if(mobile&&style!=='tower'&&k%2!==0)continue;g.body.push([x,y+k*floor+.09,z,w+.12,style==='tower'?.10:.17,d+.12,variant===3?(sill||s):s]);}
   for(const side of [-1,1]){
-   const insert=(along,width,dep)=>{const count=Math.max(3,Math.min(maxCols,Math.round(width/(style==='tower'?2.45:2.7))));
+   const insert=(along,width,dep)=>{const count=Math.max(style==='edge'?2:3,Math.min(maxCols,Math.round(width/(style==='tower'?2.45:2.7))));
     if(street?.alongX===along&&street.side===side&&(!mobile||style!=='edge'))g.body.push(...architectureTrim({alongX:along,side,x,z,width,depth:dep,baseY:y,wallHeight:h,floors,style,trim:s,stone:sill||s,variant}));
     for(let i=0;i<floors;i++){
      if(style==='tower'&&i===0)continue;
@@ -147,7 +155,7 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
  for(const b of lots){
   const g=group(b),i=b.style%colors.length,x=b.x,z=b.z,w=b.w,d=b.d,h=b.h;
   const base=colors[i],trim=accent[i],roof=rooftop[i],tower=b.zone==='tower';
-  const plinth=tower?4.0:b.zone==='block'?2.55:1.75;
+  const plinth=tower?4.0:b.zone==='block'?2.55:2.35;
   // Margins remain navigable. A kerb collar never extends onto the existing walkway.
   g.base.push([x,.032,z,w+1,.05,d+1,b.zone==='edge'?'#9b9b84':'#a9a49a']);
   g.body.push([x,plinth/2,z,w,plinth,d,trim]);
@@ -157,25 +165,54 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   else if(b.zone!=='tower'){
    const f=residenceFront,dep=f.alongX?d:w;
    const add=(offset,yy,ww,hh,near,thickness,c)=>g.body.push(facadeBox(f.alongX,f.side,x,z,dep,offset,yy,ww,hh,near,thickness,c));
-   add(0,Math.min(1.13,plinth*.48),1.85,Math.min(2.26,plinth*.96),.029,.056,stone[i]);
-   add(0,Math.min(1.08,plinth*.45),1.48,Math.min(2.10,plinth*.89),.044,.064,['#5e493d','#35494b','#73634e','#54413b','#454c50'][i]);
-   add(.48,.78,.064,.18,.062,.025,'#c7ae80');
+   add(0,1.10,1.72,2.18,.029,.056,stone[i]);
+   add(0,1.03,1.39,2.04,.044,.064,['#5e493d','#35494b','#73634e','#54413b','#454c50'][i]);
+   add(.43,.98,.064,.18,.062,.025,'#c7ae80');
+   add(0,1.68,.78,.43,.060,.036,'#6d858e');
+   if(b.zone==='edge'){
+    const width=f.alongX?w:d;
+    for(const side of [-1,1]){
+      const pos=side*width*.29;
+      add(pos,1.27,1.58,1.36,.030,.058,stone[i]);
+      g.faces.push(facadeBox(f.alongX,f.side,x,z,dep,pos,1.27,1.38,1.15,.064,.037,glass[i]));
+      add(pos,.63,1.70,.09,.040,.072,stone[i]);
+    }
+   }
   }
   for(const side of [-1,1]){
-   if(front?.alongX&&front.side===side)continue;
-   g.faces.push([x-w*.25,1.3,z+side*(d/2+.015),w*.22,1.6,.04,glass[i]]);
-   g.faces.push([x+w*.21,1.3,z+side*(d/2+.015),w*.22,1.6,.04,glass[i]]);
+   if(front?.alongX&&front.side===side||b.zone==='edge'&&residenceFront.alongX&&residenceFront.side===side)continue;
+   const ww=b.zone==='edge'?Math.min(1.40,w*.18):w*.22,wh=b.zone==='edge'?1.12:1.6;
+   g.faces.push([x-w*.25,1.28,z+side*(d/2+.015),ww,wh,.04,glass[i]]);
+   g.faces.push([x+w*.21,1.28,z+side*(d/2+.015),ww,wh,.04,glass[i]]);
   }
   if(tower){
-   const setback=h*(i%2===0?.73:.83);
-   shell(g,x,z,w,d,plinth,setback-plinth,base,trim,'tower',front,stone[i],i===3?2:1,false,i);
-   shell(g,x+.22,z-.35,w*.79,d*.81,setback,h-setback,base,roof,'tower',null,stone[i],i===3?2:1,false,i);
-   g.body.push([x+.4,h+.65,z-.38,w*.44,1.30,d*.37,roof]);
-   if(i%2===0)g.body.push([x,h+2.25,z,.13,2.95,.13,'#6c7778']);
+   const variant=(b.arch??i)%4,c=['#6c9eb2','#c0ccc8','#496776','#cbb39a'][variant],frame=['#d5ded8','#e5e9e2','#79939b','#e2c6a9'][variant];
+   const {podiumH,sections}=towerComposition({...b,arch:variant});
+   // Taller mixed-use podium, recognizable entrance/shops and first office level.
+   shell(g,x,z,w,d,plinth,podiumH-plinth,base,trim,'block',front,stone[i],1,false,i);
+   for(const [k,q] of sections.entries()){
+    const high=q.y+q.h;
+    g.towers.push([q.x,q.y+q.h/2,q.z,q.w,q.h,q.d,c]);
+    g.body.push([q.x,high+.05,q.z,q.w+.10,.13,q.d+.10,frame]);
+    // Distinct exterior piers for a vertical modern skyline rhythm. On narrow
+    // screens the textured mullions remain, without higher-cost piers on each tier.
+    if(!mobile||k===0)for(const side of [-1,1]){
+      const p=variant%2===0?.12:.22;
+      g.body.push([q.x+side*(q.w/2-p/2),q.y+q.h/2,q.z-q.d/2+p/2,p,q.h,p,frame]);
+      g.body.push([q.x+side*(q.w/2-p/2),q.y+q.h/2,q.z+q.d/2-p/2,p,q.h,p,frame]);
+    }
+    if(variant===2||variant===3)for(let y=q.y+7;y<high-2;y+=mobile?15:9)g.body.push([q.x,y,q.z,q.w+.09,variant===3?.34:.16,q.d+.09,frame]);
+    if(variant===1&&!mobile){for(const sx of [-1,1])g.body.push([q.x+sx*q.w*.31,q.y+q.h/2,q.z+q.d/2+.03,.15,q.h,.065,frame]);}
+   }
+   const top=sections.at(-1),crown=variant===1?2.3:variant===2?1.15:1.55;
+   g.body.push([top.x,h+crown/2,top.z,top.w*.70,crown,top.d*.65,variant===1?frame:roof]);
+   if(variant===1){for(const sx of [-1,1])g.body.push([top.x+sx*top.w*.35,h+1.25,top.z,.21,2.50,top.d*.86,frame]);}
+   if(variant===3){g.body.push([top.x,h+.10,top.z,top.w*.92,.17,top.d*.91,'#68796e']);}
+   if(variant===0||variant===1)g.body.push([top.x,h+crown+1.6,top.z,.15,3.2,.15,'#879091']);
   }else{
    const guarded=!!front&&b.zone==='block'&&guardLots.length<MAX_GUARD_BLOCKS;
    if(guarded)guardLots.push(b);
-   const pitched=b.zone==='edge'||(b.zone==='block'&&i%3!==1),rise=pitched?Math.min(b.zone==='edge'?2.25:2.5,h*.21):0,wallTop=h-rise;
+   const pitched=b.zone==='edge'||(b.zone==='block'&&i%3!==1),rise=pitched?Math.min(b.zone==='edge'?2.4:2.5,h*(b.zone==='edge'?.27:.21)):0,wallTop=h-rise;
    shell(g,x,z,w,d,plinth,wallTop-plinth,base,trim,b.zone,residenceFront,stone[i],i===3?2:1,guarded,i);
    if(pitched){
     g.roofs.push([x,wallTop+.11,z,w+.14,rise-.11,d+.14,roof]);
@@ -196,6 +233,7 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   instanced(q.faces,reflect,'DistrictGlazing');
   instanced(q.base,paving,'DistrictForecourts');
   instanced(q.roofs,roofMaterial,'DistrictSlateRoofs',!mobile);
+  instanced(q.towers,towerMaterial,'DistrictCurtainTowers',!mobile);
  }
  W.districtFootprints=lots.map(b=>({x:b.x,z:b.z,hx:b.w/2+.08,hz:b.d/2+.08,rot:0,house:true}));
  C.invalidate();
@@ -204,5 +242,5 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.63',roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.64',stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
 }
