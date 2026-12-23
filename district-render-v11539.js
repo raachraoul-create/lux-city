@@ -1,9 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {installCurtainWall,towerComposition} from './district-skyline-v11564.js';
+import {installCurtainWall,towerComposition} from './district-skyline-v11564.js?b=20261223v65';
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
-import {installMasonryFinish} from './district-masonry-v11553.js';
-import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261223v63';
+import {installMasonryFinish} from './district-masonry-v11553.js?b=20261223v65';
+import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261223v65';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 let tries=0,readyDeadline=0;
@@ -33,13 +33,14 @@ function build(W,R,C,S,doors,stableStatic){
  const accent=['#a59880','#778a84','#a18e73','#805e54','#a09e97'];
  const rooftop=['#454d53','#376468','#826348','#673c3e','#576368'];
  const glass=['#566c72','#637d88','#678695','#5f737b','#536979'];
+ const anisotropy=Math.min(mobile?2:6,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:.03});
- installMasonryFinish(T,material);
+ const masonryTile=installMasonryFinish(T,material,anisotropy);
  const paneFinish=new T.DataTexture(makePanePixels(),PANE_SIZE,PANE_SIZE,T.RGBAFormat);
  paneFinish.colorSpace=T.SRGBColorSpace;
  paneFinish.magFilter=T.LinearFilter;paneFinish.minFilter=T.LinearMipmapLinearFilter;paneFinish.generateMipmaps=true;
- paneFinish.needsUpdate=true;
- const reflect=new T.MeshStandardMaterial({color:0xffffff,map:paneFinish,roughness:.43,metalness:.19,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
+ paneFinish.anisotropy=anisotropy;paneFinish.needsUpdate=true;
+ const reflect=new T.MeshStandardMaterial({color:0xffffff,map:paneFinish,roughness:.35,metalness:.16,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
  // Tinted shop panes read as warm interiors after dusk; blue residences keep a softer glow.
  // Reuse the pane texture already sampled by Three so its darker perimeter stays a frame.
  reflect.customProgramCacheKey=()=> 'lux-district-dusk-v1';
@@ -51,11 +52,29 @@ float paneCenter = smoothstep(0.25, 0.8, sampledDiffuseColor.g);
 totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
 #endif`);
  };
- const towerMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.36,metalness:.18});installCurtainWall(T,towerMaterial);
+ const towerMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.30,metalness:.16});const curtainTile=installCurtainWall(T,towerMaterial,anisotropy);
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
+ // Reuse the already loaded sidewalk texture for true world-scale forecourt
+ // pavers. No new texture upload, draw calls or geometry; UVs follow metres.
+ if(W.roadWalkTexture){
+  paving.customProgramCacheKey=()=> 'lux-district-forecourt-v65';
+  paving.onBeforeCompile=shader=>{
+   shader.uniforms.luxForecourtMap={value:W.roadWalkTexture};
+   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+varying vec2 vLuxCourtUV;
+varying float vLuxCourtTop;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vec3 courtPoint=(instanceMatrix*vec4(position,1.0)).xyz;
+vLuxCourtUV=courtPoint.xz/2.45;vLuxCourtTop=normal.y>.5?1.0:0.0;`);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D luxForecourtMap;
+varying vec2 vLuxCourtUV;
+varying float vLuxCourtTop;`).replace('#include <color_fragment>',`#include <color_fragment>
+if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;diffuseColor.rgb*=.66+.63*pavingDetail;}`);
+  };
+ }
  const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
  const roofGeometry=hipRoofGeometry(T),roofTile=new T.DataTexture(slatePixels(),64,64,T.RGBAFormat);
- roofTile.wrapS=roofTile.wrapT=T.RepeatWrapping;roofTile.minFilter=T.LinearMipmapLinearFilter;roofTile.magFilter=T.LinearFilter;roofTile.generateMipmaps=true;roofTile.colorSpace=T.SRGBColorSpace;roofTile.needsUpdate=true;
+ roofTile.wrapS=roofTile.wrapT=T.RepeatWrapping;roofTile.minFilter=T.LinearMipmapLinearFilter;roofTile.magFilter=T.LinearFilter;roofTile.generateMipmaps=true;roofTile.colorSpace=T.SRGBColorSpace;roofTile.anisotropy=anisotropy;roofTile.needsUpdate=true;
  const roofMaterial=new T.MeshStandardMaterial({color:0xffffff,map:roofTile,roughness:.88});
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color();
  const storefrontColors=['#286457','#995736','#2e546b','#773a42','#574668'];
@@ -242,5 +261,5 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.64',stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.65',finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
 }

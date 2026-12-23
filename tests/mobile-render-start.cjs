@@ -12,7 +12,8 @@ function run(mobile) {
   vm.runInNewContext(source,context);init();
   const api=context.window.LuxSmooth1080;
   if (!mobile) {
-    assert.equal(api.quality,'balanced');assert.equal(r.pixelRatio,.84);assert.equal(r.shadowMap.enabled,false);
+    assert.equal(api.quality,'balanced');assert.equal(r.pixelRatio,.88);assert.equal(r.shadowMap.enabled,false);
+    api.apply('high');assert.equal(r.pixelRatio,1.0);api.apply('low');assert.equal(r.pixelRatio,.72);
     return;
   }
   assert.equal(api.quality,'low');assert.equal(r.pixelRatio,.88);assert.equal(r.shadowMap.enabled,false);assert.equal(sun.castShadow,false);

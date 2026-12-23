@@ -1,9 +1,9 @@
 {
-  "version": "11.5.64",
+  "version": "11.5.65",
   "released_at": "2026-12-23",
-  "title": "Grafik V2: Moderne Skyline und Stadtverdichtung",
+  "title": "Grafik V2: Schärfere Stadtmaterialien",
   "notes": [
-    "Moderne, verschieden hohe Glastürme mit gestuften Silhouetten; zusätzliche Stadtblöcke und kleine Häuser in geprüften Baulücken.",
-    "Alle zusätzlichen Fassaden besitzen passende Kollisionsflächen. Straßen, Bürgersteige, bestehende Häuser und Dienstgebäude bleiben geschützt; gebündelte, texturierte Turmfassaden statt einzelner Fensterobjekte."
+    "Höher aufgelöste Glasfassaden, Fenster und Mauerwerk mit feineren Fugen und differenzierten Reflexionsnuancen; echte Pflasterstruktur auf bestehenden Vorplätzen.",
+    "Adaptive Desktop-Auflösung etwas klarer, unveränderte mobile Auflösungsstufen und bestehende Stadtgrundrisse, Kollisionen, Straßen und Fahrzeugpreise."
   ]
 }

@@ -1,23 +1,31 @@
 // Original, opaque glass/concrete facade. One tiled material for every tower
 // section; no per-window meshes, reflection camera, texture downloads, or transparency.
-export const TOWER_TILE_SIZE=128;
+export const TOWER_TILE_SIZE=256;
 export function curtainWallPixels(){
  const size=TOWER_TILE_SIZE,p=new Uint8Array(size*size*4);
+ const clamp=v=>Math.max(0,Math.min(255,Math.round(v)));
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=(x+.5)/size,v=(y+.5)/size,blade=Math.min(x,size-1-x),joint=Math.min(y,size-1-y);
-  const noise=(((Math.imul(x+33,374761393)^Math.imul(y+47,668265263))>>>12)%13)-6;
-  const band=17*Math.max(0,1-Math.abs(u-v*.42-.28)/.24),sky=128+66*v+band+noise;
-  let r=sky-14,g=sky+12,b=sky+27;
-  if(blade<2||joint<2){r=55;g=64;b=73;}else if(blade<4||joint<4){r=201;g=208;b=211;}
-  else if(y<16){r=90+noise;g=99+noise;b=111+noise;}
-  else if(Math.abs(x-64)<1){r=105;g=122;b=133;}
-  const i=(y*size+x)*4;p[i]=r;p[i+1]=g;p[i+2]=b;p[i+3]=255;
+  const grain=(((Math.imul(x+33,374761393)^Math.imul(y+47,668265263))>>>12)%7)-3;
+  // Crisp metal mullions, fine glass reflection gradient and low horizontal
+  // bands; painted sky/urban silhouettes, no live reflection camera.
+  const sheen=27*Math.max(0,1-Math.abs(u-v*.36-.28)/.17);
+  const horizon=30*Math.exp(-(((v-.33)*8)**2));
+  const sky=137+73*v+sheen-horizon+grain;
+  let r=sky-20,g=sky+6,b=sky+24;
+  if(blade<3||joint<3){r=46;g=55;b=65;}
+  else if(blade===3||joint===3){r=214;g=224;b=230;}
+  else if(blade<6||joint<6){r=115;g=127;b=139;}
+  else if(y<25){r=92+grain;g=103+grain;b=115+grain;}
+  else if(y===25||y===26){r=175;g=188;b=196;}
+  else if(Math.abs(x-127.5)<1.4){r=115;g=134;b=147;}
+  const i=(y*size+x)*4;p[i]=clamp(r);p[i+1]=clamp(g);p[i+2]=clamp(b);p[i+3]=255;
  }return p;
 }
-export function installCurtainWall(T,material){
+export function installCurtainWall(T,material,anisotropy=1){
  const tile=new T.DataTexture(curtainWallPixels(),TOWER_TILE_SIZE,TOWER_TILE_SIZE,T.RGBAFormat);
- tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.magFilter=T.LinearFilter;tile.minFilter=T.LinearMipmapLinearFilter;tile.generateMipmaps=true;tile.needsUpdate=true;
- material.customProgramCacheKey=()=> 'lux-district-curtain-wall-v64';
+ tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.magFilter=T.LinearFilter;tile.minFilter=T.LinearMipmapLinearFilter;tile.generateMipmaps=true;tile.anisotropy=anisotropy;tile.needsUpdate=true;
+ material.customProgramCacheKey=()=> 'lux-district-curtain-wall-v65';
  material.onBeforeCompile=shader=>{
   shader.uniforms.luxCurtainTile={value:tile};
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
@@ -30,7 +38,12 @@ luxCurtainSide=abs(normal.y)<.5 ? 1.0:0.0;`);
 uniform sampler2D luxCurtainTile;
 varying vec2 luxCurtainUV;
 varying float luxCurtainSide;`).replace('#include <color_fragment>',`#include <color_fragment>
-if(luxCurtainSide>.5){vec3 curtain=texture2D(luxCurtainTile,luxCurtainUV).rgb;diffuseColor.rgb*=curtain*1.27;}else{diffuseColor.rgb*=.55;}`);
+if(luxCurtainSide>.5){
+ vec3 curtain=texture2D(luxCurtainTile,luxCurtainUV).rgb;
+ vec2 cell=floor(luxCurtainUV);
+ float tone=fract(sin(dot(cell, vec2(12.9898,78.233)))*43758.5453);
+ diffuseColor.rgb*=curtain*mix(1.19,1.32,tone);
+}else{diffuseColor.rgb*=.55;}`);
  };
  return tile;
 }

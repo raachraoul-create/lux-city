@@ -17,7 +17,7 @@ function init(W){
    const ctx=c.getContext('2d',{alpha:false});
    ctx.putImageData(new ImageData(streetSurfacePixels(kind),n,n),0,0);
    const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
-   tex.anisotropy=Math.min(mobile?2:6,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
+   tex.anisotropy=Math.min(mobile?2:8,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
    return tex;
  }
  const aggregate=pavement('road'),paving=pavement('walk');
@@ -25,6 +25,7 @@ function init(W){
  motorAsphalt.color.setHex(0x46494d);motorAsphalt.map=aggregate;
  walk.map=paving;curb.color.setHex(0xd0c8b9);
  W.roadSurfaceMaterials=[asphalt,motorAsphalt];
+ W.roadWalkTexture=paving;
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
  const roadPaths=[],trafficRoutes=[],junctions=[],signalCrossroads=[];
  function sample(ctrl,closed=false,step=5){
