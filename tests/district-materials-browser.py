@@ -34,8 +34,10 @@ masonry=os.environ.get("TEST_DISTRICT_MASONRY")=="1"
 dusk=os.environ.get("TEST_DISTRICT_DUSK")=="1"
 guards=os.environ.get("TEST_DISTRICT_GUARDS")=="1"
 plinth=os.environ.get("TEST_DISTRICT_PLINTH")=="1"
+window_trims=os.environ.get("TEST_DISTRICT_TRIMS")=="1"
+plinth=plinth or window_trims
 facades=facades or plinth
-baseline=("7aac907f4eccc69af8cb939fbaed818cf8a977ea" if plinth else "6c11c3b3cc1b9cb8859e360d9f6cf8ab3d955f3e" if guards else "f45688d87b4624d80de1609ff2d382f0f710b9ab" if dusk else "c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
+baseline=("61adb00f9f6fb2293ecd783cb8afa5dabb6b7f2c" if window_trims else "7aac907f4eccc69af8cb939fbaed818cf8a977ea" if plinth else "6c11c3b3cc1b9cb8859e360d9f6cf8ab3d955f3e" if guards else "f45688d87b4624d80de1609ff2d382f0f710b9ab" if dusk else "c37f2a7fee9125082b98ca65a436ec04d273739c" if masonry else "d0770f42a53ecdcacc239235678d1fa0c841d809" if facades else "853dcc770571c321a4ebfad1b1d89608d60205b7" if turf else
    "b9e73f82def7150b15fc41f63e4f65ff2e35e468" if window_finish else "c0787d4400662b79b654082ea5a97543f4ed7e09")
 base_files={}
 for name in (("district-render-v11539.js","verge-surface-v11513.js") if turf else ("district-render-v11539.js",)):
@@ -109,7 +111,7 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
         page.locator("#showId415").wait_for(state="visible",timeout=7000)
         page.locator("#modal #x").dispatch_event("click",timeout=30000)
     print("Entered actual local game", "touch" if mobile else "desktop", "baseline" if previous else "candidate",flush=True)
-    result=page.evaluate("""async ({position,turf,dusk,guards,plinth,onlyDistrict}) => {
+    result=page.evaluate("""async ({position,turf,dusk,guards,plinth,windowTrims,onlyDistrict}) => {
       const W=LuxWorld,D=LuxDistrict11539, roads=LuxRoadNetwork1200.roadPaths;
       let pick=position;
       if(!pick){
@@ -119,9 +121,9 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
        for(const b of candidates){
         const f=streetFacingFacade(b,roads);if(!f)continue;
         const hv=(f.alongX?b.d:b.w)/2,u=f.side*(hv+((guards||plinth)?7:11));
-        const point=[b.x+(f.alongX?5:u),turf?4.7:guards?3.4:plinth?1.65:2.7,b.z+(f.alongX?u:5)];
+        const point=[b.x+(f.alongX?5:u),turf?4.7:guards?3.4:windowTrims?3.4:plinth?1.65:2.7,b.z+(f.alongX?u:5)];
         if(W.hit(point[0],point[2]))continue;
-        pick={eye:point,look:[b.x+(f.alongX?0:f.side*hv),turf?0.6:guards?4.4:plinth?.72:3.6,b.z+(f.alongX?f.side*hv:0)],lot:b,front:f};break;
+        pick={eye:point,look:[b.x+(f.alongX?0:f.side*hv),turf?0.6:guards?4.4:windowTrims?4.9:plinth?.72:3.6,b.z+(f.alongX?f.side*hv:0)],lot:b,front:f};break;
        }
       }
       if(!pick)throw Error('No visible downtown street frontage');
@@ -172,7 +174,7 @@ def run(browser, mobile, previous, camera=None, lot_fixture=None):
       return {pick,clear,solid,lots:D.lots,footprints:W.districtFootprints,roads,batches:D.batches,
         fullPng,districtPng,colors,tris,maps,wallMode,programs,glazingPrograms,ground,guardLots:D.guardLots??[],shopfronts:D.shopfronts,counts:D.node.children.map(n=>[n.name,n.count]),calls,districtCalls,lotInputs:window.lotInputsForTest,
         gl:W.renderer.getContext().getParameter(W.renderer.getContext().VERSION)};
-    }""",{"position":camera,"turf":turf,"dusk":dusk,"guards":guards,"plinth":plinth,"onlyDistrict":(dusk or guards or plinth) and mobile})
+    }""",{"position":camera,"turf":turf,"dusk":dusk,"guards":guards,"plinth":plinth,"windowTrims":window_trims,"onlyDistrict":(dusk or guards or plinth) and mobile})
     suffix=("touch" if mobile else "desktop")+("-before" if previous else "-after")
     import base64
     for filename,key in ((suffix+".png","fullPng"),(suffix+"-district.png","districtPng")):
@@ -196,7 +198,7 @@ with sync_playwright() as pw:
         assert after["districtCalls"]==before["districtCalls"]>0
         if facades:
             assert after["maps"]==before["maps"]
-            assert 0<after["tris"]-before["tris"]<=3600
+            assert 0<after["tris"]-before["tris"]<=(7200 if window_trims else 3600)
             assert [(n,c) for n,c in after["counts"] if n!="DistrictStructures"]==[(n,c) for n,c in before["counts"] if n!="DistrictStructures"]
         elif guards:
             visible_triangles=after["tris"]-before["tris"]

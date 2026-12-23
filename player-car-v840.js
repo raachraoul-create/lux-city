@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {createCarBody} from './vehicle-shell-v1200.js?b=1220';
+import {createCarBody} from './vehicle-shell-v1200.js?b=20261223v62';
 let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);const W=LuxWorld,M=(c,r=.28,m=.28,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}),car=new T.Group(),visual=new T.Group(),A=(g,m,x,y,z,p=visual)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 // The legacy meshes face -Z; physics, saved steering heading and lights use +Z.
 visual.name='PlayerVehicleVisual';visual.rotation.y=Math.PI;car.add(visual);
@@ -8,10 +8,14 @@ function wheel(x,z,front){let g=new T.Group();g.position.set(x,.39,z);visual.add
 shell();let visual720=new T.Group();visual.add(visual720);let addV=(g,m,x,y,z)=>A(g,m,x,y,z,visual720);
 addV(new T.BoxGeometry(1.55,.09,.06),M(0x1c2226,.20,.48),0,.50,-2.38);for(let x of[-.45,-.15,.15,.45])addV(new T.BoxGeometry(.018,.08,.035),M(0xb8bec2,.18,.62),x,.51,-2.42);
 for(let sx of[-1,1]){addV(new T.BoxGeometry(.19,.035,.025),M(0xbec3c6,.20,.65),sx*.97,.92,-.44);addV(new T.BoxGeometry(.19,.035,.025),M(0xbec3c6,.20,.65),sx*.97,.92,.52)}
-let chargeFlap=addV(new T.BoxGeometry(.30,.19,.018),M(0x2b4d63,.16,.48),-.73,.83,2.375),exhaust=addV(new T.CylinderGeometry(.038,.048,.28,10),M(0x777d80,.28,.62),.62,.34,2.49);exhaust.rotation.x=Math.PI/2;
+let chargeFlap=addV(new T.BoxGeometry(.30,.19,.018),M(0x2b4d63,.16,.48),-.89,.74,.92),exhaust=addV(new T.CylinderGeometry(.038,.048,.28,10),M(0x777d80,.28,.62),.50,.34,2.29);exhaust.rotation.x=Math.PI/2;chargeFlap.rotation.y=Math.PI/2;chargeFlap.scale.set(.55,.74,.45);chargeFlap.userData.playerPaint=true;
 let glass=M(0x1f313b,.06,.42),dark=M(0x171b1e,.22,.5),trim=M(0xbfc3c5,.2,.62),plate=M(0xf1ead1,.46,.08),wheels=[];for(let sx of[-1,1]){A(new T.BoxGeometry(.16,.10,.25),dark,sx*1.06,1.08,-.55);for(let zz of[-.46,.56])A(new T.BoxGeometry(.22,.045,.035),trim,sx*.97,.90,zz);wheels.push(wheel(sx*.99,-1.48,true),wheel(sx*.99,1.48,false))}
 let rears=[];for(let x of[-.58,.58]){A(new T.BoxGeometry(.46,.10,.045),M(0xf8fbff,.08,.12,0xffffff,.62),x,.72,-2.36);rears.push(A(new T.BoxGeometry(.46,.11,.045),M(0xc61d27,.12,.06,0xff1018,.38),x,.70,2.36));A(new T.BoxGeometry(.075,.055,.035),M(0xffa02a,.18,.1,0xff8a10,.12),x,.64,-2.38)}
 A(new T.BoxGeometry(1.22,.11,.055),dark,0,.51,-2.36);A(new T.BoxGeometry(1.45,.12,.055),dark,0,.50,2.36);A(new T.BoxGeometry(.72,.15,.035),plate,0,.43,-2.41);A(new T.BoxGeometry(.72,.15,.035),plate,0,.43,2.41);for(let sx of[-1,1])for(let zz of[-1.48,1.48]){let arch=A(new T.TorusGeometry(.36,.034,6,20,Math.PI),M(0xf4f4f1,.18,.34),sx*.955,.43,zz);arch.userData.playerPaint=true;arch.rotation.y=Math.PI/2;arch.rotation.z=0}
+// New body already contains lamps, handles, and grille. Retain animated wheel
+// and actual powertrain details, hide legacy overlapping exterior cubes.
+for(const o of visual.children){if(o.isMesh&&!wheels.includes(o)&&o!==chargeFlap&&o!==exhaust)o.visible=false}
+visual720.traverse(o=>{if(o.isMesh&&o!==chargeFlap&&o!==exhaust)o.visible=false});
 car.userData.wheels710=wheels;car.userData.playerCar=true;car.userData.halfW=1.06;car.userData.halfL=2.45;car.position.set(12,0,28);W.scene.add(car);let driving=false,speed=0,steer=0,currentType='compact',maxSpeed=24;
 function activeVehicle(){return window.LuxVehicles?.activeVehicle||null}
 let visualBodyStyle='sedan';
@@ -104,7 +108,7 @@ W.registerTick(dt=>{
     else if(th>0&&stuckFrames>=5)recover(1)
   }else if(moved>.01)stuckFrames=0;
   let braking=(th<0&&speed>.10)||(th>0&&speed<-.10)||res.hit;car.userData.brakeLight=braking;
-  for(let l of rears)l.material.emissiveIntensity=braking?2.2:.38;
+  for(let l of rears)l.material.emissiveIntensity=braking?2.2:.38;const stop=car.getObjectByName("VehicleBody1200")?.userData.tailMaterial;if(stop)stop.emissiveIntensity=braking?1.7:.25;
   for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(-steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)
 });

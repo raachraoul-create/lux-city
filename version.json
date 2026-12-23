@@ -1,9 +1,10 @@
 {
-  "version": "11.5.56",
-  "released_at": "2026-12-21",
-  "title": "Natursteinsockel an Ladenfronten",
+  "version": "11.5.62",
+  "released_at": "2026-12-23",
+  "title": "Grafik V2: Fahrzeuglack und Marktpreise",
   "notes": [
-    "Natursteinsockel und schmale Steinabdeckungen geben den Schaufenstern mehr Tiefe.",
-    "Die Eingänge bleiben bündig. Straßen und begehbare Flächen bleiben unverändert."
+    "Alle 16 Neuwagen nach Fahrzeugklassen marktnahe Spielpreise. Bestehende Kaufpreise bleiben erhalten, Gebrauchtwagen bewerten Kilometerstand/Zustand, günstiger Altbestand für Spielbeginn, kein Echtgeld.",
+    "Reflexionen, Klarlack, metallischer Lack, Gläser und Kontrastfarben aller neun Detailmodelle. Rück- und Frontlichter auch bei Materialnamensvarianten.",
+    "Unveränderte Steuerung/Kollisionen und keine neuen Downloads."
   ]
 }

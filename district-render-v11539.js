@@ -115,6 +115,17 @@ totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
       const delta=-width/2+(j+.5)*width/count,ww=width/count*(style==='tower'?.76:.59);
       const c=glass[(j+i+count+(side>0?1:0))%glass.length];
       g.faces.push(along?[x+delta,yy,z+side*(dep/2+.011),ww,wh,.037,c]:[x+side*(dep/2+.011),yy,z+delta,.037,wh,ww,c]);
+      // Masonry lintels and jambs around the two lowest apartment floors.
+      // Keep every trim inside the 8 cm collision shell. Reuse the stone batch.
+      if(style==='block'&&street?.alongX===along&&street.side===side&&i<2){
+       const face=side*(dep/2+.033),trimWidth=.095,trimDepth=.056;
+       const head=yy+wh/2+.056;
+       g.body.push(along?[x+delta,head,z+face,ww+.24,.112,trimDepth,sill]:[x+face,head,z+delta,trimDepth,.112,ww+.24,sill]);
+       for(const edge of [-1,1]){
+        const v=delta+edge*(ww/2+trimWidth/2);
+        g.body.push(along?[x+v,yy,z+face,trimWidth,wh,trimDepth,sill]:[x+face,yy,z+v,trimDepth,wh,trimWidth,sill]);
+       }
+      }
       // Visible stone sills on the first residential row facing the street.
       if(street?.alongX===along&&street.side===side&&i===(style==='tower'?1:0)){
        const sy=yy-wh/2-.022,ledge=side*(dep/2+.042),sw=ww+.16;

@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const older=fs.readFileSync('player-car-detail-v720.js','utf8'),current=fs.readFileSync('vehicle-cabin-v860.js','utf8'),shell=fs.readFileSync('player-car-v840.js','utf8');
 assert.match(older,/interior\.visible=!!pc\.driving&&!!window\.LuxDriverView1230\?\.active/);
-assert.match(older,/sx\*1\.06,1\.08,-\.55,exterior/);
+assert.match(older,/SphereGeometry\(\.12,12,8\).*sx\*\.98,\.99,-\.67,exterior/);
+assert.match(older,/m\.scale\.set\(1\.05,\.51,1\.25\);mirrors\.push\(m\)/);
 assert.match(older,/-\.94,exterior\);arm\.rotation/);
 assert.match(current,/const inside=!!PC\.driving&&!!window\.LuxDriverView1230\?\.active/);
 assert.match(current,/if\(inside\&\&timer>\.25\)\{timer=0;display\(\)/);

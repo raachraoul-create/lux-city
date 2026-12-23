@@ -1,0 +1,25 @@
+Lux City 11.5.61 local candidate – player vehicle realism.
+Models "Executive Sedan", "Luxury SUV" and "Grand Tourer" by vinish.dev.
+Official item descriptions and source: https://vinish.dev/free-3d-models/realistic-cars
+Licensed Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Modifications by Lux City: Blender polygon reduction, preserving original model names, materials and texture maps; uniform game fitting and wheel animation. The adjusted GLBs embed the title, author, CC BY license URL and modification notice. The game presents source and license links in the visible vehicle credit. The original source describes its own original designs without real brands or logos.
+Direct authorized downloads:
+https://models.vinish.dev/realistic-cars/executive-sedan.glb
+https://models.vinish.dev/realistic-cars/luxury-suv.glb
+https://models.vinish.dev/realistic-cars/grand-tourer.glb
+Source SHA256:
+Executive Sedan ebee0b15f33ea53442b8f0b803cceacba636f935bdc89b78220f4d18671b408c
+Luxury SUV 40990c9f7c06e5407d8f52186ec2a393322e339acfaf88cd8a50e382daa5f8b8
+Grand Tourer 7998bce260ca45c5f0a5a9eea5ceb06c76c0f61399e1e2394c4dcaca0383c9c4
+Three.js version r180 GLTFLoader and BufferGeometryUtils copied from the version-matched official project build. Only module import paths were adjusted. MIT license included as trial-three/LICENSE.txt; source notice https://github.com/mrdoob/three.js/blob/r180/LICENSE.
+No runtime hotlinks to asset source. Only one selected, nearby supported player asset is loaded, all NPCs retain the existing procedural model. Unsupported or far/inside/slow device cases use the .59 visual automatically; ?vehicleDetail=0 explicitly disables the new models. The source layout and physical controls remain unchanged. Actual models have no brand badge; a screenshot is not a legal assurance about all trademarks or design rights. No public deployment.
+
+11.5.61 additions (all created and published as original, unbranded car designs by vinish.dev; identical CC BY 4.0 conditions and game credit as above):
+Sport Sedan | https://models.vinish.dev/realistic-cars/sport-sedan.glb | Source SHA256 f17f4ab1b646743e5593266262b447744ea82aaf096d8a24863b1010bab6d7bf
+Electric Fastback | https://models.vinish.dev/realistic-cars/electric-fastback.glb | Source SHA256 d7dae8863d0b6fc4fd42a6201b19f86cb67f3e3497fbe385d602396941939929
+Mid-Engine Supercar | https://models.vinish.dev/realistic-cars/mid-engine-supercar.glb | Source SHA256 153bb0ff391dbcd816acb2f22cec30e212f65fffd6477ed903a20783cfbc2e3a
+Hot Hatchback | https://models.vinish.dev/realistic-cars/hot-hatchback.glb | Source SHA256 fab901c9018e8c95d7157cb88427a458e865028d5547f00065310147cc5366ab
+Muscle Coupe | https://models.vinish.dev/realistic-cars/muscle-coupe.glb | Source SHA256 f3fc9864f2850c3cd62e9655f8529ce2a0641f1b863b9a9c1196dc4a9c9fc890
+Boxy Off-Roader | https://models.vinish.dev/realistic-cars/boxy-off-roader.glb | Source SHA256 e05c64f1b8f131c1a1d88d55c506afc008bbd5378a8523123dc006c5812aba7e
+Modified using Blender decimation to 24% body and 18% other large meshes (ratio applies per mesh before triangulation), game fit and animation. Only a selected nearby car requests one local GLB; switches wait for an outstanding request to finish and stale results are disposed. No badge logos intentionally introduced; visual inspection is not a legal assurance.
+11.5.62 runtime changes: shared 256x128 programmatic environment reflection, metallic clearcoat and age-dependent paint roughness, preserved source contrasting accents, and light suffix handling. Model source GLB files unchanged; only game material appearance adjusted. The procedural probe is from Lux City's own vehicle-shell module, with no external texture download.

@@ -80,60 +80,10 @@ function init(W,PC){
   const w=player?1.88:(car.userData.halfW||.94)*2,l=player?4.76:(car.userData.halfL||2.3)*2,paint=body.userData.bodyPaint;
   if(!paint)return;
   const g=new T.Group();g.name=name;g.userData.style=cls;g.userData.fuel=fuel;g.visible=player||Math.hypot(car.position.x-W.player.position.x,car.position.z-W.player.position.z)<near;(player?(PC.visual||car):car).add(g);
-  const front=-l/2-.035,rear=l/2+.035;
-  const raised=['suv','crossover','pickup','van'].includes(cls);
-  const sporty=['sport','coupe'].includes(cls);
-  const family=['wagon','sedan','hatch'].includes(cls);
-  const variant=player?(['sport','coupe'].includes(cls)?3:cls==='suv'?2:cls==='van'?1:0):idx%4;
-  const bumperY=raised?.59:sporty?.43:.51;
-  // Integrated, class-dependent fascia shapes.
-  B(g,w*(raised?.86:sporty?.91:.83),.14,.16,paint,0,bumperY,front+.035);
-  B(g,w*.75,.12,.13,paint,0,bumperY,rear-.03);
-  if(fuel==='electric'){
-    B(g,w*.61,.037,.04,black,0,bumperY+.12,front-.050);
-    B(g,w*.47,.013,.043,lamp,0,bumperY+.12,front-.071)
-  }else{
-    B(g,w*(sporty?.62:raised?.51:.46),raised?.23:.14,.065,black,0,bumperY+.035,front-.07);
-    const count=variant===2?6:variant===1?4:3;
-    for(let k=0;k<count;k++)B(g,.020,.12,.035,darkChrome,(k-(count-1)/2)*w*.07,bumperY+.035,front-.112)
-  }
-  if(raised)B(g,w*.60,.055,.13,chrome,0,bumperY-.08,front-.065);
-  if(sporty)B(g,w*.73,.05,.20,black,0,.38,front-.08);
-  if(cls==='van')B(g,w*.78,.17,.055,black,0,.61,front-.065);
-  const tailMaterials=[],ty=raised?.88:sporty?.65:.74,hy=raised?.96:sporty?.68:.78;
-  for(const sx of[-1,1]){
-   const lx=sx*w*.29,headWidth=w*(variant===0?.22:variant===2?.15:.18),shape=variant===1?.13:.075;
-   const head=B(g,headWidth,shape,.047,lamp,lx,hy,front-.075);head.rotation.z=sx*(variant===0?.13:variant===3?.075:0);
-   if(variant===2){
-     B(g,headWidth*.67,.047,.048,chrome,lx,hy-.11,front-.080)
-   }else if(variant===3){
-     B(g,headWidth*.65,.028,.048,lamp,lx,hy+.075,front-.087)
-   }
-   const stop=mat('stop'+idx+'_'+sx+(player?'P':''),0xb41422,.19,.10);
-   stop.emissive.setHex(0xff2338);
-   const tail=B(g,w*(variant===3?.19:.18),variant===1?.18:.09,.048,stop,sx*w*.32,ty,rear+.06);
-   tail.rotation.z=-sx*(variant===0?.10:0);tailMaterials.push(stop);
-   // Side sill and wheel-arch moulding are sport-specific or SUV-specific.
-   B(g,.036,raised?.12:.075,l*.51,raised?black:rubber,sx*w*.487,raised?.51:.40,0);
-   if(raised){B(g,.055,.045,l*.30,chrome,sx*w*.38,cls==='van'?2.00:1.73,0)}
-   if(sporty){B(g,.03,.09,l*.42,black,sx*w*.47,.41,0)}
-   if(family){
-     B(g,.023,.021,.15,chrome,sx*w*.487,.84,-l*.11);
-     B(g,.023,.021,.15,chrome,sx*w*.487,.84,l*.09)
-   }
-  }
-  if(variant===3||fuel==='electric')B(g,w*.48,.027,.049,red,0,ty,rear+.077);
-  if(sporty){
-   B(g,w*.61,.045,.24,black,0,.93,rear+.08);
-   for(const sx of[-1,1])B(g,.045,.17,.05,black,sx*w*.24,.82,rear)
-  }else if(cls==='wagon'||cls==='hatch'){
-   B(g,w*.65,.035,.15,black,0,cls==='wagon'?1.58:1.52,rear-l*.11)
-  }else if(cls==='suv'||cls==='crossover'){
-   B(g,w*.62,.045,.10,black,0,cls==='suv'?1.80:1.67,rear-l*.14)
-  }
-  // Number plate and trim remain legible at close distance only.
-  plate(g,front-.12,'LC '+String(1200+idx));
-  plate(g,rear+.12,'LC '+String(1200+idx));
+  const front=-l/2-.014,rear=l/2+.014;
+  const tailMaterials=[body.userData.tailMaterial].filter(Boolean);
+  plate(g,front,'LC '+String(1200+idx));
+  plate(g,rear,'LC '+String(1200+idx));
   const wheels=player?car.userData.wheels710:car.userData.wheels720;
   const appearance=wheelAppearance(cls,idx);
   for(const wheel of wheels||[])rim(wheel,Math.max(.28,wheel.position.y-.04),appearance);
