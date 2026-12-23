@@ -1,10 +1,9 @@
 {
-  "version": "11.5.62",
+  "version": "11.5.63",
   "released_at": "2026-12-23",
-  "title": "Grafik V2: Fahrzeuglack und Marktpreise",
+  "title": "Grafik V2: Stadtarchitektur",
   "notes": [
-    "Alle 16 Neuwagen nach Fahrzeugklassen marktnahe Spielpreise. Bestehende Kaufpreise bleiben erhalten, Gebrauchtwagen bewerten Kilometerstand/Zustand, günstiger Altbestand für Spielbeginn, kein Echtgeld.",
-    "Reflexionen, Klarlack, metallischer Lack, Gläser und Kontrastfarben aller neun Detailmodelle. Rück- und Frontlichter auch bei Materialnamensvarianten.",
-    "Unveränderte Steuerung/Kollisionen und keine neuen Downloads."
+    "Neue gegliederte europäische Stadtfassaden mit sichtbaren Fensterrahmen, Geschossgesimsen, Schieferdächern, Hauseingängen und differenzierten Ladenfronten.",
+    "Bestehende Gebäudegrundrisse, Kollisionen, Straßen, Fahrzeugpreise und Spielfunktionen bleiben unverändert."
   ]
 }
