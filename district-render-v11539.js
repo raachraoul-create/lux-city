@@ -7,6 +7,7 @@ import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=202
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 import {planDistrictGardens,planDistrictPlazas} from './district-gardens-v11566.js?b=20261224v66';
+import {planDistrictStreets} from './district-streets-v11567.js';
 let tries=0,readyDeadline=0;
 // All static obstacle producers have finished before reserving new city lots.
 // This is an asynchronous barrier; the game itself, controls, login and traffic
@@ -30,7 +31,7 @@ function build(W,R,C,S,doors,stableStatic){
  const node=new T.Group();node.name='LuxDistrict11539';W.scene.add(node);
  // Keep architectural trim in the existing static batches, inside the lot collision margin.
  // Limestone, oxidized copper, pale sandstone, brick, ivory plaster.
- const colors=['#d9cdb7','#c1ccbd','#d0b894','#b27f69','#e2ddd1'];
+ const colors=['#d8cbb7','#c2c7bf','#c9b797','#ad7c65','#dedbd2'];
  const accent=['#a59880','#778a84','#a18e73','#805e54','#a09e97'];
  const rooftop=['#454d53','#376468','#826348','#673c3e','#576368'];
  const glass=['#566c72','#637d88','#678695','#5f737b','#536979'];
@@ -268,6 +269,8 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
  for(const p of paths)group(p.lot).base.push([p.x,.030,p.z,p.hx*2,.048,p.hz*2,'#acaa9f']);
  const gardens=stableStatic?planDistrictGardens({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),paths}):[];
  for(const garden of gardens){const g=group(garden.lot);g.body.push(...garden.body,...(mobile?[]:garden.fine));g.base.push(...garden.base);g.plants.push(...garden.plants);}
+ const streets=stableStatic?planDistrictStreets({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
+ for(const q of streets)group(q.lot).base.push([q.x,.005,q.z,q.hx*2,.026,q.hz*2,q.lot.zone==='edge'?'#9f9988':q.kind==='front'?'#b7b7ad':q.kind==='court'?'#aaa99d':'#95978e']);
  W.districtDecorBoxes=gardens.flatMap(g=>g.solid);
  const plazas=stableStatic?planDistrictPlazas({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
  for(const p of plazas)group(p.lot).base.push([p.x,.022,p.z,p.hx*2,.034,p.hz*2,p.lot.zone==='edge'?'#a69d87':'#b5b2a7']);
@@ -286,5 +289,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.66',gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.67',streets,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
 }

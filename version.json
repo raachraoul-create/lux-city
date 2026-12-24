@@ -1,9 +1,9 @@
 {
-  "version": "11.5.66",
+  "version": "11.5.67",
   "released_at": "2026-12-24",
-  "title": "Grafik V2: Lebendige Stadtgärten",
+  "title": "Grafik V2: Stadtstraßen und Vorplätze",
   "notes": [
-    "Echte Gartenmauern, Zäune, Pflanzkübel und begrünte Seitenhöfe sowie detaillierte Eingänge und Ladenüberdachungen.",
-    "Schärfere Fensteroberflächen, unveränderte Stadtgrundrisse und Straßen; Dekorationen außerhalb reservierter Verkehrs- und Türbereiche."
+    "Breite, begehbare Pflastervorplätze und seitliche Hofbereiche ergänzen die grünen Gärten. Bestehende Fahrbahnen, Zufahrten und Gebäude bleiben unverändert.",
+    "Abgestimmte Fassadenfarben und zusammenhängende Eingangsbereiche; keine neuen Hindernisse."
   ]
 }
