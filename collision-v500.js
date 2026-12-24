@@ -5,13 +5,14 @@ function insert(entry,minX,maxX,minZ,maxZ){
  }
 }
 function ensureIndex(){
- const obs=W.obstacles||empty,houses=W.houseSites||empty,buildings=window.LuxCityServices?.buildings||empty,district=W.districtFootprints||empty,size=obs.length+','+houses.length+','+buildings.length+','+district.length,now=performance.now();
+ const obs=W.obstacles||empty,houses=W.houseSites||empty,buildings=window.LuxCityServices?.buildings||empty,district=W.districtFootprints||empty,decor=W.districtDecorBoxes||empty,size=obs.length+','+houses.length+','+buildings.length+','+district.length+','+decor.length,now=performance.now();
  if(indexedObstacles===obs&&indexedHouses===houses&&indexedBuildings===buildings&&counts===size&&now-builtAt<1000)return;
  cells.clear();cachedBoxes=[];indexedObstacles=obs;indexedHouses=houses;indexedBuildings=buildings;counts=size;builtAt=now;
  for(const o of obs){if(o.legacyHouse)continue;const radius=o.r||.5;insert({circle:o,seen:0},o.x-radius,o.x+radius,o.z-radius,o.z+radius)}
  for(const h of houses)cachedBoxes.push({x:h.x,z:h.z,hx:h.w/2+.15,hz:h.d/2+.15,rot:h.rot||0,house:true});
  for(const d of buildings)cachedBoxes.push({x:d.x,z:d.z,hx:(d.w||12)/2+.12,hz:(d.l||10)/2+.12,rot:0});
  for(const b of district)cachedBoxes.push(b);
+ for(const b of decor)cachedBoxes.push(b);
  for(const b of cachedBoxes){const c=Math.abs(Math.cos(b.rot)),s=Math.abs(Math.sin(b.rot)),hx=c*b.hx+s*b.hz,hz=s*b.hx+c*b.hz;insert({box:b,seen:0},b.x-hx,b.x+hx,b.z-hz,b.z+hz)}
 }
 function boxes(){ensureIndex();return cachedBoxes}

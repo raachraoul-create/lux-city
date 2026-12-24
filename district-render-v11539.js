@@ -3,9 +3,10 @@ import {installCurtainWall,towerComposition} from './district-skyline-v11564.js?
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
 import {installMasonryFinish} from './district-masonry-v11553.js?b=20261223v65';
-import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261223v65';
+import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261224v66';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
+import {planDistrictGardens,planDistrictPlazas} from './district-gardens-v11566.js?b=20261224v66';
 let tries=0,readyDeadline=0;
 // All static obstacle producers have finished before reserving new city lots.
 // This is an asynchronous barrier; the game itself, controls, login and traffic
@@ -72,7 +73,8 @@ varying float vLuxCourtTop;`).replace('#include <color_fragment>',`#include <col
 if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;diffuseColor.rgb*=.66+.63*pavingDetail;}`);
   };
  }
- const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1);
+ const unit=new T.BoxGeometry(1,1,1),pane=new T.PlaneGeometry(1,1),plantGeometry=new T.IcosahedronGeometry(.5,0);
+ const foliage=new T.MeshStandardMaterial({color:0xffffff,roughness:.92});
  const roofGeometry=hipRoofGeometry(T),roofTile=new T.DataTexture(slatePixels(),64,64,T.RGBAFormat);
  roofTile.wrapS=roofTile.wrapT=T.RepeatWrapping;roofTile.minFilter=T.LinearMipmapLinearFilter;roofTile.magFilter=T.LinearFilter;roofTile.generateMipmaps=true;roofTile.colorSpace=T.SRGBColorSpace;roofTile.anisotropy=anisotropy;roofTile.needsUpdate=true;
  const roofMaterial=new T.MeshStandardMaterial({color:0xffffff,map:roofTile,roughness:.88});
@@ -92,6 +94,10 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   box(g.body,0,plinth-.065,width*.984,.13,.048,.056,stone[i]);
   box(g.body,0,top-.24,width*.86,.46,.025,.048,fascia);
   box(g.body,0,top-.082,width*.836,.022,.053,.033,metal);
+  // Street-facing canopy: slim aluminum edge, glazed fascia and structural brackets.
+  box(g.body,0,top-.49,width*.91,.10,.24,.38,fascia);
+  box(g.body,0,top-.53,width*.91,.075,.44,.06,rail);
+  if(!mobile)for(const k of [-.38,.38])box(g.body,k*width,top-.60,.10,.22,.20,.31,rail);
   for(let j=0;j<bays;j++){const pos=(j-(bays-1)/2)*gap;box(g.body,pos,top-.25,gap*.76,.24,.051,.041, i%2===0?'#344b45':fascia);box(g.body,pos,top-.25,gap*.66,.034,.064,.023,metal);}
   // Keep the doorway flush and frame each bay with weathered stone at ground level.
   // Bake the sill and its cap into the existing structural instance batches.
@@ -117,12 +123,12 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    }
   }
  }
- function group(b){const k=Math.floor((b.x+87)/175)+':'+Math.floor((b.z+87)/175);if(!chunks.has(k))chunks.set(k,{body:[],faces:[],base:[],roofs:[],towers:[]});return chunks.get(k)}
+ function group(b){const k=Math.floor((b.x+87)/175)+':'+Math.floor((b.z+87)/175);if(!chunks.has(k))chunks.set(k,{body:[],faces:[],base:[],roofs:[],towers:[],plants:[]});return chunks.get(k)}
  function instanced(records,mat,name,cast=false){
   if(!records.length)return;
   const glazing=mat===reflect;
   const masonry=mat===material;
-  const geometry=masonry?unit.clone():glazing?pane:mat===roofMaterial?roofGeometry:unit;
+  const geometry=masonry?unit.clone():glazing?pane:mat===roofMaterial?roofGeometry:mat===foliage?plantGeometry:unit;
   if(masonry)geometry.setAttribute('luxMasonryMode',
     new T.InstancedBufferAttribute(Uint8Array.from(records,r=>r[7]??0),1));
   const m=new T.InstancedMesh(geometry,mat,records.length);m.name=name;m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;
@@ -187,6 +193,8 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    add(0,1.10,1.72,2.18,.029,.056,stone[i]);
    add(0,1.03,1.39,2.04,.044,.064,['#5e493d','#35494b','#73634e','#54413b','#454c50'][i]);
    add(.43,.98,.064,.18,.062,.025,'#c7ae80');
+   add(0,2.13,1.84,.13,.18,.29,stone[i]);
+   for(const side of [-1,1])add(side*.89,1.87,.14,.21,.08,.14,'#5d615b');
    add(0,1.68,.78,.43,.060,.036,'#6d858e');
    if(b.zone==='edge'){
     const width=f.alongX?w:d;
@@ -203,6 +211,17 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    const ww=b.zone==='edge'?Math.min(1.40,w*.18):w*.22,wh=b.zone==='edge'?1.12:1.6;
    g.faces.push([x-w*.25,1.28,z+side*(d/2+.015),ww,wh,.04,glass[i]]);
    g.faces.push([x+w*.21,1.28,z+side*(d/2+.015),ww,wh,.04,glass[i]]);
+  }
+  if(b.zone==='edge'){
+   for(const sides of [-1,1]){
+    if(!residenceFront.alongX&&residenceFront.side===sides)continue;
+    for(const delta of [-d*.26,d*.23]){
+     g.faces.push(facadeBox(false,sides,x,z,w,delta,1.30,1.34,1.20,.029,.037,glass[i]));
+     g.body.push(facadeBox(false,sides,x,z,w,delta,.66,1.52,.10,.040,.072,stone[i]));
+    }
+   }
+   const a=residenceFront,span=a.alongX?w:d,dep=a.alongX?d:w;
+   for(const delta of [-span*.29,span*.29])for(const offset of [-.88,.88])g.body.push(facadeBox(a.alongX,a.side,x,z,dep,delta+offset,1.27,.28,1.26,.040,.064,['#566754','#667b79','#785b48','#5c5050','#676b70'][i]));
   }
   if(tower){
    const variant=(b.arch??i)%4,c=['#6c9eb2','#c0ccc8','#496776','#cbb39a'][variant],frame=['#d5ded8','#e5e9e2','#79939b','#e2c6a9'][variant];
@@ -247,12 +266,18 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
  const paths=storefrontPaving({roads:R.roadPaths,lots,fronts,houses:W.houseSites,buildings:S.buildings,
   obstacles:W.obstacles,doors:Object.values(doors),junctions:R.junctions});
  for(const p of paths)group(p.lot).base.push([p.x,.030,p.z,p.hx*2,.048,p.hz*2,'#acaa9f']);
+ const gardens=stableStatic?planDistrictGardens({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),paths}):[];
+ for(const garden of gardens){const g=group(garden.lot);g.body.push(...garden.body,...(mobile?[]:garden.fine));g.base.push(...garden.base);g.plants.push(...garden.plants);}
+ W.districtDecorBoxes=gardens.flatMap(g=>g.solid);
+ const plazas=stableStatic?planDistrictPlazas({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
+ for(const p of plazas)group(p.lot).base.push([p.x,.022,p.z,p.hx*2,.034,p.hz*2,p.lot.zone==='edge'?'#a69d87':'#b5b2a7']);
  for(const q of chunks.values()){
   instanced(q.body,material,'DistrictStructures',!mobile);
   instanced(q.faces,reflect,'DistrictGlazing');
   instanced(q.base,paving,'DistrictForecourts');
   instanced(q.roofs,roofMaterial,'DistrictSlateRoofs',!mobile);
   instanced(q.towers,towerMaterial,'DistrictCurtainTowers',!mobile);
+  instanced(q.plants,foliage,'DistrictGardenPlanting');
  }
  W.districtFootprints=lots.map(b=>({x:b.x,z:b.z,hx:b.w/2+.08,hz:b.d/2+.08,rot:0,house:true}));
  C.invalidate();
@@ -261,5 +286,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.65',finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.66',gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
 }
