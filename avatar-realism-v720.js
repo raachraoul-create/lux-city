@@ -161,4 +161,6 @@ function build(W){
     sh.material.opacity=.16+Math.min(.08,sp*.006);
   });
   window.LuxAvatar720=window.LuxAvatar930=window.LuxAvatar940=window.LuxAvatar950={config:cfg,player:p,version:'11.5.71'};
+  const legacyRoots=[...p.children];
+  import('./avatar-real-mesh-v11575.js').then(m=>m.installRealAvatar(W,cfg,sh,legacyRoots)).catch(()=>{});
 }

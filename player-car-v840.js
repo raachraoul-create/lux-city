@@ -1,7 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {createCarBody} from './vehicle-shell-v1200.js?b=20261223v62';
-import {applyVehicleImpact,conditionSpeedFactor,damageLabel,readDamage} from './vehicle-damage-v11571.js';
-import {updateDamageVisual} from './vehicle-damage-visual-v11571.js';
+import {applyVehicleImpact,conditionSpeedFactor,damageLabel,readDamage} from './vehicle-damage-v11571.js?b=parts71b';
+import {updateDamageVisual} from './vehicle-damage-visual-v11571.js?b=parts71b';
 let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);const W=LuxWorld,M=(c,r=.28,m=.28,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}),car=new T.Group(),visual=new T.Group(),A=(g,m,x,y,z,p=visual)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 // The legacy meshes face -Z; physics, saved steering heading and lights use +Z.
 visual.name='PlayerVehicleVisual';visual.rotation.y=Math.PI;car.add(visual);

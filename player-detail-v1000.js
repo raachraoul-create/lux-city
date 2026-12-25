@@ -8,7 +8,7 @@ function init(p,cfg){
  const P=(c,r=.58,m=.03)=>new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:.028,clearcoatRoughness:.78});
  const M=(c,r=.58,m=.03,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
  const shirt=P(shirtC,.76),shirtDark=P(new T.Color(shirtC).multiplyScalar(.72),.80),pants=P(pantsC,.82),dark=M(0x171a1c,.48,.12),metal=M(0x9da2a4,.25,.62),skin=P(skinC,.48),hair=P(hairC,.66),white=M(0xf4f3ed,.52),glass=M(0xddeeff,.18,.10,0xffffff,.05);
- const A=(g,m,x,y,z,parent=p)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;parent.add(o);return o};
+ const A=(g,m,x,y,z,parent=p)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;o.userData.legacyAvatarDetail=true;parent.add(o);return o};
  // Woven fabric relief under light, one small shared procedural texture.
  const fabricCanvas=document.createElement('canvas');fabricCanvas.width=fabricCanvas.height=64;
  const fx=fabricCanvas.getContext('2d');fx.fillStyle='#777';fx.fillRect(0,0,64,64);

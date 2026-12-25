@@ -1,11 +1,10 @@
 {
-  "version": "11.5.73",
+  "version": "11.5.74",
   "released_at": "2026-12-25",
-  "title": "Wohnungen, Rathaus und Spielstand",
+  "title": "Realistischere Fahrzeugschäden und Spielfigur",
   "notes": [
-    "Neu eingerichtete Wohnungen mit klaren Räumen, detaillierten Möbeln, Texturen, freiem Durchgang und optimierter Innenkamera.",
-    "Bank, Arbeitsamt und Wohnungsamt haben echte Gebäude, betretbare Zugänge und funktionsbezogene Anzeigen.",
-    "Neue Spielfiguren beginnen im Rathaus. Der ausdrücklich fiktive Spiel-Ausweis fragt eine erfundene Vorgeschichte und schlägt eine Spiel-Nationalität vor, die der Spieler ändern darf.",
-    "Der letzte gültige Ort, die Blickrichtung und der Spiel-Ausweis werden kontobezogen gespeichert; die bestehenden Konten und Spielstände bleiben erhalten."
+    "Bei starken Kollisionen lösen sich Stoßfänger, Grill- und Lampenteile, bleiben vorübergehend auf der Straße und werden bei vollständiger Reparatur entfernt.",
+    "Neu integrierter vollständig bekleideter CC0-MakeHuman-Charakter mit echter Skelett-Animation und detaillierten Materialien; vorhandene Figur bleibt als Fallback.",
+    "Wohnungen, Rathaus, Spielstand und Verkehr der vorherigen Version bleiben erhalten."
   ]
 }

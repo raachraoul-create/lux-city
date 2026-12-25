@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const T=await import(process.env.THREE_TEST_MODULE||'three');const mod=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync('vehicle-damage-parts-v11571b.js','utf8')).toString('base64'));
+ assert.equal(mod.damageStage(.025),0);assert.equal(mod.damageStage(.22),1);assert.equal(mod.damageStage(.78),2);assert.deepEqual(mod.partPlan(4,.25),[]);assert.deepEqual(mod.partPlan(7,.23),['lens','fragment']);assert.equal(mod.partPlan(16,.78).length,6);
+ const b={halfLength:2.4,halfWidth:1,height:1.55},front={front:.78,rear:0},rear={front:0,rear:.24};
+ assert(mod.triangleLost('Paint_Blue',true,.5,.5,2.25,b,front));assert(!mod.triangleLost('Paint_Blue',true,-.8,.5,2.25,b,front));assert(!mod.triangleLost('Paint_Blue',true,.5,1.3,1.7,b,front));assert(!mod.triangleLost('Paint_Blue',true,.5,.5,-2.25,b,front));
+ assert(mod.triangleLost('Lens_Red',false,.65,.78,-2.24,b,rear));assert(!mod.triangleLost('Paint_Blue',true,.65,.55,-2.24,b,rear));assert(!mod.triangleLost('Glass',false,.6,.7,2.24,b,front));
+ const scene=new T.Scene(),car=new T.Group();scene.add(car);car.userData.halfW=1.06;car.userData.halfL=2.45;
+ const fx=mod.createDamageDebris(T,{scene},car,{mobile:false});const v={id:'fixture',colorHex:0x235b90,bodyDamage71:{front:.78,rear:0}};
+ const detail={speed:16.5,reverse:false,damage:{damage:v.bodyDamage71}};
+ assert.equal(fx.spawn({...detail,speed:5},v),0);assert.equal(fx.stats.total,0);assert.equal(fx.spawn(detail,v),6);assert.equal(fx.stats.total,6);assert.equal(fx.stats.sparks,12);
+ assert.equal(fx.spawn(detail,v),0);assert.equal(fx.stats.total,6);assert(fx.stats.poolDraws<=6);
+ for(let i=0;i<100;i++)fx.update(1/30,v);assert.equal(fx.stats.settled,6);assert.equal(fx.stats.sparks,0);assert(fx.stats.parts.every(p=>Math.abs(p.lowest-.037)<1e-5));
+ v.bodyDamage71.rear=.24;assert.equal(fx.spawn({speed:7,reverse:true,damage:{damage:v.bodyDamage71}},v),2);assert.equal(fx.stats.total,8);
+ for(let i=0;i<20;i++)fx.spawn(detail,{...v,id:'repeated-fixture-'+i});assert(fx.stats.total<=mod.DEBRIS_LIMIT);assert(fx.stats.sparks<=14);
+ for(let i=0;i<940;i++)fx.update(1/30,v);assert.equal(fx.stats.total,0);assert.equal(fx.stats.sparks,0);assert(!fx.root.visible);
+ const mob=mod.createDamageDebris(T,{scene},car,{mobile:true});for(let i=0;i<20;i++)mob.spawn(detail,{...v,id:'repeat-'+i});assert(mob.stats.total<=10);assert(mob.stats.sparks<=14);
+ const restore=mod.createDamageDebris(T,{scene},car,{mobile:true});restore.spawn(detail,v);assert(restore.stats.total>0);delete v.bodyDamage71;restore.update(.03,v);assert.equal(restore.stats.total,0);assert.equal(restore.stats.sparks,0);
+ console.log('PASS distinct masks, low-speed no debris, actual car-local color and placement, 14/10 caps, sparks lifetime, settled 3.7cm clearance, 30s cleanup, repair cleanup');
+})().catch(err=>{console.error(err);process.exitCode=1});

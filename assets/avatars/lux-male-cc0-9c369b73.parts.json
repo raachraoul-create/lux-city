@@ -1,0 +1,52 @@
+{
+  "format": "glb",
+  "bytes": 3502012,
+  "sha256": "9c369b73849b109e1a4f2055dfc2f7f1472c6e16dd45436d22f53ab406b27a91",
+  "parts": [
+    {
+      "name": "lux-male-cc0-9c369b73.part01.bin",
+      "bytes": 400000,
+      "sha256": "24fdeee4dd87324997bcb82d7fd6d03a455eba76d26ae3e128ea39901046c867"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part02.bin",
+      "bytes": 400000,
+      "sha256": "09d2af649be501bc6da3b2411b8eb1a0b7493fc3ae29005bfc28f0dac2eb642c"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part03.bin",
+      "bytes": 400000,
+      "sha256": "89b6af0dcb28c27f61c0448bc21bcc8ba44e0ec0e9b558042e043f716000923c"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part04.bin",
+      "bytes": 400000,
+      "sha256": "982b19d7606c71df97cc3c858815930d1c4779cb734246cd7812d7d639f14c75"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part05.bin",
+      "bytes": 400000,
+      "sha256": "03cc8d0517cfd5ccc492210d33454e32e66cd42a5e2f9b54e0036628a94935e4"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part06.bin",
+      "bytes": 400000,
+      "sha256": "bb338981c5b53135df0f6b0ee3047892cfc583ed8388d3031192b6238b73db8f"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part07.bin",
+      "bytes": 400000,
+      "sha256": "a55dff1cfbd981208097bf5f5457c3f96710577ce1bd8f7d7eff29d6beb664c9"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part08.bin",
+      "bytes": 400000,
+      "sha256": "20e0f38b40d09bbf7bbbdc2123d573534e2a28e601de28816ba96bc2163b441c"
+    },
+    {
+      "name": "lux-male-cc0-9c369b73.part09.bin",
+      "bytes": 302012,
+      "sha256": "4c31a90a63e16198bae2bc8920dfd8982b395bc915efca6949e46a5e9b245611"
+    }
+  ]
+}

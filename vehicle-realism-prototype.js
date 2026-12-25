@@ -2,8 +2,8 @@
 // Hero meshes are loaded on demand, with an adaptive performance fallback.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {vehicleReflection} from './vehicle-shell-v1200.js?b=20261223v62';
-import {readDamage} from './vehicle-damage-v11571.js';
-import {updateDamageVisual} from './vehicle-damage-visual-v11571.js';
+import {readDamage} from './vehicle-damage-v11571.js?b=parts71b';
+import {updateDamageVisual} from './vehicle-damage-visual-v11571.js?b=parts71b';
 const MODELS={
  sedan:{id:'sedan',name:'Executive Sedan',file:'executive-sedan-lod.glb'},
  suv:{id:'suv',name:'Luxury SUV',file:'luxury-suv-lod.glb'},

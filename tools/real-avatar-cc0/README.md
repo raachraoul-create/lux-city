@@ -1,0 +1,1 @@
+Reproduction documentation and source permissions are in `assets/avatars/README.md`. These are Lux City export/optimization scripts, not a redistributed copy of the MakeHuman/MPFB add-on code. Use a dedicated temporary build directory and the official source at the documented commit. Do not copy the full downloaded system archive into the game release.

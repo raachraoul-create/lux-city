@@ -45,13 +45,13 @@ export function deformBodyPoint(x,y,z,bounds,damage){
  // Front/rear panels only: roof, passenger cell, wheels and ground stay intact.
  const zone=smooth(.52,.98,n)*smooth(.08,.22,yn)*(1-smooth(.70,.94,yn));
  if(!strength||zone<.0001)return {x,y,z,shade:1,amount:0};
- const asym=.78+.22*Math.cos(xn*2.8+end*.62),ridge=.76+.24*Math.cos(xn*8.2+n*13);
+ const asym=.70+.30*smooth(-.85,.65,xn),ridge=.67+.33*Math.cos(xn*8.2+n*13);
  const amount=strength*zone*asym;
  // Bend inward, not beyond the original body/collider. A small creased hood
  // ridge is bounded below the original roof maximum.
- const zz=z-end*Math.min(length*.20,.44)*amount*ridge;
+ const zz=z-end*Math.min(length*.27,.57)*amount*ridge;
  const xx=x*(1-amount*.045);
- const yy=Math.max(.03,Math.min(height-.025,y+amount*.095*Math.sin(xn*7+n*14)));
+ const yy=Math.max(.03,Math.min(height-.025,y+amount*.17*Math.sin(xn*7+n*14)));
  const scrape=.55+.45*Math.sin(xn*26+n*38)*Math.sin(yn*29+xn*13);
  return {x:xx,y:yy,z:zz,shade:clamp(1-amount*(.36+.32*scrape),.37,1),amount};
 }
