@@ -67,7 +67,7 @@ function init(W,PC){
   return player?(window.LuxVehicles?.activeVehicle?.bodyStyle||'sedan'):(car.userData.vehicleClass||'sedan')
  }
  function upgrade(car,idx,player=false){
-  if(!car||car.userData?.emergency500)return;
+  if(!car||car.userData?.emergency500||(!player&&car.getObjectByName('NPCVehicle73')))return;
   const name=player?'PlayerCarPremium960':'VehiclePremium960',body=car.getObjectByName('VehicleBody1200');if(!body)return;
   const cls=bodyStyle(car,player),existing=car.getObjectByName(name);
   const fuel=player?(PC.fuelType||'electric'):car.userData.fuelType;
@@ -104,7 +104,7 @@ function init(W,PC){
   const active=window.LuxVehicles?.activeVehicle;
   for(const row of records){
    if(!row.player){
-    row.group.visible=row.car.visible!==false&&Math.hypot(row.car.position.x-W.player.position.x,row.car.position.z-W.player.position.z)<near;
+    row.group.visible=!row.car.getObjectByName('NPCVehicle73')&&row.car.visible!==false&&Math.hypot(row.car.position.x-W.player.position.x,row.car.position.z-W.player.position.z)<near;
    }else{
     row.group.visible=true;
     row.paint?.color.setHex(Number(active?.colorHex??0xf4f4f1))

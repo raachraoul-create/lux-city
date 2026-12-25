@@ -5,7 +5,7 @@ function init(W){
  let acc=0,near=mobile?58:95,cabin=mobile?34:58;
  W.registerTick?.((dt)=>{acc+=dt;if(acc<.38)return;acc=0;let p=W.player.position;
    for(const c of W.cars){
-     if(!c||c.userData?.emergency500)continue;
+     if(!c||c.userData?.emergency500||c.getObjectByName?.('NPCVehicle73'))continue;
      let d=Math.hypot(c.position.x-p.x,c.position.z-p.z);
      let premium=c.getObjectByName?.('VehiclePremium960'),cab=c.getObjectByName?.('VehicleCabin860');
      if(premium)premium.visible=d<near;

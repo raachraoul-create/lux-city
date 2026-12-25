@@ -1,9 +1,9 @@
 {
-  "version": "11.5.71",
+  "version": "11.5.72",
   "released_at": "2026-12-25",
-  "title": "Lebenssimulation: Fahrzeugschäden und Charakter",
+  "title": "Sicherer Verkehr und neue Fahrzeuge",
   "notes": [
-    "Front- und Heckschäden durch tatsächliche Fahrkollisionen, beeinträchtigter Fahrzeugzustand und nachvollziehbare Werkstattkosten. Fahrzeugpreise und Kollisionsgrenzen bleiben erhalten.",
-    "Neu modellierter erwachsener männlicher Spielercharakter mit integriertem Gesicht, dezenteren Proportionen und geschwindigkeitsabhängiger Bewegung. Keine Waffen-Spielmechanik."
+    "Fahrende NPC-Autos und Busse erkennen und respektieren Spielfiguren und Spielerfahrzeuge; kein Durchfahren und keine Rücksetzung der Figur beim Überqueren.",
+    "Detailreichere markenfreie Verkehrsfahrzeuge, Stadtbus mit vier Rädern und funktionierenden Türen. Die bestehende Werkstatt und Fahrzeugschäden bleiben erhalten."
   ]
 }

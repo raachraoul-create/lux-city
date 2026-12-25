@@ -1,74 +1,117 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
+import {vehicleReflection} from './vehicle-shell-v1200.js?b=20261223v62';
 let q=setInterval(()=>{let A=window.LuxCityActivity570||window.LuxCityActivity560;if(!window.LuxWorld?.scene||!A?.bus||!window.LuxLife)return;clearInterval(q);init(A.bus)},320);
 function init(bus){
- const W=LuxWorld,L=LuxLife,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
+ const W=LuxWorld,L=LuxLife,env=vehicleReflection();
  const old=bus.getObjectByName('LuxTransitVisual970');if(old)bus.remove(old);
+ const doors=bus.userData.busDoor530;
+ // Remove only the bus' original eight-wheel rectangular placeholder. Keep
+ // the actual route, existing door group (same animated leaves) and root size.
+ for(const node of [...bus.children])if(node!==doors){node.removeFromParent();node.traverse(n=>{n.geometry?.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material])m?.dispose()})}
  const root=new T.Group();root.name='LuxTransitVisual970';bus.add(root);
- const M=(c,r=.60,m=.08,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
+ const M=(c,r=.55,m=.08,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei,envMap:env,envMapIntensity:.35});
+ const paint=new T.MeshPhysicalMaterial({color:0xe9e9df,roughness:.27,metalness:.22,clearcoat:.65,envMap:env,envMapIntensity:.7});
+ const accent=new T.MeshPhysicalMaterial({color:0xd9b731,roughness:.29,metalness:.18,clearcoat:.56,envMap:env,envMapIntensity:.55});
+ const dark=M(0x1c252b,.33,.32),rubber=M(0x13181b,.9,.03),metal=M(0x9ca6a8,.31,.67),glass=M(0x4d7186,.15,.28),roof=M(0xd0d5d2,.45,.34),vent=M(0x373f42,.48,.36);
+ glass.envMapIntensity=.85;
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
- const body=M(0xe4d34a,.46,.14),dark=M(0x20272b,.34,.36),metal=M(0x7f878b,.28,.62),rubber=M(0x171a1c,.78,.02),seat=M(0x38566d,.76),floor=M(0x4b5356,.82),glass=new T.MeshPhysicalMaterial({color:0x5d8396,roughness:.10,metalness:.08,transparent:true,opacity:.48,transmission:mobile?0:.05,clearcoat:.28}),warm=[],screens=[];
- function signTex(main,sub=''){let c=document.createElement('canvas');c.width=640;c.height=180;let x=c.getContext('2d');x.fillStyle='#111718';x.fillRect(0,0,640,180);x.fillStyle='#f6dd42';x.font='900 68px Arial';x.textAlign='center';x.fillText(main,320,82);if(sub){x.font='700 28px Arial';x.fillText(sub,320,132)}let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
- function screen(x,y,z,w,h,main,sub=''){let m=new T.MeshBasicMaterial({map:signTex(main,sub),toneMapped:false});screens.push(m);A(new T.PlaneGeometry(w,h),m,x,y,z)}
- // front/rear fascia and glazing
- A(new T.BoxGeometry(2.42,.18,1.18),body,0,.48,-3.74);
- A(new T.BoxGeometry(2.22,1.16,.06),glass,0,2.03,-3.77);
- A(new T.BoxGeometry(2.08,.82,.05),glass,0,1.82,3.76);
- A(new T.BoxGeometry(2.28,.18,.52),dark,0,.44,3.72);
- screen(0,2.47,-3.805,1.90,.48,'1','ZENTRUM');
- screen(0,2.36,3.805,1.55,.34,'LINIE 1');
- // side windows and pillars
- for(const sx of[-1,1]){
-   for(const z of[-2.65,-1.35,.0,1.35,2.65])A(new T.BoxGeometry(.035,.86,1.12),glass,sx*1.295,2.02,z);
-   for(const z of[-3.2,-2.05,-.68,.68,2.05,3.2])A(new T.BoxGeometry(.045,1.02,.10),dark,sx*1.305,2.02,z);
-   A(new T.BoxGeometry(.055,.10,6.75),metal,sx*1.31,1.47,0);
-   A(new T.BoxGeometry(.055,.08,6.75),metal,sx*1.31,2.52,0);
+ function box(w,h,d,m,x,y,z,p=root){return A(new T.BoxGeometry(w,h,d),m,x,y,z,p)}
+ function mesh(points,ind,m,name){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setIndex(ind);geo.computeVertexNormals();geo.computeBoundingSphere();const result=A(geo,m,0,0,0);result.name=name;return result}
+ function band(zlist,profile,mat,name){
+  const pts=[],idx=[],n=8;
+  for(const z of zlist){const w=halfWidth(z),section=profile(z,w);for(const p of section)pts.push(p[0],p[1],z)}
+  for(let i=0;i<zlist.length-1;i++)for(let j=0;j<n-1;j++){let a=i*n+j,b=a+1,c=b+n,d=a+n;idx.push(a,c,b,a,d,c)}
+  return mesh(pts,idx,mat,name)
  }
- // interior floor, seats and handrails
- A(new T.BoxGeometry(2.10,.09,6.55),floor,0,.63,.05);
- const seatZ=[-2.15,-1.10,.05,1.20,2.35];
- for(const z of seatZ){
-   for(const x of[-.72,.72]){
-     A(new T.BoxGeometry(.52,.15,.48),seat,x,.88,z);
-     let b=A(new T.BoxGeometry(.52,.62,.12),seat,x,1.19,z+.18);b.rotation.x=-.08;
-     A(new T.BoxGeometry(.34,.10,.12),dark,x,1.53,z+.22);
-   }
+ function halfWidth(z){let a=Math.abs(z);return 1.26-.16*Math.max(0,(a-3.10)/.60)**1.5}
+ const sections=new Set([-3.70,-3.62,-3.48,-3.28,-2.8,-1.7,-.9,0,.9,1.7,2.8,3.28,3.48,3.62,3.70]);
+ const axles=[-2.28,2.25],radius=.46;
+ for(const z of axles)for(let k=0;k<=12;k++)sections.add(z+.57*Math.cos(Math.PI*k/12));
+ const zs=[...sections].sort((a,b)=>a-b);
+ // Integrated wheel arches: cut lower side panels only, leave central chassis.
+ band(zs,(z,w)=>{const a=Math.min(...axles.map(c=>Math.abs(z-c))),cut=a<.57?Math.max(.39,radius+.025+Math.sqrt(.57*.57-a*a)):.39;
+ return [[-w*.73,.38],[-w*.96,cut],[-w,Math.max(cut+.018,.80)],[-w,1.28],[w,1.28],[w,Math.max(cut+.018,.80)],[w*.96,cut],[w*.73,.38]]},paint,'RoundedLowFloorBody');
+ // Narrow continuous dark glass belt with curved front/rear shoulders.
+ band(zs,(z,w)=>[[-w,1.28],[-w,1.62],[-w*.99,2.33],[-w*.88,2.57],[w*.88,2.57],[w*.99,2.33],[w,1.62],[w,1.28]],glass,'PanoramicWindowBelt');
+ // Crowned aerodynamic roof below HVAC.
+ band(zs,(z,w)=>[[-w*.87,2.57],[-w*.83,2.65],[-w*.65,2.72],[-w*.24,2.75],[w*.24,2.75],[w*.65,2.72],[w*.83,2.65],[w*.87,2.57]],paint,'CrownedRoof');
+ // Close the front/rear: glass and painted bumpers follow a shallow taper.
+ const front=-3.70,rear=3.70;
+ for(const z of [front,rear]){
+  const frontFace=z<0;
+  box(2.15,1.00,.055,glass,0,1.95,z);
+  box(2.23,.20,.10,paint,0,2.60,z);
+  box(2.18,.72,.10,accent,0,.93,z);
+  box(2.20,.20,.15,dark,0,.46,z);
+  if(frontFace){
+   box(1.12,.18,.018,vent,0,.63,z-.084);
+   for(let i=0;i<6;i++)box(.125,.022,.021,metal,(i-2.5)*.165,.65,z-.098)
+  }else{
+   for(let i=0;i<7;i++)box(1.48,.022,.028,vent,0,1.07+i*.030,z+.047)
+  }
  }
- // aisle poles and overhead rails
- for(const z of[-2.1,-.7,.7,2.1])A(new T.CylinderGeometry(.025,.025,1.75,8),metal,0,1.63,z);
- A(new T.BoxGeometry(.045,.045,5.75),metal,0,2.48,0);
- if(!mobile){
-   for(const z of[-2.2,-1.1,0,1.1,2.2]){
-     let h=A(new T.TorusGeometry(.11,.018,6,14),M(0xd6a836,.44,.20),0,2.20,z);h.rotation.x=Math.PI/2;
-     A(new T.BoxGeometry(.018,.30,.018),metal,0,2.36,z);
-   }
+ // Pillars and thin body seams have restrained trim; yellow skirt runs only
+ // across lower panels, not glass. Right-side entrance panels animate.
+ for(const sx of [-1,1]){
+  const x=sx*1.268;
+  box(.028,.12,6.45,accent,x,.95,0);
+  box(.024,.045,6.62,dark,x,1.28,0);
+  box(.025,.055,6.51,roof,x,2.49,0);
+  for(const z of [-3.02,-1.70,-.82,.85,1.78,3.03])box(.04,1.16,.068,dark,x,1.90,z);
+  for(const z of [-2.9,-1.34,1.30,2.93]){
+   box(.018,.035,.43,metal,x,.87,z);
+   box(.022,.31,.033,dark,x,.85,z+.64)
+  }
+  for(const z of axles){let arch=A(new T.TorusGeometry(.56,.022,6,24,Math.PI),dark,x,.48,z);arch.rotation.set(0,Math.PI/2,0)}
+  // Mirror pods deliberately kept compact: their positions stay within group width.
+  box(.21,.045,.095,dark,sx*1.25,2.10,-3.22);
+  box(.115,.34,.15,dark,sx*1.35,2.06,-3.24);
  }
- // mirrors
- for(const sx of[-1,1]){
-   let arm=A(new T.BoxGeometry(.42,.045,.045),metal,sx*1.48,2.12,-3.20);arm.rotation.z=sx*.18;
-   A(new T.BoxGeometry(.22,.38,.08),dark,sx*1.68,2.10,-3.18);
+ // Correct two-axle arrangement; rear dual tires mounted within the shell.
+ const wheels=[];
+ for(const sx of [-1,1])for(const z of axles){
+  const g=new T.Group();g.position.set(sx*1.135,.48,z);root.add(g);wheels.push(g);
+  let t=A(new T.CylinderGeometry(radius,radius,.235,24),rubber,0,0,0,g);t.rotation.z=Math.PI/2;
+  const disk=A(new T.CylinderGeometry(.314,.314,.065,22),metal,sx*.120,0,0,g);disk.rotation.z=Math.PI/2;
+  const hub=A(new T.CylinderGeometry(.095,.095,.075,16),dark,sx*.151,0,0,g);hub.rotation.z=Math.PI/2;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;let b=A(new T.CylinderGeometry(.024,.024,.021,8),dark,sx*.156,Math.cos(a)*.222,Math.sin(a)*.222,g);b.rotation.z=Math.PI/2}
+  batchStaticDetails(T,g);
  }
- // roof HVAC and route antenna
- A(new T.BoxGeometry(2.0,.38,1.55),M(0x8b9295,.36,.46),0,2.95,.55);
- if(!mobile){let fan=A(new T.CylinderGeometry(.48,.48,.05,24),dark,0,3.17,.55);fan.rotation.x=Math.PI/2}
- A(new T.CylinderGeometry(.018,.025,.62,8),metal,.62,3.24,-1.65);
- // wheel arch lips
- for(const sx of[-1,1])for(const z of[-2.38,2.38]){
-   let arch=A(new T.TorusGeometry(.46,.045,7,22,Math.PI),dark,sx*1.29,.50,z);arch.rotation.y=Math.PI/2;arch.rotation.z=Math.PI/2;
+ // Use the existing doors and their existing open/close state instead of
+ // drawing fake opaque slabs in front of other bus parts.
+ if(doors){
+  for(const [i,leaf] of doors.children.entries()){leaf.geometry?.dispose();leaf.geometry=new T.BoxGeometry(.035,1.65,.96);leaf.material=glass;leaf.position.x=1.285;leaf.position.y=1.45;leaf.position.z=i? .62:-.62;
+   const panel=box(.045,.68,.94,accent,0,-.52,0,leaf);const edge=box(.05,1.65,.025,dark,0,0,i===0?.455:-.455,leaf);
+   box(.065,.19,.04,metal,.01,-.02,i===0?.35:-.35,leaf);
+  }
+  box(.14,.08,2.23,dark,1.26,.55,0);
  }
- // headlights / tail lights / indicators
- const head=M(0xeef7ff,.20,.08,0xeef7ff,0),tail=M(0x8d1d22,.28,.08,0xff2730,0),indicator=M(0x8c5a17,.30,.06,0xffa31c,0);warm.push(head,tail,indicator);
- for(const x of[-.82,.82]){A(new T.BoxGeometry(.34,.18,.045),head,x,.83,-3.79);A(new T.BoxGeometry(.28,.20,.045),tail,x,.86,3.79);A(new T.BoxGeometry(.12,.16,.047),indicator,x*1.18,.84,-3.795)}
- // door step and green open indicator follows existing stop-door state.
- A(new T.BoxGeometry(.18,.12,2.55),dark,1.31,.58,.0);
- const doorLight=M(0x173a24,.22,.04,0x47e27f,0);warm.push(doorLight);A(new T.BoxGeometry(.05,.18,.42),doorLight,1.325,2.48,.0);
- // bus number / fleet plate
- screen(0,.80,3.81,.70,.20,'LC 001');
- W.registerTick?.((dt)=>{
-   const h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19||h<6.4,dusk=(h>=18&&h<19)||(h>=6.4&&h<7.2),open=!!bus.userData.busStopOpen;
-   head.emissiveIntensity+=( (night?1.8:dusk?.55:.10)-head.emissiveIntensity)*Math.min(1,dt*3);
-   tail.emissiveIntensity+=( (night?1.15:dusk?.40:.06)-tail.emissiveIntensity)*Math.min(1,dt*3);
-   indicator.emissiveIntensity+=( ((open?1.25:.08))-indicator.emissiveIntensity)*Math.min(1,dt*5);
-   doorLight.emissiveIntensity+=( ((open?1.7:.08))-doorLight.emissiveIntensity)*Math.min(1,dt*5);
+ const head=M(0xe4f0fc,.16,.13,0xeaf7ff,.2),tail=M(0x9d2834,.23,.09,0xff293a,.15),turn=M(0xa06424,.24,.1,0xffb032,.05);
+ for(const sx of [-1,1]){
+  box(.34,.18,.029,dark,sx*.80,.80,front-.082);box(.29,.057,.032,head,sx*.80,.85,front-.109);box(.19,.084,.032,head,sx*.79,.75,front-.11);
+  box(.16,.27,.030,dark,sx*.89,.93,rear+.065);box(.09,.21,.03,tail,sx*.89,.95,rear+.087);
+  box(.10,.055,.028,turn,sx*.98,.72,front-.085);box(.09,.05,.03,turn,sx*.89,.79,rear+.087);
+ }
+ box(1.85,.26,1.44,roof,0,2.89,.60);
+ for(let i=0;i<7;i++)box(1.60,.028,.028,vent,0,3.032,.22+i*.13);
+ // Legible original fictional transit signage on correctly facing surfaces.
+ function sign(main,sub=''){
+  const c=document.createElement('canvas');c.width=640;c.height=180;const x=c.getContext('2d');x.fillStyle='#13201c';x.fillRect(0,0,640,180);x.fillStyle='#f8c857';x.textAlign='center';x.font='800 65px Arial';x.fillText(main,320,85);if(sub){x.font='700 30px Arial';x.fillText(sub,320,135)}
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:tx,toneMapped:false})
+ }
+ const route=sign('1  ZENTRUM','LUX CITY · STADTVERKEHR'),rearSign=sign('LINIE 1'),plate=sign('LC 001');
+ A(new T.PlaneGeometry(1.95,.36),route,0,2.35,front-.041).rotation.y=Math.PI;
+ A(new T.PlaneGeometry(1.47,.31),rearSign,0,2.28,rear+.042);
+ A(new T.PlaneGeometry(.61,.16),plate,0,.63,rear+.094);
+ const side=sign('1   ZENTRUM');A(new T.PlaneGeometry(1.05,.26),side,1.291,2.27,-1.28).rotation.y=Math.PI/2;
+ batchStaticDetails(T,root);
+ const before={x:bus.position.x,z:bus.position.z};W.registerTick?.(dt=>{
+  const h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19||h<6.4,open=!!bus.userData.busStopOpen,dist=Math.hypot(bus.position.x-before.x,bus.position.z-before.z);
+  before.x=bus.position.x;before.z=bus.position.z;if(dist<2)for(const w of wheels)w.rotation.x-=dist/radius;
+  head.emissiveIntensity+=( (night?1.6:.16)-head.emissiveIntensity)*Math.min(1,dt*3);
+  tail.emissiveIntensity+=( ((bus.userData.speedNow??0)<.1?1.25:night?.50:.12)-tail.emissiveIntensity)*Math.min(1,dt*3);
+  turn.emissiveIntensity+=((open?.95:.04)-turn.emissiveIntensity)*Math.min(1,dt*5);
  });
- window.LuxTransitVisual970={version:'9.7.0',root,bus}
+ window.LuxTransitVisual970={version:'11.5.73',root,bus,wheels}
 }
