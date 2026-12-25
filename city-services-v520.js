@@ -16,6 +16,19 @@ function init(){
   for(let x of[-w*.28,w*.28])add(new T.BoxGeometry(1.9,1.25,.14),glass,x,h*.56,-l/2-.1,g);
   let hinge=new T.Group();hinge.position.set(-1.45,0,l/2+.13);let door=add(new T.BoxGeometry(2.9,3.65,.18),M(0x4c3428,.6,.05),1.45,1.825,0,hinge);let glassDoor=add(new T.BoxGeometry(1.85,2.35,.035),glass,1.45,2.05,-.105,hinge);let handle=add(new T.BoxGeometry(.08,.55,.09),dark,2.55,1.82,-.14,hinge);g.add(hinge);doorMeshes[d.id]={hinge,door,open:false};
   add(new T.BoxGeometry(5.4,.2,2.35),M(0x4c5154,.5,.3),0,3.35,l/2+1.0,g);for(let x of[-2.35,2.35])add(new T.CylinderGeometry(.055,.07,3.5,8),dark,x,1.75,l/2+2.05,g);
+  if(['bank','jobs','housing'].includes(d.id)){
+   const stone=M(d.id==='bank'?0xb8b8b0:0xc2c5bd,.68,.04),trim=M(0x424c50,.38,.28),warm=M(0xd8c8a9,.58,.02);
+   // Larger stone/glass civic storefront, grounded at the real navigable entrance.
+   add(new T.BoxGeometry(w+.22,.50,.30),stone,0,.25,l/2+.24,g);
+   add(new T.BoxGeometry(w+.35,.22,.33),trim,0,3.98,l/2+.24,g);
+   for(let x of[-w*.31,w*.31]){
+    add(new T.BoxGeometry(3.35,2.50,.15),trim,x,1.98,l/2+.21,g);
+    add(new T.BoxGeometry(3.12,2.22,.12),glass,x,1.98,l/2+.31,g);
+    for(let o of[-1.10,0,1.10])add(new T.BoxGeometry(.055,2.24,.05),trim,x+o,1.98,l/2+.39,g);
+    add(new T.BoxGeometry(3.22,.12,.20),stone,x,.73,l/2+.40,g);
+   }
+   for(let x of[-2.2,2.2]){add(new T.BoxGeometry(.47,3.75,.28),stone,x,1.87,l/2+.23,g);add(new T.BoxGeometry(.20,.44,.17),warm,x,2.60,l/2+.40,g)}
+  }
   if(['bakery','cafe','pub'].includes(d.id)){let aw=add(new T.BoxGeometry(7,.18,1.55),M(d.id==='bakery'?0x9b392f:d.id==='cafe'?0x355a48:0x493b36),0,3.65,l/2+.78,g);aw.rotation.x=-.08}
   if(!d.factory){for(let x of[-w*.22,w*.22])add(new T.BoxGeometry(1.7,.7,1.5),M(0x70767a,.35,.45),x,h+.82,-l*.12,g)}
   let sg=sign(d.name,Math.min(13,Math.max(7,w*.72)));sg.position.set(0,h-.8,l/2+.14);g.add(sg);g.position.set(d.x,0,d.z);S.add(g);
@@ -34,7 +47,11 @@ function init(){
  {id:"police",name:"POLIZEI",x:92,z:-218,w:22,l:18,h:9,color:0x9eb3c8,garage:2},
  {id:"fire",name:"FEUERWEHR",x:210,z:92,w:25,l:34,h:10,color:0xb65b4e,garage:3},
  {id:"rescue",name:"RETTUNGSWACHE",x:210,z:-92,w:22,l:27,h:9,color:0xe2ded6,garage:2},
- {id:"hospital",name:"KRANKENHAUS",x:-210,z:-92,w:34,l:30,h:13,color:0xe7e7e2,garage:2}
+ {id:"hospital",name:"KRANKENHAUS",x:-210,z:-92,w:34,l:30,h:13,color:0xe7e7e2,garage:2},
+ // Civic landmarks: their real exterior entrances align with the interior portals.
+ {id:"bank",name:"LUX CITY BANK",x:-108,z:-22,w:14,l:14,h:8,color:0xc9c9c4},
+ {id:"jobs",name:"ARBEITSAMT",x:-88,z:35,w:14,l:14,h:7,color:0xc6c8c8},
+ {id:"housing",name:"WOHNUNGSAMT",x:-143,z:63,w:14,l:14,h:7,color:0xc7c8b7}
  ];defs.forEach(building);
  const emergency=[];
  function ui(){let m=document.querySelector("#modal"),b=document.querySelector("#modalBody");if(!m||!b)return;m.hidden=false;m.style.display="block";b.innerHTML="<h2>🏭 Firmen & Ausbau</h2><p>Firmen können mit ihrem Erfolg vergrößert werden. Ausbau wird vom Firmenkonto bezahlt und erhöht sichtbar die Gebäudestufe.</p>"+defs.filter(d=>["bakery","cafe","pub","mill","sugar","bottler","post"].includes(d.id)&&window.LuxEconomy?.isMine?.(d.id)).map(d=>{let lv=state.levels[d.id]||1,cost=lv*75000;return '<div class="row"><b>'+d.name+'</b> · Stufe '+lv+'<br>Nächster Ausbau: '+cost.toLocaleString("de-DE")+' € <button data-up="'+d.id+'">AUSBAUEN</button></div>'}).join("");b.querySelectorAll("[data-up]").forEach(x=>x.onclick=()=>{let id=x.dataset.up,lv=state.levels[id]||1,cost=lv*75000,R=window.LuxBusinessRisk;if(!R||R.state.status!=='active')return alert('Du brauchst eine aktive Firma.');if(R.state.businessCash<cost)return alert('Firmenkonto reicht nicht.');R.expense(cost);state.levels[id]=lv+1;save();alert('Ausbau bezahlt: '+cost.toLocaleString('de-DE')+' € vom Firmenkonto. Die neue Gebäudestufe erscheint beim nächsten Start.');location.reload()})}

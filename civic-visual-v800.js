@@ -37,9 +37,8 @@ function init(){
  for(const x of[-5.4,5.4]){A(new T.BoxGeometry(2.8,.42,.72),green,x,.23,10.95,g);if(!mobile)for(let k=-3;k<=3;k++){let f=A(new T.SphereGeometry(.13,8,6),M(k%2?0xb44b5c:0xd5a43e,.70),x+k*.32,.58,10.95,g);f.scale.y=.72}}
  A(new T.BoxGeometry(4.2,.12,1.15),brass,0,1.15,7.36,g);
 
- signAt('bank','LUX CITY BANK','#314d67');
- signAt('jobs','ARBEITSAMT','#525f6d');
- signAt('housing','WOHNUNGSAMT','#536d57');
+ // Physical civic buildings carry their own facade signs and entrance doors.
+ // Keep this visual extension focused on the established town hall.
 
  W.registerTick?.((dt)=>{
    let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19.2||h<6.4,dusk=(h>=18&&h<19.2)||(h>=6.4&&h<7.4);

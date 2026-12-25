@@ -1,9 +1,11 @@
 {
-  "version": "11.5.72",
+  "version": "11.5.73",
   "released_at": "2026-12-25",
-  "title": "Sicherer Verkehr und neue Fahrzeuge",
+  "title": "Wohnungen, Rathaus und Spielstand",
   "notes": [
-    "Fahrende NPC-Autos und Busse erkennen und respektieren Spielfiguren und Spielerfahrzeuge; kein Durchfahren und keine Rücksetzung der Figur beim Überqueren.",
-    "Detailreichere markenfreie Verkehrsfahrzeuge, Stadtbus mit vier Rädern und funktionierenden Türen. Die bestehende Werkstatt und Fahrzeugschäden bleiben erhalten."
+    "Neu eingerichtete Wohnungen mit klaren Räumen, detaillierten Möbeln, Texturen, freiem Durchgang und optimierter Innenkamera.",
+    "Bank, Arbeitsamt und Wohnungsamt haben echte Gebäude, betretbare Zugänge und funktionsbezogene Anzeigen.",
+    "Neue Spielfiguren beginnen im Rathaus. Der ausdrücklich fiktive Spiel-Ausweis fragt eine erfundene Vorgeschichte und schlägt eine Spiel-Nationalität vor, die der Spieler ändern darf.",
+    "Der letzte gültige Ort, die Blickrichtung und der Spiel-Ausweis werden kontobezogen gespeichert; die bestehenden Konten und Spielstände bleiben erhalten."
   ]
 }

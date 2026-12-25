@@ -31,13 +31,18 @@ function init(W,H,I){
  }
  function cameraPose(){
    let p=W.player.position,y=W.yaw||0,fx=Math.sin(y),fz=Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y);
-   let preferred=.88,side=.06,cx=p.x-fx*.36+rx*side,cz=p.z-fz*.36+rz*side;
-   for(let d=preferred;d>=.34;d-=.06){
-     let tx=p.x-fx*d+rx*side,tz=p.z-fz*d+rz*side;
-     if(!cameraBlocked(tx,tz)){cx=tx;cz=tz;break}
+   // A compact collision-safe shoulder camera exposes the room instead of the
+   // player's back filling the image. Never place the camera through a wall.
+   let cx=p.x,cz=p.z,found=false;
+   for(let d=1.26;d>=.34&&!found;d-=.08){
+     for(const side of [.54,.32,0,-.32,-.54]){
+       let tx=p.x-fx*d+rx*side,tz=p.z-fz*d+rz*side,clear=true;
+       for(let n=1;n<=4;n++){const q=n/4;if(cameraBlocked(p.x+(tx-p.x)*q,p.z+(tz-p.z)*q)){clear=false;break}}
+       if(clear){cx=tx;cz=tz;found=true;break}
+     }
    }
-   W.camera.position.set(cx,1.61,cz);
-   W.camera.lookAt(p.x+fx*1.35,1.38,p.z+fz*1.35);
+   W.camera.position.set(cx,1.96,cz);
+   W.camera.lookAt(p.x+fx*2.35,1.34,p.z+fz*2.35);
  }
  function forceInside(homeId=id()){
    if(!H.inside)return false;

@@ -46,5 +46,11 @@ function init(){
  touch.onclick=enter;
  addEventListener('keydown',e=>{if(e.repeat||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!H.inside){current=resolve();if(current&&dist()<7.5&&!((window.LuxPlayerCar840||window.LuxPlayerCar750)?.driving)){e.preventDefault();e.stopImmediatePropagation();enter()}}},true);
  let legacy=document.createElement('style');legacy.textContent='#homeEnter431{display:none!important}';document.head.appendChild(legacy);
- setInterval(tick,140);window.LuxHomeAccess840={resolve,enter,get current(){return current}}
+ function restoreEntry(){
+   // Returning from a saved interior must exit at the actual current owned /
+   // rented home's outdoor entrance, not the legacy generic placeholder.
+   if(!H.inside||H.viewing)return false;let p=resolve();if(!p||p.id!==H.currentHomeId||!Number.isFinite(p.x)||!Number.isFinite(p.z))return false;
+   lastEntry={x:p.x,z:p.z,rot:p.rot||0,label:p.label};current=p;return true;
+ }
+ setInterval(tick,140);window.LuxHomeAccess840={resolve,enter,restoreEntry,get current(){return current}}
 }})();
