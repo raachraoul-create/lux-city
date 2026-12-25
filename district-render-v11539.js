@@ -7,7 +7,7 @@ import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=202
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 import {planDistrictGardens,planDistrictPlazas} from './district-gardens-v11566.js?b=20261224v66';
-import {planDistrictStreets} from './district-streets-v11567.js';
+import {planDistrictBlocks,planDistrictWalkLinks,groundRecess,podiumTerrace} from './district-blocks-v11568.js';
 let tries=0,readyDeadline=0;
 // All static obstacle producers have finished before reserving new city lots.
 // This is an asynchronous barrier; the game itself, controls, login and traffic
@@ -83,7 +83,7 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
  const storefrontColors=['#286457','#995736','#2e546b','#773a42','#574668'];
  const shopGlass=['#786b53','#8d7556','#665f4e','#8b7861','#706553'];
  const stone=['#c9b68f','#adb3a6','#beb095','#c0a08a','#c5bdb0'];
- function shopfront(g,b,front,plinth,i){
+ function shopfront(g,b,front,plinth,i,recess){
   const {alongX,side}=front,width=(alongX?b.w:b.d),half=(alongX?b.d:b.w)/2;
   const box=(list,offset,y,w,h,near,thickness,color)=>{
    const step=side*(half+near);
@@ -108,19 +108,21 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    box(g.body,s*width*.460,top*.48,width*.048,top*.94,.034,.054,stone[i]);
   }
   const mid=(top-.50+.30)/2,height=top-.81;
+  for(let j=1;j<bays;j++){const pos=(j-bays/2)*gap;box(g.body,pos,(top-.50)/2,.23,top-.50,-recess/2,recess,stone[i]);}
+  box(g.body,0,.027,width-.05,.054,-recess/2,recess,'#96938a');
   for(let j=0;j<bays;j++){
    const door=j===(i%bays), offset=door?shopDoorOffset(b,alongX):(j-(bays-1)/2)*gap;
-   box(g.body,offset,mid,gap*.95,height,.024,.044,rail);
-   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051,.037,door?'#667e80':shopGlass[(i+j)%shopGlass.length]);
+   box(g.body,offset,mid,gap*.95,height,.024-recess,.044,rail);
+   box(g.faces,offset,mid+(door?.04:.08),gap*(door?.64:.84),height*(door?.92:.82),.051-recess,.037,door?'#667e80':shopGlass[(i+j)%shopGlass.length]);
    if(door){
-    box(g.body,offset,.027,gap*.82,.045,.045,.072,'#7c7b74');
-    box(g.body,offset,mid,.052,height*.92,.057,.032,metal);
-    box(g.body,offset+gap*.075,mid-.08,.09,.19,.062,.025,metal);
+    box(g.body,offset,.027,gap*.82,.045,.045-recess,.072,'#7c7b74');
+    box(g.body,offset,mid,.052,height*.92,.057-recess,.032,metal);
+    box(g.body,offset+gap*.075,mid-.08,.09,.19,.062-recess,.025,metal);
    }else{
-    box(g.body,offset,.19,gap*.91,.34,.034,.064,plinthStone);
-    box(g.body,offset,.37,gap*.935,.045,.051,.098,stone[i]);
-    box(g.body,offset,mid-height*.18,gap*.82,.040,.060,.028,metal);
-    box(g.body,offset,mid+.08,.042,height*.80,.058,.022,rail);
+    box(g.body,offset,.19,gap*.91,.34,.034-recess,.064,plinthStone);
+    box(g.body,offset,.37,gap*.935,.045,.051-recess,.098,stone[i]);
+    box(g.body,offset,mid-height*.18,gap*.82,.040,.060-recess,.028,metal);
+    box(g.body,offset,mid+.08,.042,height*.80,.058-recess,.022,rail);
    }
   }
  }
@@ -184,10 +186,10 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const plinth=tower?4.0:b.zone==='block'?2.55:2.35;
   // Margins remain navigable. A kerb collar never extends onto the existing walkway.
   g.base.push([x,.032,z,w+1,.05,d+1,b.zone==='edge'?'#9b9b84':'#a9a49a']);
-  g.body.push([x,plinth/2,z,w,plinth,d,trim]);
   const front=streetFacingFacade(b,R.roadPaths);
+  const recessed=groundRecess(b,front,plinth,trim);g.body.push(...recessed.body);
   const residenceFront=front||streetFacingFacade({...b,zone:"block"},R.roadPaths)||{alongX:true,side:1};
-  if(front){shopfront(g,b,front,plinth,i);fronts.push({lot:b,front});}
+  if(front){shopfront(g,b,front,plinth,i,recessed.depth);fronts.push({lot:b,front});}
   else if(b.zone!=='tower'){
    const f=residenceFront,dep=f.alongX?d:w;
    const add=(offset,yy,ww,hh,near,thickness,c)=>g.body.push(facadeBox(f.alongX,f.side,x,z,dep,offset,yy,ww,hh,near,thickness,c));
@@ -229,6 +231,7 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    const {podiumH,sections}=towerComposition({...b,arch:variant});
    // Taller mixed-use podium, recognizable entrance/shops and first office level.
    shell(g,x,z,w,d,plinth,podiumH-plinth,base,trim,'block',front,stone[i],1,false,i);
+   g.body.push(...podiumTerrace(b,podiumH,sections,frame,roof));
    for(const [k,q] of sections.entries()){
     const high=q.y+q.h;
     g.towers.push([q.x,q.y+q.h/2,q.z,q.w,q.h,q.d,c]);
@@ -252,14 +255,21 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    const guarded=!!front&&b.zone==='block'&&guardLots.length<MAX_GUARD_BLOCKS;
    if(guarded)guardLots.push(b);
    const pitched=b.zone==='edge'||(b.zone==='block'&&i%3!==1),rise=pitched?Math.min(b.zone==='edge'?2.4:2.5,h*(b.zone==='edge'?.27:.21)):0,wallTop=h-rise;
-   shell(g,x,z,w,d,plinth,wallTop-plinth,base,trim,b.zone,residenceFront,stone[i],i===3?2:1,guarded,i);
+   if(b.zone==='block'&&!pitched&&h>=15){
+    const split=Math.round((h-plinth)*.66/2.86)*2.86;
+    shell(g,x,z,w,d,plinth,split,base,trim,b.zone,residenceFront,stone[i],1,guarded,i);
+    const inset=.86;
+    shell(g,x,z,w-2*inset,d-2*inset,plinth+split,wallTop-plinth-split,base,stone[i],b.zone,residenceFront,stone[i],1,false,i);
+    g.body.push(...podiumTerrace(b,plinth+split,[{z,d:d-2*inset}],trim,roof));
+   }else shell(g,x,z,w,d,plinth,wallTop-plinth,base,trim,b.zone,residenceFront,stone[i],i===3?2:1,guarded,i);
    if(pitched){
     g.roofs.push([x,wallTop+.11,z,w+.14,rise-.11,d+.14,roof]);
     g.body.push([x+w*.24,wallTop+rise*.66,z-d*.19,.73,rise*1.1,.78,trim]);
     g.body.push([x+w*.24,wallTop+rise*1.21,z-d*.19,.87,.13,.91,roof]);
    }else{
     // Flat urban roofs with parapet rails and discreet service penthouse.
-    for(const side of [-1,1]){g.body.push([x,h+.28,z+side*(d/2-.10),w,.36,.19,roof]);g.body.push([x+side*(w/2-.1),h+.28,z,.19,.36,d-.3,roof]);}
+    const rw=w-(b.zone==='block'&&h>=15?1.72:0),rd=d-(b.zone==='block'&&h>=15?1.72:0);
+    for(const side of [-1,1]){g.body.push([x,h+.28,z+side*(rd/2-.10),rw,.36,.19,roof]);g.body.push([x+side*(rw/2-.1),h+.28,z,.19,.36,rd-.3,roof]);}
     g.body.push([x+w*.18,h+.37,z-d*.18,w*.28,.69,d*.26,roof]);
    }
   }
@@ -269,8 +279,10 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
  for(const p of paths)group(p.lot).base.push([p.x,.030,p.z,p.hx*2,.048,p.hz*2,'#acaa9f']);
  const gardens=stableStatic?planDistrictGardens({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),paths}):[];
  for(const garden of gardens){const g=group(garden.lot);g.body.push(...garden.body,...(mobile?[]:garden.fine));g.base.push(...garden.base);g.plants.push(...garden.plants);}
- const streets=stableStatic?planDistrictStreets({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
- for(const q of streets)group(q.lot).base.push([q.x,.005,q.z,q.hx*2,.026,q.hz*2,q.lot.zone==='edge'?'#9f9988':q.kind==='front'?'#b7b7ad':q.kind==='court'?'#aaa99d':'#95978e']);
+ const streets=stableStatic?planDistrictBlocks({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
+ for(const q of streets)group(q.lot).base.push([q.x,.005,q.z,q.hx*2,.026,q.hz*2,q.lot.zone==='edge'?'#9f9988':q.kind==='front'?'#b7b7ad':q.kind==='court'?'#aaa99d':q.kind==='blockwalk'?'#aaa99d':'#95978e']);
+ const walkLinks=stableStatic?planDistrictWalkLinks({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens,junctions:R.junctions}):[];
+ for(const q of walkLinks)group(q.lot).base.push([q.x,.037,q.z,q.hx*2,.022,q.hz*2,'#acaa9f']);
  W.districtDecorBoxes=gardens.flatMap(g=>g.solid);
  const plazas=stableStatic?planDistrictPlazas({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
  for(const p of plazas)group(p.lot).base.push([p.x,.022,p.z,p.hx*2,.034,p.hz*2,p.lot.zone==='edge'?'#a69d87':'#b5b2a7']);
@@ -289,5 +301,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.67',streets,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.68',streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
 }

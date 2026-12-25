@@ -1,9 +1,9 @@
 {
-  "version": "11.5.67",
-  "released_at": "2026-12-24",
-  "title": "Grafik V2: Stadtstraßen und Vorplätze",
+  "version": "11.5.68",
+  "released_at": "2026-12-25",
+  "title": "Grafik V2: Stadtquartiere und Architektur",
   "notes": [
-    "Breite, begehbare Pflastervorplätze und seitliche Hofbereiche ergänzen die grünen Gärten. Bestehende Fahrbahnen, Zufahrten und Gebäude bleiben unverändert.",
-    "Abgestimmte Fassadenfarben und zusammenhängende Eingangsbereiche; keine neuen Hindernisse."
+    "Zusammenhängendere Stadtquartiere mit zusätzlichen begehbaren, auf Straßen und Grundstücke abgestimmten Pflasterflächen.",
+    "Vertiefte Ladenfronten mit tragenden Pfeilern, Dachterrassen und abgesetzten oberen Geschossen. Fahrzeugmodelle, Grundstücke und Kollisionen bleiben unverändert."
   ]
 }
