@@ -2,7 +2,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.modul
 import {installCurtainWall,towerComposition} from './district-skyline-v11564.js?b=20261223v65';
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
-import {installMasonryFinish} from './district-masonry-v11553.js?b=20261223v65';
+import {installLimestoneFinish} from './district-limestone-v11570.js';
 import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261224v66';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
@@ -37,7 +37,7 @@ function build(W,R,C,S,doors,stableStatic){
  const glass=['#566c72','#637d88','#678695','#5f737b','#536979'];
  const anisotropy=Math.min(mobile?2:6,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:.03});
- const masonryTile=installMasonryFinish(T,material,anisotropy);
+ const masonryTile=installLimestoneFinish(T,material,anisotropy);
  const paneFinish=new T.DataTexture(makePanePixels(),PANE_SIZE,PANE_SIZE,T.RGBAFormat);
  paneFinish.colorSpace=T.SRGBColorSpace;
  paneFinish.magFilter=T.LinearFilter;paneFinish.minFilter=T.LinearMipmapLinearFilter;paneFinish.generateMipmaps=true;
@@ -301,5 +301,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.68',streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.70',streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
 }

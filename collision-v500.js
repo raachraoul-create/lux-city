@@ -5,7 +5,7 @@ function insert(entry,minX,maxX,minZ,maxZ){
  }
 }
 function ensureIndex(){
- const obs=W.obstacles||empty,houses=W.houseSites||empty,buildings=window.LuxCityServices?.buildings||empty,district=W.districtFootprints||empty,decor=W.districtDecorBoxes||empty,furniture=W.streetFurnitureBoxes||empty,size=obs.length+','+houses.length+','+buildings.length+','+district.length+','+decor.length+','+furniture.length,now=performance.now();
+ const obs=W.obstacles||empty,houses=W.houseSites||empty,buildings=window.LuxCityServices?.buildings||empty,district=W.districtFootprints||empty,decor=W.districtDecorBoxes||empty,furniture=W.streetFurnitureBoxes||empty,landscape=W.streetscapeBoxes||empty,size=obs.length+','+houses.length+','+buildings.length+','+district.length+','+decor.length+','+furniture.length+','+landscape.length,now=performance.now();
  if(indexedObstacles===obs&&indexedHouses===houses&&indexedBuildings===buildings&&counts===size&&now-builtAt<1000)return;
  cells.clear();cachedBoxes=[];indexedObstacles=obs;indexedHouses=houses;indexedBuildings=buildings;counts=size;builtAt=now;
  for(const o of obs){if(o.legacyHouse)continue;const radius=o.r||.5;insert({circle:o,seen:0},o.x-radius,o.x+radius,o.z-radius,o.z+radius)}
@@ -14,6 +14,7 @@ function ensureIndex(){
  for(const b of district)cachedBoxes.push(b);
  for(const b of decor)cachedBoxes.push(b);
  for(const b of furniture)cachedBoxes.push(b);
+ for(const b of landscape)cachedBoxes.push(b);
  for(const b of cachedBoxes){const c=Math.abs(Math.cos(b.rot)),s=Math.abs(Math.sin(b.rot)),hx=c*b.hx+s*b.hz,hz=s*b.hx+c*b.hz;insert({box:b,seen:0},b.x-hx,b.x+hx,b.z-hz,b.z+hz)}
 }
 function boxes(){ensureIndex();return cachedBoxes}

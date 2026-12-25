@@ -1,9 +1,9 @@
 {
-  "version": "11.5.69",
+  "version": "11.5.70",
   "released_at": "2026-12-25",
-  "title": "Grafik V2: Straßenbeleuchtung und Bushaltestellen",
+  "title": "Grafik V2: Stadtgrün und Fassadenmaterialien",
   "notes": [
-    "Moderne LED-Straßenlampen am tatsächlichen Straßenverlauf, mit warmen Lichtflächen bei Dämmerung und Nacht.",
-    "Linie 1 erhält überdachte Wartebereiche mit Glas, Sitzbank und Haltestellenbeschriftung. Die Gehwege bleiben frei."
+    "Geplante begrünte Straßenränder mit Steinbordsteinen, bepflanzten Straßenmöbeln und zusammenhängenden gepflasterten Randstreifen.",
+    "Neue Baum- und Pflanzbeete um Haltestellen und Stadtstraßen. Ein mit Google Flow eigens erstelltes Kalksteinmaterial ersetzt eine Tonspur der Fassadentextur. Gebäudegeometrie, Fahrzeuge und Bushaltestellen bleiben unverändert."
   ]
 }
