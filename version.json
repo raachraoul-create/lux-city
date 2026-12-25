@@ -1,9 +1,9 @@
 {
-  "version": "11.5.68",
+  "version": "11.5.69",
   "released_at": "2026-12-25",
-  "title": "Grafik V2: Stadtquartiere und Architektur",
+  "title": "Grafik V2: Straßenbeleuchtung und Bushaltestellen",
   "notes": [
-    "Zusammenhängendere Stadtquartiere mit zusätzlichen begehbaren, auf Straßen und Grundstücke abgestimmten Pflasterflächen.",
-    "Vertiefte Ladenfronten mit tragenden Pfeilern, Dachterrassen und abgesetzten oberen Geschossen. Fahrzeugmodelle, Grundstücke und Kollisionen bleiben unverändert."
+    "Moderne LED-Straßenlampen am tatsächlichen Straßenverlauf, mit warmen Lichtflächen bei Dämmerung und Nacht.",
+    "Linie 1 erhält überdachte Wartebereiche mit Glas, Sitzbank und Haltestellenbeschriftung. Die Gehwege bleiben frei."
   ]
 }

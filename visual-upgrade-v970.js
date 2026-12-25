@@ -51,7 +51,7 @@ function init(W){
   const glass=new T.MeshPhysicalMaterial({color:0x7fa7b9,roughness:.08,metalness:.07,transparent:true,opacity:mobile?.82:.72,transmission:mobile?0:.10,clearcoat:.35,clearcoatRoughness:.12});
 
   const wetMats=[];
-  const lamps=[];
+  const lamps=[],streetLampGroups=[];
 
   function roadSize(rd){
     const p=rd?.mesh?.geometry?.parameters||{};
@@ -177,7 +177,7 @@ function init(W){
   const pole=M(0x343b3e,.38,.34);
   const benchWood=M(0x73513f,.72,.03);
   function lampPost(x,z,rot=0){
-    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
+    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);streetLampGroups.push(g);
     A(new T.CylinderGeometry(.055,.085,4.9,9),pole,0,2.45,0,g);
     A(new T.BoxGeometry(.86,.06,.06),pole,.39,4.72,0,g);
     const bulb=A(new T.BoxGeometry(.36,.13,.23),warm,.80,4.62,0,g);lamps.push(bulb);
@@ -237,5 +237,5 @@ function init(W){
     }
   });
 
-  window.LuxVisual970={root,version:'9.7.1',batchedFacadeDraws};
+  window.LuxVisual970={root,version:'9.7.1',batchedFacadeDraws,streetLampGroups};
 }

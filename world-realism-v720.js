@@ -35,4 +35,4 @@ if(!alignStreetLamps()){
  let attempts=0;
  const wait=setInterval(()=>{if(alignStreetLamps()||++attempts===40)clearInterval(wait)},250);
 }
-window.LuxWorldRealism720=window.LuxWorldRealism730={version:'7.3.0',details,lamps:lampLights,lampBulbMaterial:bulbMat}},300);
+window.LuxWorldRealism720=window.LuxWorldRealism730={version:'7.3.0',details,streetLamps:streetLamps.map(v=>v.group),shelters,lamps:lampLights,lampBulbMaterial:bulbMat}},300);
