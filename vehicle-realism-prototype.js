@@ -1,7 +1,7 @@
 // One close player vehicle only. No NPC asset loads, no physics/save edits.
 // Hero meshes are loaded on demand, with an adaptive performance fallback.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {vehicleReflection} from './vehicle-shell-v1200.js?b=20261223v62';
+import {cityCarReflection,applyHeroFinish,paintFinish} from './vehicle-finish-v11575.js';
 import {readDamage} from './vehicle-damage-v11571.js?b=parts71b';
 import {updateDamageVisual} from './vehicle-damage-visual-v11571.js?b=parts71b';
 const MODELS={
@@ -35,7 +35,7 @@ const q=setInterval(()=>{
  clearInterval(q);
  const enabled=new URLSearchParams(location.search).get('vehicleDetail')!=='0';
  const api=window.LuxVehiclePrototype={state:enabled?'idle':'disabled',enabled,source:'Vinish.dev · CC BY 4.0'};
- const reflection=vehicleReflection();
+ const reflection=cityCarReflection();
  let hero=null,active=false,oldVisible=true,loading=null,epoch=0,lastStyle=null,lowCount=0,goodCount=0,slow=false,lastSample=0;
  const failed=new Set(),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  const credit=document.createElement('span');credit.id='luxVehicleTrialCredits';credit.style='position:fixed;left:8px;bottom:19px;z-index:28;font:11px Arial;background:#17202ddd;color:white;padding:5px;border-radius:4px;pointer-events:auto';credit.hidden=true;
@@ -74,6 +74,7 @@ const q=setInterval(()=>{
    const sources=nodes.map(n=>wheelSources.find(w=>Math.sign(w.position.x)===-Math.sign(n.position.x)&&Math.sign(w.position.z)===-Math.sign(n.position.z)));
    if(sources.some(s=>!s))throw Error('Wheel mapping incomplete');
    const initial=nodes.map(n=>n.quaternion.clone());
+   applyHeroFinish(raw);
    const paint=new Set(),accent=new Set(),tail=new Set(),front=new Set(),materials=new Set();
    raw.traverse(n=>{if(n.isMesh){
     n.castShadow=false;n.receiveShadow=true;
@@ -84,11 +85,7 @@ const q=setInterval(()=>{
         // Keep original contrasting roof, body trim and racing stripes.
         const contrast=(spec.id==='offroad'&&n!=='Paint_Sand')||(spec.id==='muscle'&&n==='Paint_Black');
         (contrast?accent:paint).add(m);
-        m.envMap=reflection;m.envMapIntensity=.78;m.metalness=.45;m.roughness=.24;
-        if(m.isMeshPhysicalMaterial){m.clearcoat=.88;m.clearcoatRoughness=.15;}
-      }else if(/^(Glass|Glass_Dark|Chrome|Alloy|Mirror|Lens|Reflector)/.test(n)){
-        m.envMap=reflection;m.envMapIntensity=n.startsWith('Glass')?.6:.85;
-        if(n.startsWith('Glass'))m.roughness=Math.min(m.roughness,.18);
+        paintFinish(m);
       }
       if(n==='LED_Red')tail.add(m);
       if(n==='LED')front.add(m);
@@ -112,7 +109,7 @@ const q=setInterval(()=>{
   if(!hero){if(!loading&&!failed.has(id))load(spec);return;}
   if(!active){oldVisible=P.visual.visible;P.visual.visible=false;active=true;}
   hero.model.visible=true;credit.hidden=false;
-  const damage=readDamage(v);api.damageStats=updateDamageVisual(T,P.car,hero.model,v,true);if(api.damageStats?.materialRemap){for(const list of [hero.paint,hero.accent])for(let i=0;i<list.length;i++)list[i]=api.damageStats.materialRemap.get(list[i])||list[i]}window.LuxVehicleLighting560?.updateReverse?.();const hex=Number(v?.colorHex??0xf4f4f1);for(const m of hero.paint){m.color.setHex(hex);const wear=1-Math.max(0,Math.min(100,Number(v?.condition??100)))/100;m.roughness=.24+wear*.24;if(m.isMeshPhysicalMaterial)m.clearcoatRoughness=.15+wear*.3;}
+  const damage=readDamage(v);api.damageStats=updateDamageVisual(T,P.car,hero.model,v,true);if(api.damageStats?.materialRemap){for(const list of [hero.paint,hero.accent])for(let i=0;i<list.length;i++)list[i]=api.damageStats.materialRemap.get(list[i])||list[i]}window.LuxVehicleLighting560?.updateReverse?.();const hex=Number(v?.colorHex??0xf4f4f1);for(const m of hero.paint){m.color.setHex(hex);paintFinish(m,v?.condition??100);}
   for(let i=0;i<hero.nodes.length;i++){const w=hero.sources[i];hero.nodes[i].quaternion.setFromEuler(new T.Euler(-w.rotation.x,w.rotation.y,0,'YXZ')).multiply(hero.initial[i]);}
   for(const m of hero.tail){m.emissive?.setHex(0xff2233);m.emissiveIntensity=(P.car.userData.brakeLight?1.5:.25)*(1-damage.rear*.65);}
   const hour=window.LuxLife?.state?.hour??12;for(const m of hero.front)m.emissiveIntensity=(hour>=19||hour<7?.8:.25)*(1-damage.front*.65);

@@ -1,10 +1,9 @@
 {
-  "version": "11.5.74",
+  "version": "11.5.75",
   "released_at": "2026-12-25",
-  "title": "Realistischere Fahrzeugschäden und Spielfigur",
+  "title": "Fahrzeuglack, Verglasung und Verkehrsdetails",
   "notes": [
-    "Bei starken Kollisionen lösen sich Stoßfänger, Grill- und Lampenteile, bleiben vorübergehend auf der Straße und werden bei vollständiger Reparatur entfernt.",
-    "Neu integrierter vollständig bekleideter CC0-MakeHuman-Charakter mit echter Skelett-Animation und detaillierten Materialien; vorhandene Figur bleibt als Fallback.",
-    "Wohnungen, Rathaus, Spielstand und Verkehr der vorherigen Version bleiben erhalten."
+    "Überarbeitete Lackreflexion mit Stadt-Silhouette, Glas und klar unterscheidbaren Felgen- und Leuchtenmaterialien bei den detailreichen Fahrzeugen.",
+    "Die ursprünglichen neun unmarkierten Fahrzeugmodelle, Schaden und Reparatur, Verkehr und Kollision bleiben erhalten."
   ]
 }

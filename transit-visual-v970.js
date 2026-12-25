@@ -1,9 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
-import {vehicleReflection} from './vehicle-shell-v1200.js?b=20261223v62';
+import {cityCarReflection,paintFinish} from './vehicle-finish-v11575.js';
 let q=setInterval(()=>{let A=window.LuxCityActivity570||window.LuxCityActivity560;if(!window.LuxWorld?.scene||!A?.bus||!window.LuxLife)return;clearInterval(q);init(A.bus)},320);
 function init(bus){
- const W=LuxWorld,L=LuxLife,env=vehicleReflection();
+ const W=LuxWorld,L=LuxLife,env=cityCarReflection();
  const old=bus.getObjectByName('LuxTransitVisual970');if(old)bus.remove(old);
  const doors=bus.userData.busDoor530;
  // Remove only the bus' original eight-wheel rectangular placeholder. Keep
@@ -14,7 +14,7 @@ function init(bus){
  const paint=new T.MeshPhysicalMaterial({color:0xe9e9df,roughness:.27,metalness:.22,clearcoat:.65,envMap:env,envMapIntensity:.7});
  const accent=new T.MeshPhysicalMaterial({color:0xd9b731,roughness:.29,metalness:.18,clearcoat:.56,envMap:env,envMapIntensity:.55});
  const dark=M(0x1c252b,.33,.32),rubber=M(0x13181b,.9,.03),metal=M(0x9ca6a8,.31,.67),glass=M(0x4d7186,.15,.28),roof=M(0xd0d5d2,.45,.34),vent=M(0x373f42,.48,.36);
- glass.envMapIntensity=.85;
+ paintFinish(paint);paintFinish(accent);glass.color.setHex(0x304a58);glass.envMapIntensity=1.03;glass.roughness=.12;
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
  function box(w,h,d,m,x,y,z,p=root){return A(new T.BoxGeometry(w,h,d),m,x,y,z,p)}
  function mesh(points,ind,m,name){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setIndex(ind);geo.computeVertexNormals();geo.computeBoundingSphere();const result=A(geo,m,0,0,0);result.name=name;return result}
@@ -69,11 +69,21 @@ function init(bus){
   box(.115,.34,.15,dark,sx*1.35,2.06,-3.24);
  }
  // Correct two-axle arrangement; rear dual tires mounted within the shell.
+ // Front windshield seals, paired pantograph-style wiper blades and the
+ // lower fascia's service panel, all inside the existing bus silhouette.
+ for(const sx of [-1,1]){
+  const arm=box(.026,.55,.033,dark,sx*.52,1.77,front-.038);arm.rotation.z=sx*.56;
+  const blade=box(.032,.42,.045,dark,sx*.66,1.98,front-.055);blade.rotation.z=sx*.80;
+  box(.022,.82,.039,dark,sx*1.065,1.96,front-.032);
+ }
+ box(.031,1.01,.035,dark,0,1.95,front-.035);
+ box(1.34,.028,.020,metal,0,1.225,front-.053);
  const wheels=[];
  for(const sx of [-1,1])for(const z of axles){
   const g=new T.Group();g.position.set(sx*1.135,.48,z);root.add(g);wheels.push(g);
   let t=A(new T.CylinderGeometry(radius,radius,.235,24),rubber,0,0,0,g);t.rotation.z=Math.PI/2;
   const disk=A(new T.CylinderGeometry(.314,.314,.065,22),metal,sx*.120,0,0,g);disk.rotation.z=Math.PI/2;
+  const rim=A(new T.TorusGeometry(.292,.022,8,28),metal,sx*.15,0,0,g);rim.rotation.y=Math.PI/2;
   const hub=A(new T.CylinderGeometry(.095,.095,.075,16),dark,sx*.151,0,0,g);hub.rotation.z=Math.PI/2;
   for(let i=0;i<8;i++){const a=i*Math.PI/4;let b=A(new T.CylinderGeometry(.024,.024,.021,8),dark,sx*.156,Math.cos(a)*.222,Math.sin(a)*.222,g);b.rotation.z=Math.PI/2}
   batchStaticDetails(T,g);
@@ -104,6 +114,7 @@ function init(bus){
  A(new T.PlaneGeometry(1.95,.36),route,0,2.35,front-.041).rotation.y=Math.PI;
  A(new T.PlaneGeometry(1.47,.31),rearSign,0,2.28,rear+.042);
  A(new T.PlaneGeometry(.61,.16),plate,0,.63,rear+.094);
+ A(new T.PlaneGeometry(.61,.16),plate,0,.59,front-.095).rotation.y=Math.PI;
  const side=sign('1   ZENTRUM');A(new T.PlaneGeometry(1.05,.26),side,1.291,2.27,-1.28).rotation.y=Math.PI/2;
  batchStaticDetails(T,root);
  const before={x:bus.position.x,z:bus.position.z};W.registerTick?.(dt=>{
@@ -113,5 +124,5 @@ function init(bus){
   tail.emissiveIntensity+=( ((bus.userData.speedNow??0)<.1?1.25:night?.50:.12)-tail.emissiveIntensity)*Math.min(1,dt*3);
   turn.emissiveIntensity+=((open?.95:.04)-turn.emissiveIntensity)*Math.min(1,dt*5);
  });
- window.LuxTransitVisual970={version:'11.5.73',root,bus,wheels}
+ window.LuxTransitVisual970={version:'11.5.75',root,bus,wheels}
 }

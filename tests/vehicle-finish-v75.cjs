@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const threeUrl=pathToFileURL(path.resolve(process.env.THREE_BUILD||'node_modules/three/build','three.module.js')).href;
+ const T=await import(threeUrl);
+ const raw=fs.readFileSync('vehicle-finish-v11575.js','utf8').replace('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',threeUrl);
+ const mod=await import('data:text/javascript;base64,'+Buffer.from(raw).toString('base64'));
+ const probe=mod.cityCarReflection();assert.equal(probe,mod.cityCarReflection());assert.equal(probe.mapping,T.EquirectangularReflectionMapping);assert.equal(probe.image.width,512);
+ const {data,width,height}=probe.image;
+ const mean=y=>data.slice(y*width*4,(y+1)*width*4).filter((_,i)=>i%4!==3).reduce((a,b)=>a+b,0)/(width*3);
+ assert(mean(height-2)>mean(1)+40,'Correct vertical orientation: north brighter than road');
+ const group=new T.Group(),geo=new T.BoxGeometry(1,1,1);
+ const orig=new T.MeshStandardMaterial({name:'Paint_Blue',color:0x235b90}),src=new T.Mesh(geo,orig),twin=new T.Mesh(geo,orig);
+ const glass=new T.MeshStandardMaterial({name:'Glass',transparent:true,opacity:.42}),window=new T.Mesh(geo,glass);group.add(src,twin,window);
+ mod.applyHeroFinish(group);assert.equal(src.material,twin.material);assert(src.material.isMeshPhysicalMaterial);assert.equal(src.material.color.getHex(),0x235b90);assert.equal(src.material.envMap,probe);assert(src.material.clearcoat>.9);
+ assert.equal(window.material,glass);assert(glass.transparent);assert.equal(glass.opacity,.35);
+ const newRough=src.material.roughness;mod.paintFinish(src.material,52);assert(src.material.roughness>newRough);mod.paintFinish(src.material,100);assert.equal(src.material.roughness,newRough);
+ const menu=fs.readFileSync('vehicle-realism-prototype.js','utf8');assert(menu.includes('applyHeroFinish(raw)'));assert(menu.includes('updateDamageVisual'));
+ console.log('PASS shared original north-up reflection, physically-based lacquer, identical source paint RGB, transparent glazing, age-dependent roughness and shared-material identity');
+})().catch(err=>{console.error(err);process.exitCode=1});

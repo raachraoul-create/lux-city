@@ -2,7 +2,7 @@
 // files are also used by player vehicles. This module creates new compact
 // geometry (shared among NPCs) and independent paint/light materials.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {vehicleReflection} from './vehicle-shell-v1200.js?b=20261223v62';
+import {cityCarReflection,paintFinish,normalizedFinishLabel} from './vehicle-finish-v11575.js';
 import {mergeGeometries} from './trial-assets/trial-three/utils/BufferGeometryUtils.js';
 const specs={sedan:'executive-sedan-lod.glb',hatch:'hot-hatchback-lod.glb',suv:'luxury-suv-lod.glb',sport:'grand-tourer-lod.glb',electric:'electric-fastback-lod.glb'};
 function spec(v){
@@ -13,7 +13,17 @@ function spec(v){
  if(u.fuelType==='electric')return 'electric';
  return 'sedan';
 }
-function category(name=''){name=name.replace(/\.\d+$/,'');if(name.startsWith('Paint_'))return'paint';if(/^Glass|^Window/.test(name))return'glass';if(/^LED_Red|^Tail/.test(name))return'tail';if(/^LED|^Projector|^Lens/.test(name))return'head';if(/^Chrome|^Alloy|^Mirror|^Disc|^Reflector|^Metal|^Bolt/.test(name))return'metal';if(/^Tyre|^Tread|^Sidewall|^Rubber/.test(name))return'tyre';if(/^Seat|^Leather/.test(name))return'leather';return'dark'}
+function category(name=''){name=normalizedFinishLabel(name);
+ if(name.startsWith('Paint_'))return'paint';
+ if(/^Glass_Dark/.test(name))return'tinted';if(/^Glass|^Window/.test(name))return'glass';
+ if(/^LED_Red|^Tail/.test(name))return'tail';if(/^Lens_Red/.test(name))return'redLens';if(/^Lens/.test(name))return'clearLens';
+ if(/^LED|^Projector/.test(name))return'head';
+ if(/^Alloy_Dark|^Alloy_Black|^Disc_Hat/.test(name))return'gunmetal';
+ if(/^Chrome|^Alloy|^Mirror|^Disc|^Reflector|^Metal|^Bolt|^Satin|^Steel|^Alu/.test(name))return'metal';
+ if(/^Tyre|^Tread|^Sidewall|^Rubber/.test(name))return'tyre';
+ if(/^Seat|^Leather/.test(name))return'leather';
+ return'dark'}
+
 function compactParts(root){
  root.updateMatrixWorld(true);
  const wheelNames=['Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR'],nodes=wheelNames.map(n=>root.getObjectByName(n));if(nodes.some(n=>!n))throw Error('Missing NPC wheel');
@@ -54,13 +64,13 @@ function sourceDispose(root){
 let boot=setInterval(()=>{const W=window.LuxWorld;if(!W?.scene||!window.LuxVehicleRebuild720?.active||!document.body.classList.contains('game-ready'))return;clearInterval(boot);init(W)},300);
 function init(W){
  const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
- const env=vehicleReflection(),limit=mobile?2:3,distance=mobile?30:42,enabled=new URLSearchParams(location.search).get('vehicleDetail')!=='0';
+ const env=cityCarReflection(),limit=mobile?2:3,distance=mobile?30:42,enabled=new URLSearchParams(location.search).get('vehicleDetail')!=='0';
  const cache=new Map(),failed=new Set(),active=new Map();
  let loading=null,lowCount=0,goodCount=0,slow=false,acc=0,lastSample=0;
  const base=new Map();
  const mk=(key,color,roughness,metalness,extra={})=>base.set(key,new T.MeshStandardMaterial({color,roughness,metalness,envMap:env,envMapIntensity:.35,...extra}));
- mk('glass',0x223b49,.13,.25,{envMapIntensity:.95});mk('metal',0x9ca5ab,.26,.7,{envMapIntensity:.85});mk('dark',0x20262c,.52,.24);
- mk('leather',0x272d32,.72,.05);mk('tyre',0x13181b,.85,.04);mk('tail',0x8d1d2b,.23,.13);mk('head',0xf0f6ff,.20,.16);
+ mk('glass',0x395b69,.10,.18,{envMapIntensity:1.04});mk('tinted',0x243b45,.13,.18,{envMapIntensity:.92});mk('metal',0xb7bdc2,.24,.68,{envMapIntensity:.92});mk('gunmetal',0x353c44,.34,.65);mk('dark',0x171d24,.58,.10);
+ mk('leather',0x272d32,.72,.05);mk('tyre',0x191b1d,.93,0);mk('tail',0xba2530,.23,.13);mk('head',0xf0f6ff,.20,.16);mk('redLens',0xa61e2a,.15,.08,{transparent:true,opacity:.68,depthWrite:false,envMapIntensity:.65});mk('clearLens',0xd5e3e7,.095,.08,{transparent:true,opacity:.22,depthWrite:false,envMapIntensity:.68});
  const credit=document.createElement('span');credit.id='luxTrafficModelCredit73';credit.style='position:fixed;left:8px;bottom:40px;z-index:28;font:11px Arial;background:#17202ddd;color:white;padding:5px;border-radius:4px;pointer-events:auto';credit.hidden=true;
  const source=document.createElement('a');source.href='https://vinish.dev/free-3d-models/realistic-cars';source.target='_blank';source.rel='noopener noreferrer';source.style.color='white';source.textContent='Vinish.dev';
  const license=document.createElement('a');license.href='https://creativecommons.org/licenses/by/4.0/';license.target='_blank';license.rel='noopener noreferrer';license.style.color='white';license.textContent='CC BY 4.0';
@@ -72,6 +82,7 @@ function init(W){
   const root=new T.Group();root.name='NPCVehicle73';root.rotation.y=Math.PI;const inner=new T.Group();root.add(inner);
   inner.scale.setScalar(scale);inner.position.set(-center.x*scale,-data.bounds.min.y*scale,-center.z*scale);
   const paint=new T.MeshPhysicalMaterial({color:Number(v.userData.bodyColor??0xd4d8dc),roughness:.27,metalness:.4,clearcoat:.68,clearcoatRoughness:.19,envMap:env,envMapIntensity:.78});
+  paintFinish(paint);
   const tail=base.get('tail').clone();tail.emissive.setHex(0xff2030);tail.emissiveIntensity=.20;
   const head=base.get('head').clone();head.emissive.setHex(0xe6f4ff);head.emissiveIntensity=.20;
   const own=[paint,tail,head],wheelNodes=[],wheelInitial=[],wheelSource=[];
@@ -110,7 +121,7 @@ function init(W){
   }
   credit.hidden=active.size===0
  }
- const api={version:'11.5.73',limit,distance,update,sampleFps,active,cache,get loading(){return loading},get slow(){return slow},credit};
+ const api={version:'11.5.75',limit,distance,update,sampleFps,active,cache,get loading(){return loading},get slow(){return slow},credit};
  window.LuxNPCTraffic73=api;
  W.registerTick?.((dt,t,willRender)=>{
   if(willRender&&performance.now()-lastSample>2500){lastSample=performance.now();sampleFps(Number(window.LuxSmooth1080?.lastFps??window.LuxPerformance740?.lastFps??0))}
