@@ -16,13 +16,15 @@ function init(p,cfg){
  const weave=new T.CanvasTexture(fabricCanvas);weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(10,12);
  const clothed=new Set([parts.chest?.material,parts.abdomen?.material,parts.pelvis?.material]);
  for(const m of clothed)if(m){m.bumpMap=weave;m.bumpScale=.011;m.needsUpdate=true}
- // Clothing construction lines / jacket depth
+ // Clothing construction lines / jacket depth (legacy outfit only)
+ if(!p.userData.avatarMale71){
  A(new T.BoxGeometry(.34,.018,.025),shirtDark,0,1.02,.151);
  A(new T.BoxGeometry(.014,.38,.018),shirtDark,0,1.37,.158);
  for(const sx of[-1,1]){
    let pocket=A(new T.BoxGeometry(.105,.080,.016),shirtDark,sx*.11,1.24,.154);pocket.rotation.z=-sx*.12;
    A(new T.BoxGeometry(.112,.010,.022),metal,sx*.11,1.29,.164);
    A(new T.TorusGeometry(.047,.008,5,12,Math.PI),shirtDark,sx*.23,1.49,.014).rotation.z=sx*Math.PI/2;
+ }
  }
  // cuffs at wrists
  for(let i=0;i<arms.length;i++){
@@ -37,15 +39,18 @@ function init(p,cfg){
      A(new T.BoxGeometry(.014,.075,.018),metal,-.036,-.235,.030,la);
    }
  }
- // belt loops and trouser seams
+ // belt loops and trouser seams (legacy outfit only)
+ if(!p.userData.avatarMale71){
  for(const x of[-.115,-.04,.04,.115])A(new T.BoxGeometry(.018,.085,.018),pants,x,.93,.111);
  A(new T.BoxGeometry(.010,.43,.012),shirtDark,-.09,.66,.145);
  A(new T.BoxGeometry(.010,.43,.012),shirtDark,.09,.66,.145);
+ }
  // shoe soles / toe cap / laces
  for(const ft of feet){
    for(let z=-.02;z<=.12;z+=.035){let lace=A(new T.BoxGeometry(.11,.008,.010),white,0,.056,z,ft);lace.rotation.y=(z*8)%2?.08:-.08}
  }
- // Eye highlights and subtle lower lid.
+ // Eye highlights and subtle lower lid (legacy head only).
+ if(!p.userData.avatarMale71){
  for(const sx of[-1,1]){
    A(new T.SphereGeometry(.0038,8,6),white,sx*.045,.050,.168,head);
    let lid=A(new T.BoxGeometry(.050,.005,.006),P(new T.Color(skinC).multiplyScalar(.84),.55),sx*.050,.026,.159,head);lid.rotation.z=-sx*.025;
@@ -61,14 +66,15 @@ function init(p,cfg){
      let lock=A(new T.ConeGeometry(.020,.10,7),hair,x,.151+(i%3)*.008,z-.005,head);lock.rotation.z=Math.cos(a)*.22;lock.rotation.x=Math.sin(a)*.18;
    }
  }
+ }
  // subtle fabric wrinkles on torso
- if(!mobile){
+ if(!mobile&&!p.userData.avatarMale71){
    for(const [y,w] of[[1.22,.20],[1.34,.24],[1.46,.18]]){
      let wr=A(new T.TorusGeometry(w,.0055,5,18,Math.PI*.58),shirtDark,0,y,.152);wr.rotation.z=Math.PI*.21;wr.scale.y=.20;
    }
  }
  // small clothing badge, original LC mark
  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#18222b';x.fillRect(0,0,128,128);x.fillStyle='#e6b64e';x.font='900 64px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('LC',64,68);let tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
- A(new T.PlaneGeometry(.075,.075),new T.MeshBasicMaterial({map:tx,toneMapped:false}),.14,1.49,.160);
+ if(!p.userData.avatarMale71)A(new T.PlaneGeometry(.075,.075),new T.MeshBasicMaterial({map:tx,toneMapped:false}),.14,1.49,.160);
  window.LuxPlayerDetail1000={version:'10.0.0',player:p}
 }

@@ -21,6 +21,7 @@ tick();assert.equal(spot.intensity,38);assert.deepEqual([spot.angle,spot.penumbr
 state.hour=14;tick();assert.equal(spot.intensity,0);assert.deepEqual([spot.angle,spot.penumbra,spot.decay],[.34,.62,1.7]); assert.equal(W.cars[0].children[0].material.emissiveIntensity,.12);
 window.LuxWeather560.state='rain';tick();assert.equal(spot.intensity,2.6);
 state.hour=22;tick();assert.equal(spot.intensity,38);
-player.speed=-1;tick();assert.equal(parts[2].material.emissiveIntensity,1.8);
-player.driving=false;tick();assert.equal(spot.intensity,0);assert.equal(parts[2].material.emissiveIntensity,.02);
+player.speed=-1;tick();assert.equal(parts[2].material.emissiveIntensity,1.8);assert.equal(parts[2].visible,true);
+window.LuxVehiclePrototype={model:{visible:true}};tick();assert.equal(parts[2].visible,false,'no floating duplicate reverse lights on detailed model');window.LuxVehiclePrototype.model.visible=false;
+player.driving=false;tick();assert.equal(spot.intensity,0);assert.equal(parts[2].material.emissiveIntensity,.02);assert.equal(parts[2].visible,false,'parked reverse lamps are hidden');
 console.log('PASS stronger night-only headlamp, one existing no-shadow light, unchanged rainy day/parked/reverse/NPC behavior');

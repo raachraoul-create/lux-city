@@ -2,6 +2,8 @@
 // Hero meshes are loaded on demand, with an adaptive performance fallback.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {vehicleReflection} from './vehicle-shell-v1200.js?b=20261223v62';
+import {readDamage} from './vehicle-damage-v11571.js';
+import {updateDamageVisual} from './vehicle-damage-visual-v11571.js';
 const MODELS={
  sedan:{id:'sedan',name:'Executive Sedan',file:'executive-sedan-lod.glb'},
  suv:{id:'suv',name:'Luxury SUV',file:'luxury-suv-lod.glb'},
@@ -42,13 +44,13 @@ const q=setInterval(()=>{
  const title=document.createTextNode('');credit.append(title,sourceLink,' · ',licenseLink,' · Mesh reduziert und angepasst');document.body.appendChild(credit);
  function fallback(){
   if(active){P.visual.visible=oldVisible;active=false;}
-  if(hero)hero.model.visible=false;credit.hidden=true;
+  if(hero)hero.model.visible=false;credit.hidden=true;window.LuxVehicleLighting560?.updateReverse?.();
  }
  function dispose(root){
   const g=new Set(),m=new Set(),t=new Set();root.traverse(n=>{if(n.geometry)g.add(n.geometry);for(const mat of Array.isArray(n.material)?n.material:[n.material])if(mat){m.add(mat);for(const v of Object.values(mat))if(v?.isTexture&&v!==reflection)t.add(v);}});
   root.removeFromParent();g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());t.forEach(x=>x.dispose());
  }
- function clear(){fallback();if(hero)dispose(hero.model);hero=null;api.model=null;api.sourceNodes=[];api.sourceWheels=[];api.paint=[];api.accent=[];api.tail=[];api.front=[];api.bounds=null;}
+ function clear(){fallback();if(hero)dispose(hero.model);hero=null;api.model=null;api.sourceNodes=[];api.sourceWheels=[];api.paint=[];api.accent=[];api.tail=[];api.front=[];api.bounds=null;api.damageStats=null;}
  function sampleFps(fps){
   if(!Number.isFinite(fps)||fps<=0)return;
   if(fps<22){lowCount++;goodCount=0;}else if(fps>=31){goodCount++;lowCount=0;}else{goodCount=lowCount=0;}
@@ -110,10 +112,10 @@ const q=setInterval(()=>{
   if(!hero){if(!loading&&!failed.has(id))load(spec);return;}
   if(!active){oldVisible=P.visual.visible;P.visual.visible=false;active=true;}
   hero.model.visible=true;credit.hidden=false;
-  const hex=Number(v?.colorHex??0xf4f4f1);for(const m of hero.paint){m.color.setHex(hex);const wear=1-Math.max(0,Math.min(100,Number(v?.condition??100)))/100;m.roughness=.24+wear*.24;if(m.isMeshPhysicalMaterial)m.clearcoatRoughness=.15+wear*.3;}
+  const damage=readDamage(v);api.damageStats=updateDamageVisual(T,P.car,hero.model,v,true);if(api.damageStats?.materialRemap){for(const list of [hero.paint,hero.accent])for(let i=0;i<list.length;i++)list[i]=api.damageStats.materialRemap.get(list[i])||list[i]}window.LuxVehicleLighting560?.updateReverse?.();const hex=Number(v?.colorHex??0xf4f4f1);for(const m of hero.paint){m.color.setHex(hex);const wear=1-Math.max(0,Math.min(100,Number(v?.condition??100)))/100;m.roughness=.24+wear*.24;if(m.isMeshPhysicalMaterial)m.clearcoatRoughness=.15+wear*.3;}
   for(let i=0;i<hero.nodes.length;i++){const w=hero.sources[i];hero.nodes[i].quaternion.setFromEuler(new T.Euler(-w.rotation.x,w.rotation.y,0,'YXZ')).multiply(hero.initial[i]);}
-  for(const m of hero.tail){m.emissive?.setHex(0xff2233);m.emissiveIntensity=P.car.userData.brakeLight?1.5:.25;}
-  const hour=window.LuxLife?.state?.hour??12;for(const m of hero.front)m.emissiveIntensity=hour>=19||hour<7?.8:.25;
+  for(const m of hero.tail){m.emissive?.setHex(0xff2233);m.emissiveIntensity=(P.car.userData.brakeLight?1.5:.25)*(1-damage.rear*.65);}
+  const hour=window.LuxLife?.state?.hour??12;for(const m of hero.front)m.emissiveIntensity=(hour>=19||hour<7?.8:.25)*(1-damage.front*.65);
  }
  Object.assign(api,{update,sampleFps,credit,getSpec});Object.defineProperty(api,'modelId',{get:()=>hero?.id||null});
  // Source loader never imported while opt-out, unsupported, far, inside, or low-FPS.

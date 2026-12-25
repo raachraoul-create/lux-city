@@ -16,7 +16,8 @@ function fixture(source){
  const window={LuxWorld:W,LuxVehicles:{activeVehicle:{type:'compact',bodyStyle:'sedan',fuelType:'electric',energy:100}},dispatchEvent(){}};
  const createCarBody=()=>{const o=new Obj();o.name="VehicleBody1200";o.userData.bodyPaint=new Material({});return o;};
  const document={createElement:()=>({style:{}}),getElementById:()=>null,body:{appendChild(){}}};
- new Function("T","createCarBody","window","LuxWorld","document","setInterval","clearInterval","setTimeout","addEventListener","alert",source.replace(/^import[^\n]*\n/gm,''))(T,createCarBody,window,W,document,f=>{callbacks.push(f);return callbacks.length},()=>{},()=>{},(name,f)=>event[name]=f,()=>{throw Error("unexpected alert")});
+ const damageDeps=['vehicle-damage-v11571.js','vehicle-damage-visual-v11571.js'].map(name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8').replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'')).join('\n');
+ new Function("T","createCarBody","window","LuxWorld","document","setInterval","clearInterval","setTimeout","addEventListener","alert",damageDeps+'\n'+source.replace(/^import[^\n]*\n/gm,''))(T,createCarBody,window,W,document,f=>{callbacks.push(f);return callbacks.length},()=>{},()=>{},(name,f)=>event[name]=f,()=>{throw Error("unexpected alert")});
  callbacks[0]();
  const pc=window.LuxPlayerCar840;
  function reset(yaw=0){if(pc.driving)event.keydown({code:"KeyE"});pc.setPose(0,0,yaw);W.player.position.set(0,0,1);W.yaw=0;event.keydown({code:"KeyE"});}

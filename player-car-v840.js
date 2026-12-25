@@ -1,5 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {createCarBody} from './vehicle-shell-v1200.js?b=20261223v62';
+import {applyVehicleImpact,conditionSpeedFactor,damageLabel,readDamage} from './vehicle-damage-v11571.js';
+import {updateDamageVisual} from './vehicle-damage-visual-v11571.js';
 let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);const W=LuxWorld,M=(c,r=.28,m=.28,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}),car=new T.Group(),visual=new T.Group(),A=(g,m,x,y,z,p=visual)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 // The legacy meshes face -Z; physics, saved steering heading and lights use +Z.
 visual.name='PlayerVehicleVisual';visual.rotation.y=Math.PI;car.add(visual);
@@ -31,13 +33,13 @@ function updateVisualBody(style,hex){
 }
 function fuelType(){let v=activeVehicle();return v?.fuelType||v?.fuel_type||'electric'}function syncPowertrain(){let ft=fuelType();if(typeof chargeFlap!=='undefined')chargeFlap.visible=ft==='electric';if(typeof exhaust!=='undefined')exhaust.visible=ft!=='electric'}function applyVehicle(type){currentType=type||'compact';let v=activeVehicle(),style=v?.bodyStyle||currentType,cfg={compact:[.96,.96,.96,24],van:[1.05,1.15,1.10,19],suv:[1.08,1.10,1.05,22]}[currentType]||[1,1,1,24];if(style==='sport')cfg=[1.00,.88,1.04,27];else if(style==='wagon')cfg=[1.00,1.00,1.07,23];else if(style==='crossover')cfg=[1.06,1.08,1.03,22];else if(style==='hatch')cfg=[.93,.96,.91,24];car.scale.set(cfg[0],cfg[1],cfg[2]);maxSpeed=cfg[3];updateVisualBody(style,Number(v?.colorHex??0xf4f4f1));syncPowertrain();applyPaint();window.dispatchEvent(new CustomEvent('luxcity:vehicle-style',{detail:{style,colorHex:Number(v?.colorHex??0xf4f4f1)}}))}
 function applyPaint(){let v=activeVehicle(),hex=Number(v?.colorHex??0xf4f4f1),style=v?.bodyStyle||v?.type||'sedan';car.userData.bodyStyle=style;car.traverse(o=>{if(o.userData?.playerPaint){const m=o.userData.bodyPaint||o.material;if(m?.color)m.color.setHex(hex)}})}function canDrive(){let v=activeVehicle();return !v||(Number(v.energy??100)>0&&!v.breakdown)}
-function setPose(x,z,rot=car.rotation.y){if(!Number.isFinite(x)||!Number.isFinite(z))return false;speed=0;steer=0;car.position.set(x,0,z);car.rotation.y=Number.isFinite(rot)?rot:0;if(driving){W.player.position.copy(car.position);W.yaw=car.rotation.y}return true}
+function setPose(x,z,rot=car.rotation.y){if(!Number.isFinite(x)||!Number.isFinite(z))return false;speed=0;steer=0;car.position.set(x,0,z);car.rotation.set(0,Number.isFinite(rot)?rot:0,0);if(driving){W.player.position.copy(car.position);W.yaw=car.rotation.y}return true}
 function restoreParked(v=activeVehicle()){if(!v)return false;let x=Number(v.parkedX??v.parked_x),z=Number(v.parkedZ??v.parked_z),rot=Number(v.parkedRot??v.parked_rot);if(!Number.isFinite(x)||!Number.isFinite(z))return false;return setPose(x,z,Number.isFinite(rot)?rot:0)}
 function parkAt(slot){if(!slot||!driving)return false;setPose(slot.x,slot.z,slot.rot||0);let v=activeVehicle();if(v){v.parkedX=slot.x;v.parkedZ=slot.z;v.parkedRot=slot.rot||0;v.parkingType=slot.type||'parking';v.parkingLabel=slot.label||'Stellplatz';window.LuxVehicles?.save?.()}driving=false;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.0,0,car.position.z+Math.sin(y)*2.0);W.yaw=y;return true}
-function enter(){if(window.LuxHomes520?.inside)return;let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);if(!driving){if(d>3.6)return;if(!canDrive())return alert((fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0}else{driving=false;speed=0;steer=0;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.15,0,car.position.z+Math.sin(y)*2.15);W.yaw=y}}
+function enter(){if(window.LuxHomes520?.inside)return;let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);if(!driving){if(d>3.6)return;if(!canDrive())return alert(activeVehicle()?.breakdown?'Fahrzeug nicht fahrbereit · Werkstatt oder Abschleppdienst.':(fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0}else{driving=false;speed=0;steer=0;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.15,0,car.position.z+Math.sin(y)*2.15);W.yaw=y}}
 addEventListener('keydown',e=>{if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!e.repeat){if(window.LuxFuelStation710?.nearActive?.()||window.LuxParking740?.nearActive?.())return;enter()}});let prompt=document.createElement('div');prompt.id='carPrompt710';prompt.style='position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:26;background:#0b111de8;color:#fff;padding:8px 12px;border-radius:9px;border:1px solid #ffffff33;font:bold 13px Arial;display:none;pointer-events:none';document.body.appendChild(prompt);
 let h=document.getElementById('hud'),btn;if(h){btn=document.createElement('button');btn.id='car710';btn.textContent='AUTO / E';btn.onclick=enter;h.appendChild(btn)}
-setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z),near=!driving&&d<4&&!window.LuxHomes520?.inside;if(btn)btn.style.display=(driving||near)?'':'none';prompt.style.display=near?'block':'none';if(near)prompt.textContent='E · EINSTEIGEN · '+(fuelType()==='electric'?'ELEKTRO':fuelType()==='diesel'?'DIESEL':'BENZIN')},160);
+setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z),near=!driving&&d<4&&!window.LuxHomes520?.inside;if(btn)btn.style.display=(driving||near)?'':'none';prompt.style.display=near?'block':'none';if(near)prompt.textContent='E · EINSTEIGEN · '+(fuelType()==='electric'?'ELEKTRO':fuelType()==='diesel'?'DIESEL':'BENZIN')+(activeVehicle()?.bodyDamage71?' · '+damageLabel(activeVehicle()):'')},160);
 let impactAt=0,stuckFrames=0;
 function collision(){return window.LuxCollision500||window.LuxCollision471}
 // House-site fences enclose private gardens. Match the visible front gap
@@ -74,21 +76,22 @@ let originalEnter=enter;
 enter=function(){
   if(window.LuxHomes520?.inside)return;
   car.userData.brakeLight=false;let was=driving,d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);
-  if(!driving){if(d>3.6)return;if(!canDrive())return alert((fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0;steer=0;W.yaw=car.rotation.y}
+  if(!driving){if(d>3.6)return;if(!canDrive())return alert(activeVehicle()?.breakdown?'Fahrzeug nicht fahrbereit · Werkstatt oder Abschleppdienst.':(fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0;steer=0;W.yaw=car.rotation.y}
   else{driving=false;speed=0;steer=0;W.player.visible=true;safeDriverExit();W.yaw=car.rotation.y}
 };
 if(btn)btn.onclick=enter;
 W.registerTick(dt=>{
-  syncPowertrain();if(!driving)return;
+  syncPowertrain();const active=activeVehicle();updateDamageVisual(T,car,car.getObjectByName('VehicleBody1200'),active);if(!driving)return;
   let k=W.keys,th=((k.w||k.arrowup)||0)-((k.s||k.arrowdown)||0),turn=((k.d||k.arrowright)||0)-((k.a||k.arrowleft)||0),v=activeVehicle(),energy=Number(v?.energy??100);
   if(energy<=0)th=Math.min(0,th);
   if(v?.breakdown){th=0;speed*=Math.pow(.78,dt*60);if(Math.abs(speed)<.04)speed=0}
   let ft=fuelType(),acc=ft==='electric'?13.6:ft==='diesel'?10.7:11.7,revAcc=ft==='electric'?10.5:8.4,brake=17.5,drag=ft==='electric'?.986:.981;
+  const conditionFactor=conditionSpeedFactor(v);acc*=conditionFactor;revAcc*=conditionFactor;
   if(th>0){if(speed<-.35)speed+=brake*dt;else speed+=acc*dt}
   else if(th<0){if(speed>.35)speed-=brake*dt;else speed-=revAcc*dt}
   else speed*=Math.pow(drag,dt*60);
   if(Math.abs(speed)<.025&&th===0)speed=0;
-  speed=Math.max(-8,Math.min(maxSpeed,speed));
+  speed=Math.max(-8*conditionFactor,Math.min(maxSpeed*conditionFactor,speed));
   steer+=(turn-steer)*Math.min(1,dt*7.8);
   let steerScale=.48+.52*Math.min(1,Math.abs(speed)/8);
   // In the driving view, looking along +Z, screen-right is local -X.
@@ -102,13 +105,17 @@ W.registerTick(dt=>{
   let moved=Math.hypot(car.position.x-ox,car.position.z-oz);
   if(res.hit){
     stuckFrames++;
-    if(Date.now()-impactAt>500){impactAt=Date.now();window.dispatchEvent(new CustomEvent('luxcity:car-impact',{detail:{speed:Math.abs(speed),reverse:th<0}}))}
+    if(Date.now()-impactAt>500){
+      impactAt=Date.now();const impactSpeed=Math.abs(speed),reverse=speed<0,damage=applyVehicleImpact(v,impactSpeed,reverse);
+      if(damage){const life=window.LuxVehicleLife750;if(life?.push)Promise.resolve(life.push(v)).catch(()=>{});else window.LuxVehicles?.save?.();updateDamageVisual(T,car,car.getObjectByName('VehicleBody1200'),v)}
+      window.dispatchEvent(new CustomEvent('luxcity:car-impact',{detail:{speed:impactSpeed,reverse,damage}}));
+    }
     speed*=.18;
     if(th<0&&stuckFrames>=2)recover(-1);
     else if(th>0&&stuckFrames>=5)recover(1)
   }else if(moved>.01)stuckFrames=0;
   let braking=(th<0&&speed>.10)||(th>0&&speed<-.10)||res.hit;car.userData.brakeLight=braking;
-  for(let l of rears)l.material.emissiveIntensity=braking?2.2:.38;const stop=car.getObjectByName("VehicleBody1200")?.userData.tailMaterial;if(stop)stop.emissiveIntensity=braking?1.7:.25;
+  for(let l of rears)l.material.emissiveIntensity=braking?2.2:.38;const stop=car.getObjectByName("VehicleBody1200")?.userData.tailMaterial;if(stop)stop.emissiveIntensity=(braking?1.7:.25)*(1-readDamage(v).rear*.60);
   for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(-steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)
 });

@@ -1,9 +1,9 @@
 {
-  "version": "11.5.70",
+  "version": "11.5.71",
   "released_at": "2026-12-25",
-  "title": "Grafik V2: Stadtgrün und Fassadenmaterialien",
+  "title": "Lebenssimulation: Fahrzeugschäden und Charakter",
   "notes": [
-    "Geplante begrünte Straßenränder mit Steinbordsteinen, bepflanzten Straßenmöbeln und zusammenhängenden gepflasterten Randstreifen.",
-    "Neue Baum- und Pflanzbeete um Haltestellen und Stadtstraßen. Ein mit Google Flow eigens erstelltes Kalksteinmaterial ersetzt eine Tonspur der Fassadentextur. Gebäudegeometrie, Fahrzeuge und Bushaltestellen bleiben unverändert."
+    "Front- und Heckschäden durch tatsächliche Fahrkollisionen, beeinträchtigter Fahrzeugzustand und nachvollziehbare Werkstattkosten. Fahrzeugpreise und Kollisionsgrenzen bleiben erhalten.",
+    "Neu modellierter erwachsener männlicher Spielercharakter mit integriertem Gesicht, dezenteren Proportionen und geschwindigkeitsabhängiger Bewegung. Keine Waffen-Spielmechanik."
   ]
 }
