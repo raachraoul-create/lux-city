@@ -44,18 +44,7 @@ function init(W){
     }
   });
 
-  // Contact shadows: cheap but strong grounding improvement.
-  const shCanvas=document.createElement('canvas');shCanvas.width=shCanvas.height=128;
-  const sx=shCanvas.getContext('2d'),grad=sx.createRadialGradient(64,64,6,64,64,60);
-  grad.addColorStop(0,'rgba(0,0,0,.42)');grad.addColorStop(.45,'rgba(0,0,0,.18)');grad.addColorStop(1,'rgba(0,0,0,0)');
-  sx.fillStyle=grad;sx.fillRect(0,0,128,128);
-  const shTex=new T.CanvasTexture(shCanvas),shMat=new T.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,opacity:.62});
-  function contactShadow(target,w,l,y=.018){
-    const p=new T.Mesh(new T.PlaneGeometry(w,l),shMat.clone());p.rotation.x=-Math.PI/2;p.position.y=y;p.renderOrder=1;root.add(p);
-    return()=>{if(!target?.position)return;p.position.x=target.position.x;p.position.z=target.position.z;p.rotation.z=-(target.rotation?.y||0)}
-  }
-  const shadowTicks=[contactShadow(W.player,1.25,.82,.022)];
-  for(const c of (W.cars||[]).slice(0,mobile?14:28))shadowTicks.push(contactShadow(c,(c.userData?.halfW||1.05)*2.05,(c.userData?.halfL||2.2)*1.88,.021));
+  // Outdoor contact shading is now one bounded field (v11.5.86), not a plane per hidden car.
 
   // Richer façades on existing houses without touching collision or doors.
   const stone=M(0xb8b1a5,.9),metal=M(0x3d464b,.36,.38),wood=M(0x70503b,.78),green=M(0x426c3d,.97),terracotta=M(0x8a5b47,.88);
@@ -125,7 +114,6 @@ function init(W){
 
   // Dynamic look: slight wet-road/reflection response and stronger dusk.
   W.registerTick?.((dt)=>{
-    for(const fn of shadowTicks)fn();
     const weather=(window.LuxWeather560||window.LuxWeather470)?.state,h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60;
     const rain=weather==='rain',night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5);
     blockM.light.emissiveIntensity=night?.58:dusk?.22:.025;
