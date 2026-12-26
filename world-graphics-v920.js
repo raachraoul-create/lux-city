@@ -1,3 +1,4 @@
+import {residentialMaterialBank,metreUV} from './residential-materials-v11589.js';
 import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {ridgeClearanceShift,ridgeOutside,backdropGeometry,ridgeShade} from './distant-landscape-v11581.js';
 import {legacyCanopy,treeLobes} from './legacy-canopy-v11580.js';
@@ -64,8 +65,9 @@ function init(W){
   else for(let i=0;i<8500*5+18*(2+4*2)+10*4;i++)rnd();
   for(let i=0;i<1800*3;i++)rnd();
   const grassTex=tex(0x6b8e55,'grass',VERGE_SURFACE_SIZE);
-  const plaster=[0xe2d3c0,0xcbd8cd,0xd7c5b8,0xe4ddd0,0xc8d2dc,0xdec8b6].map(c=>tex(c,'plaster',256));
-  const roofTex=[0x633f34,0x4a4d50,0x765044].map(c=>tex(c,'roof',256));
+  // Keep the old plaster RNG sequence for unrelated placement. New shared, independent finish maps replace both old texture arrays.
+  for(let i=0;i<6*(6000*5+14);i++)rnd();
+  const residential=residentialMaterialBank(T,mobile,Math.min(mobile?2:6,maxAniso));
   W.ground.material.map=cloneTex(grassTex,85,85);W.ground.material.color.setHex(0xffffff);W.ground.material.roughness=.97;W.ground.material.needsUpdate=true;
   for(const rd of legacyRoads){const gp=rd.mesh.geometry?.parameters||{},rx=Math.max(1,(gp.width||10)/8),ry=Math.max(1,(gp.depth||40)/8);rd.mesh.material.map=cloneTex(asphaltTex,rx,ry);rd.mesh.material.color.setHex(0xffffff);rd.mesh.material.roughness=.89;rd.mesh.material.metalness=.015;rd.mesh.material.needsUpdate=true}
 
@@ -73,7 +75,7 @@ function init(W){
   const add=(geo,material,x,y,z,parent=root)=>{const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
   const glass=new T.MeshPhysicalMaterial({color:0x96bed0,roughness:.08,metalness:.04,transmission:mobile?0:.13,transparent:true,opacity:mobile?.82:.70,clearcoat:.35,clearcoatRoughness:.12});
   const trimM=mat(0xeee9df,.74),darkTrim=mat(0x4d4b48,.63,.08),metalM=mat(0x41494d,.38,.35),woodM=mat(0x73513c,.72),hedgeM=mat(0x416c3e,.96),soilM=mat(0x60513e,.98);
-  const windowGlow=new T.MeshStandardMaterial({color:0x7798a9,roughness:.42,emissive:0xffbf62,emissiveIntensity:.035});
+  const windowGlow=new T.MeshStandardMaterial({color:0x8ca9bb,map:residential.reflection,roughness:.26,metalness:.08,emissive:0xffbf62,emissiveIntensity:.035});
   const lampBulb=new T.MeshStandardMaterial({color:0xffe1a7,roughness:.28,emissive:0xffc35f,emissiveIntensity:.25});
   const nightLights=[];
 
@@ -94,11 +96,10 @@ function init(W){
   let batchedMeshes=0;
   function reskinHouse(site,i){
     if(!site)return;const {x,z,w,d,h,rot=0,style=0}=site,g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
-    const wallMap=cloneTex(plaster[i%plaster.length],Math.max(1,w/4),Math.max(1,h/3));
-    const wm=new T.MeshStandardMaterial({map:wallMap,color:0xffffff,roughness:.86,metalness:0});
+    const finish=residential.assign(style,i),wm=finish.wallMaterial,wallUV=geo=>metreUV(T,geo,finish.wall.kind),roofUV=geo=>metreUV(T,geo,finish.roof.kind);
     const front=d/2+.075,back=-d/2-.075;const slots=(slot,p)=>houseSlot(T,g,site,slot,p,"textured"),windows=slots("windows",100),entry=slots("door",100);
-    add(new T.BoxGeometry(w-.12,h-.35,.07),wm,0,h/2,front,g);add(new T.BoxGeometry(w-.12,h-.35,.07),wm,0,h/2,back,g);
-    add(new T.BoxGeometry(.07,h-.35,d-.10),wm,w/2+.075,h/2,0,g);add(new T.BoxGeometry(.07,h-.35,d-.10),wm,-w/2-.075,h/2,0,g);
+    add(wallUV(new T.BoxGeometry(w-.12,h-.35,.07)),wm,0,h/2,front,g);add(wallUV(new T.BoxGeometry(w-.12,h-.35,.07)),wm,0,h/2,back,g);
+    add(wallUV(new T.BoxGeometry(.07,h-.35,d-.10)),wm,w/2+.075,h/2,0,g);add(wallUV(new T.BoxGeometry(.07,h-.35,d-.10)),wm,-w/2-.075,h/2,0,g);
     add(new T.BoxGeometry(w+.28,.26,d+.28),mat(0x8d8983,.92),0,.18,0,g);
     // Corners, gutters and drain pipes.
     for(const sx of[-1,1]){add(new T.BoxGeometry(.20,h,.20),trimM,sx*(w/2+.08),h/2,front-.05,g);add(new T.CylinderGeometry(.035,.045,h-.5,7),metalM,sx*(w/2-.28),(h-.5)/2,front+.17,g)}
@@ -106,18 +107,18 @@ function init(W){
     // Better windows with frames, sill, inset glass and warm interior panel.
     const ys=h>8?[2.15,4.55,6.85]:[2.1,4.45];
     for(const yy of ys){for(const xx of[-w*.29,w*.29]){
-      const ww=1.72,wh=1.33;add(new T.BoxGeometry(ww+.24,wh+.22,.08),trimM,xx,yy,front+.075,windows);add(new T.BoxGeometry(ww,wh,.10),glass,xx,yy,front+.135,windows);const glow=add(new T.BoxGeometry(ww-.20,wh-.20,.025),windowGlow,xx,yy,front+.195,windows);glow.castShadow=false;nightLights.push(glow);add(new T.BoxGeometry(.055,wh,.14),darkTrim,xx,yy,front+.205,windows);add(new T.BoxGeometry(ww,.055,.14),darkTrim,xx,yy,front+.205,windows);add(new T.BoxGeometry(ww+.38,.10,.32),trimM,xx,yy-wh*.56,front+.19,windows)
+      const ww=1.72,wh=1.33;add(new T.BoxGeometry(ww+.24,wh+.22,.08),trimM,xx,yy,front+.075,windows);add(new T.BoxGeometry(ww+.04,wh+.04,.05),darkTrim,xx,yy,front+.136,windows);const glow=add(new T.BoxGeometry(ww-.10,wh-.10,.018),windowGlow,xx,yy,front+.17,windows);glow.castShadow=false;nightLights.push(glow);add(new T.BoxGeometry(ww-.09,wh-.09,.020),glass,xx,yy,front+.191,windows);add(new T.BoxGeometry(.055,wh,.09),darkTrim,xx,yy,front+.205,windows);add(new T.BoxGeometry(ww,.055,.09),darkTrim,xx,yy,front+.205,windows);add(new T.BoxGeometry(ww+.38,.10,.32),trimM,xx,yy-wh*.56,front+.19,windows)
     }}
     // Realer front door assembly.
-    add(new T.BoxGeometry(2.05,3.0,.12),trimM,0,1.5,front+.08,entry);add(new T.BoxGeometry(1.72,2.72,.16),woodM,0,1.40,front+.17,entry);add(new T.BoxGeometry(.48,.68,.025),glass,0,2.20,front+.27,entry);add(new T.SphereGeometry(.055,10,8),metalM,.56,1.32,front+.30,entry);
+    add(new T.BoxGeometry(2.05,3.0,.12),trimM,0,1.5,front+.08,entry);add(new T.BoxGeometry(1.83,2.83,.10),darkTrim,0,1.43,front+.15,entry);const modern=style===2||style===3,doorKind=modern?'panel':'timber',doorM=residential.get({kind:doorKind,color:modern?0x5d686f:0x8b674b});add(metreUV(T,new T.BoxGeometry(1.72,2.72,.12),doorKind),doorM,0,1.40,front+.20,entry);add(new T.BoxGeometry(.56,.76,.035),darkTrim,0,2.20,front+.274,entry);add(new T.BoxGeometry(.47,.67,.025),windowGlow,0,2.20,front+.298,entry);add(new T.BoxGeometry(.11,.225,.025),metalM,.57,1.32,front+.284,entry);add(new T.BoxGeometry(.22,.045,.07),metalM,.50,1.37,front+.331,entry);
     add(new T.BoxGeometry(2.65,.14,1.05),mat(0xb1aba1,.92),0,.08,front+.58,entry);
     // Balcony or garage detail depending on house.
     if((i%3===0&&h>6.8)||i%6===0||i%6===4){const balcony=slots("balcony",100);add(new T.BoxGeometry(3.8,.18,1.18),mat(0xa6a39c,.83),0,3.65,front+.60,balcony);add(new T.BoxGeometry(1.7,2.18,.12),trimM,0,4.83,front+.10,balcony);add(new T.BoxGeometry(1.44,1.98,.10),glass,0,4.83,front+.20,balcony);add(new T.BoxGeometry(.06,1.98,.12),darkTrim,0,4.83,front+.265,balcony);for(const xx of[-1.65,-1.1,-.55,0,.55,1.1,1.65])add(new T.BoxGeometry(.045,.82,.045),metalM,xx,4.15,front+1.13,balcony);add(new T.BoxGeometry(3.35,.055,.055),metalM,0,4.56,front+1.13,balcony);for(const sx of[-1,1]){add(new T.BoxGeometry(.045,.055,.95),metalM,sx*1.65,4.56,front+.66,balcony);add(new T.BoxGeometry(.045,.82,.045),metalM,sx*1.65,4.15,front+.22,balcony)}}
     if(i%5===1){add(new T.BoxGeometry(3.3,2.2,.12),mat(0x62686a,.66,.18),w*.26,1.15,front+.16,g);for(let yy=.45;yy<2.0;yy+=.42)add(new T.BoxGeometry(3.0,.045,.04),darkTrim,w*.26,yy,front+.24,g)}
     // Roof overlay with textured tiles, fascia and chimney cap.
-    const rm=new T.MeshStandardMaterial({map:cloneTex(roofTex[i%roofTex.length],4,3),color:0xffffff,roughness:.89});
-    if(style===2){add(new T.BoxGeometry(w+.62,.52,d+.62),rm,0,h+.25,0,g)}else{
-      const roof=hipRoof(w,d,style===1?2.80:3.60,rm);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof);
+    const rm=finish.roofMaterial;
+    if(style===2){add(roofUV(new T.BoxGeometry(w+.62,.52,d+.62)),rm,0,h+.25,0,g)}else{
+      const roof=hipRoof(w,d,style===1?2.80:3.60,rm);roofUV(roof.geometry);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof);
       if(site.legacyHip)site.legacyHip.visible=false;
       add(new T.BoxGeometry(w+.72,.13,.10),darkTrim,0,h+.03,-d/2-.31,g);
     }
@@ -138,10 +139,10 @@ function init(W){
   function premiumHouse(x,z,face,i){
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;root.add(g);
     const w=11.4+(i%4)*1.35,d=9.2+(i%3)*1.25,h=6.8+(i%4)*.72,front=d/2+.08;
-    const wm=new T.MeshStandardMaterial({map:cloneTex(plaster[i%plaster.length],3.2,2.6),color:0xffffff,roughness:.86});
-    add(new T.BoxGeometry(w,h,d),wm,0,h/2,0,g);add(new T.BoxGeometry(w+.30,.36,d+.30),mat(0x8e8b84,.9),0,.18,0,g);
-    const rm=new T.MeshStandardMaterial({map:cloneTex(roofTex[i%roofTex.length],4,3),color:0xffffff,roughness:.88});
-    if(i%4===2){add(new T.BoxGeometry(w+.55,.48,d+.55),rm,0,h+.24,0,g)}else{const roof=hipRoof(w,d,2.95+(i%2)*.55,rm);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof)}
+    const finish=residential.assign(i%4,i),wm=finish.wallMaterial,wallUV=geo=>metreUV(T,geo,finish.wall.kind),roofUV=geo=>metreUV(T,geo,finish.roof.kind);
+    add(wallUV(new T.BoxGeometry(w,h,d)),wm,0,h/2,0,g);add(new T.BoxGeometry(w+.30,.36,d+.30),mat(0x8e8b84,.9),0,.18,0,g);
+    const rm=finish.roofMaterial;
+    if(i%4===2){add(roofUV(new T.BoxGeometry(w+.55,.48,d+.55)),rm,0,h+.24,0,g)}else{const roof=hipRoof(w,d,2.95+(i%2)*.55,rm);roofUV(roof.geometry);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof)}
     for(const sx of[-1,1])add(new T.BoxGeometry(.19,h,.19),trimM,sx*(w/2+.05),h/2,front-.05,g);
     const ys=h>8.2?[2.1,4.45,6.75]:[2.1,4.45];for(const yy of ys){for(const xx of[-w*.30,0,w*.30]){if(yy<2.5&&Math.abs(xx)<.3)continue;add(new T.BoxGeometry(1.55,1.24,.08),trimM,xx,yy,front+.07,g);add(new T.BoxGeometry(1.38,1.08,.10),glass,xx,yy,front+.135,g);const gl=add(new T.BoxGeometry(1.18,.88,.02),windowGlow,xx,yy,front+.205,g);gl.castShadow=false;nightLights.push(gl);add(new T.BoxGeometry(.045,1.10,.12),darkTrim,xx,yy,front+.205,g);add(new T.BoxGeometry(1.40,.045,.12),darkTrim,xx,yy,front+.205,g)}}
     add(new T.BoxGeometry(1.85,2.75,.15),woodM,0,1.38,front+.17,g);add(new T.BoxGeometry(2.6,.13,1.0),mat(0xb5afa5,.91),0,.07,front+.55,g);
@@ -235,7 +236,7 @@ function init(W){
     const night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5);
     const lamp=night?1.55:dusk?.62:0;
     for(const l of nightLights){if(l?.isLight)l.intensity=lamp}
-    windowGlow.color.setHex(night?0xead7b0:dusk?0xa4a8a1:0x7798a9);windowGlow.emissiveIntensity=night?.70:dusk?.27:.025;lampBulb.emissiveIntensity=night?1.35:dusk?.65:.16;
+    windowGlow.color.setHex(night?0xead7b0:dusk?0xa4a8a1:0x8ca9bb);windowGlow.emissiveIntensity=night?.70:dusk?.27:.025;lampBulb.emissiveIntensity=night?1.35:dusk?.65:.16;
     if(h>=20||h<5.5){skyMat.uniforms.top.value.setHex(0x142440);skyMat.uniforms.horizon.value.setHex(0x435f83);skyMat.uniforms.ground.value.setHex(0x243546)}
     else if(h>=18||h<7.5){skyMat.uniforms.top.value.setHex(0x4a6d9d);skyMat.uniforms.horizon.value.setHex(0xd89876);skyMat.uniforms.ground.value.setHex(0x8a8476)}
     else{skyMat.uniforms.top.value.setHex(0x4d8bc5);skyMat.uniforms.horizon.value.setHex(0xc3dce9);skyMat.uniforms.ground.value.setHex(0x93aeb3);
@@ -245,5 +246,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),version:'9.6.0'};
 }
