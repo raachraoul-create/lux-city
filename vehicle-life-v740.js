@@ -1,4 +1,4 @@
-(()=>{let q=setInterval(()=>{let A=window.LuxAccount,pc=(window.LuxPlayerCar740||window.LuxPlayerCar710),V=window.LuxVehicles;if(!pc?.car||!V)return;clearInterval(q);let last={x:pc.car.position.x,z:pc.car.position.z},lastPush=0,wearDistance=0,breakCheckDistance=0;const queues=new Map(),recent=new Map();function active(){return V.activeVehicle}
+(()=>{let q=setInterval(()=>{let A=window.LuxAccount,pc=(window.LuxPlayerCar740||window.LuxPlayerCar710),V=window.LuxVehicles;if(!pc?.car||!V)return;clearInterval(q);let last={x:pc.car.position.x,z:pc.car.position.z,yaw:pc.car.rotation?.y||0,speed:0,vehicle:null,driving:false},lastPush=0,dirty=false;const queues=new Map(),recent=new Map();function active(){return V.activeVehicle}
 function pending(v){const id=v?.serverId;return id!=null&&(queues.has(id)||Date.now()<(recent.get(id)||0))}
 async function push(v){
  if(!v)return;lastPush=Date.now();V.save?.();let sb=window.LuxAccount?.sb,uid=window.LuxAccount?.session?.user?.id,id=v.serverId;
@@ -11,4 +11,21 @@ async function push(v){
  try{await job}finally{if(queues.get(id)===job)queues.delete(id)}
 }
 
-LuxWorld.registerTick(dt=>{let x=pc.car.position.x,z=pc.car.position.z,d=Math.hypot(x-last.x,z-last.z);last={x,z};if(!pc.driving||d>8)return;let v=active();if(!v)return;v.energy=Number(v.energy??100);v.condition=Number(v.condition??100);v.mileageKm=Math.max(0,Number(v.mileageKm??0)||0);v.mileageKm+=d/1000;let rate=v.fuelType==='electric'?.0016:v.fuelType==='diesel'?.0010:.0012;v.energy=Math.max(0,v.energy-d*rate);wearDistance+=d;breakCheckDistance+=d;if(wearDistance>=120){let wear=Math.floor(wearDistance/120);wearDistance%=120;v.condition=Math.max(0,v.condition-wear*.035)}if(breakCheckDistance>=80){breakCheckDistance%=80;window.dispatchEvent(new CustomEvent('luxcity:vehicle-wear-check',{detail:{vehicle:v,condition:v.condition,distance:d}}))}if(Date.now()-lastPush>10000)push(v)});addEventListener('pagehide',()=>push(active()));window.LuxVehicleLife650=window.LuxVehicleLife710=window.LuxVehicleLife740=window.LuxVehicleLife750=window.LuxVehicleLife800={version:'11.5.71',active,push,pending}},650)})();
+LuxWorld.registerTick(dt=>{
+ const v=active(),x=pc.car.position.x,z=pc.car.position.z,d=Math.hypot(x-last.x,z-last.z),yaw=pc.car.rotation?.y||0,speed=Number(pc.speed||0);
+ const prev=last;last={x,z,yaw,speed,vehicle:v,driving:!!pc.driving};
+ if(dirty&&prev.vehicle&&(!pc.driving||v!==prev.vehicle)){dirty=false;Promise.resolve(push(prev.vehicle)).catch(()=>{})}
+ // Vehicle switches, teleport, first driving frame, standing still and
+ // parked vehicles cannot create mileage or wear. Real travelled metres only.
+ if(!pc.driving||!prev.driving||!v||v!==prev.vehicle||d>8||d<=.000001)return;
+ v.energy=Number(v.energy??100);v.condition=Number(v.condition??100);
+ const rate=v.fuelType==='electric'?.0016:v.fuelType==='diesel'?.0010:.0012;
+ v.energy=Math.max(0,v.energy-d*rate);
+ let turn=yaw-prev.yaw;while(turn>Math.PI)turn-=2*Math.PI;while(turn<-Math.PI)turn+=2*Math.PI;
+ const t=Math.max(.016,Math.min(.10,Number(dt)||.033)),maintenance=window.LuxVehicleMaintenance78;
+ const update=maintenance?.advance(v,{km:d/1000,speed,acceleration:(speed-prev.speed)/t,turnRate:turn/t});
+ if(!maintenance)v.mileageKm=Math.max(0,Number(v.mileageKm??0)||0)+d/1000;
+ if(update?.failure)window.dispatchEvent(new CustomEvent('luxcity:vehicle-wear-check',{detail:{vehicle:v,failure:update.failure,distanceKm:update.checkKm}}));
+ dirty=true;if(Date.now()-lastPush>10000){dirty=false;Promise.resolve(push(v)).catch(()=>{})}
+});
+addEventListener('pagehide',()=>push(active()));window.LuxVehicleLife650=window.LuxVehicleLife710=window.LuxVehicleLife740=window.LuxVehicleLife750=window.LuxVehicleLife800={version:'11.5.78',active,push,pending}},650)})();

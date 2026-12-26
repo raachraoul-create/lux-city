@@ -19,8 +19,8 @@
   ].join('');
   document.head.appendChild(css);
   const button=document.createElement('button');button.id='luxDriver1230';button.type='button';button.textContent='FAHRERANSICHT / C';document.body.appendChild(button);
-  const dash=document.createElement('div');dash.id='luxDash1230';dash.innerHTML='<div><strong id="luxSpd1230">0</strong><small>km/h</small></div><div><strong id="luxEng1230">100%</strong><small id="luxPower1230">AKKU</small></div><div><strong id="luxOdo1230">0 km</strong><small>KILOMETER</small></div>';document.body.appendChild(dash);
-  const speed=dash.querySelector('#luxSpd1230'),energy=dash.querySelector('#luxEng1230'),power=dash.querySelector('#luxPower1230'),odo=dash.querySelector('#luxOdo1230');
+  const dash=document.createElement('div');dash.id='luxDash1230';dash.innerHTML='<div><strong id="luxSpd1230">0</strong><small>km/h</small></div><div><strong id="luxEng1230">100%</strong><small id="luxPower1230">AKKU</small></div><div><strong id="luxOdo1230">0 km</strong><small>KILOMETER</small></div><div><strong id="luxTires78">100%</strong><small id="luxService78">REIFEN</small></div>';document.body.appendChild(dash);
+  const speed=dash.querySelector('#luxSpd1230'),energy=dash.querySelector('#luxEng1230'),power=dash.querySelector('#luxPower1230'),odo=dash.querySelector('#luxOdo1230'),tires=dash.querySelector('#luxTires78'),service=dash.querySelector('#luxService78');
   function set(v){active=!!v&&!!PC.driving;button.textContent=active?'AUSSENANSICHT / C':'FAHRERANSICHT / C';dash.style.display=active?'flex':'none';cam.fov=active?68:origFov;cam.updateProjectionMatrix()}
   button.onclick=()=>set(!active);
   addEventListener('keydown',e=>{if((e.code==='KeyC'||String(e.key).toLowerCase()==='c')&&!e.repeat&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName||'')&&PC.driving){e.preventDefault();set(!active)}});
@@ -43,7 +43,8 @@
    speed.textContent=String(Math.round(Math.abs(PC.speed||0)*3.6));
    energy.textContent=Math.max(0,Math.round(Number(v?.energy??100)))+'%';
    power.textContent=v?.fuelType==='electric'?'AKKU':'TANK';
-   odo.textContent=Math.round(Number(v?.mileageKm||0)).toLocaleString('de-DE')+' km'
+   odo.textContent=Math.round(Number(v?.mileageKm||0)).toLocaleString('de-DE')+' km';
+   const mt=window.LuxVehicleMaintenance78?.status(v||{});tires.textContent=Math.round(mt?.tirePct??100)+'%';tires.style.color=mt?.tireDue?'#ffbe77':'';service.textContent=mt?.due?'SERVICE FÄLLIG':mt?.soon?'SERVICE BALD':'REIFEN'
   });
   window.LuxDriverView1230={version:'12.3.0',button,set,get active(){return active}}
  }

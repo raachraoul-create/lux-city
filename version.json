@@ -1,9 +1,10 @@
 {
-  "version": "11.5.77",
+  "version": "11.5.78",
   "released_at": "2026-12-26",
-  "title": "Natürlichere Straßenbäume",
+  "title": "Realistischere Fahrzeugwartung, Reifen und Pannen",
   "notes": [
-    "Neue transparente Blattzwischenräume und organische Laubschichten statt kantiger Baumkronen, mit eigener lokal erzeugter Blatttextur.",
-    "Die sicher angelegten Pflanzbeete, Straßen, Kollisionen und bisherigen Spielmechaniken bleiben unverändert."
+    "Langsamer natürlicher Verschleiß pro gefahrenem Kilometer; unterschiedliche Wartungsintervalle und seltene Pannen nach Fahrzeugklasse, Antrieb und Laufleistung.",
+    "Reifenverschleiß durch Fahrstrecke und Fahrstil, klare Wartungsanzeige und getrennte, bezahlbare Inspektion und Reifenwechsel in der Werkstatt.",
+    "Bestehende Fahrzeuge, Kaufpreise, Unfallschäden, Spielstände und Multiplayer-Daten bleiben kompatibel."
   ]
 }

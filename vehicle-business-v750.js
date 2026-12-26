@@ -19,12 +19,40 @@ async function repair(full=true){
  if(Math.hypot(pc.car.position.x-workshop.bay.x,pc.car.position.z-workshop.bay.z)>12||Math.abs(pc.speed||0)>1.2)return alert('Stelle dein ausgewähltes Fahrzeug in der Servicebucht ab.');
  const quote=repairQuote(v,full);if(!quote.allowed)return alert(quote.reason);
  if((LuxLife.state.cash||0)<quote.cost)return alert('Nicht genug Privatgeld.');
- repairing=true;try{LuxLife.addExpense(quote.cost);repairVehicle(v,full);V.save?.();await (window.LuxVehicleLife750||window.LuxVehicleLife740||window.LuxVehicleLife710)?.push?.(v);openWorkshop();return true}finally{repairing=false}
+ repairing=true;try{const previous=v.breakdown;LuxLife.addExpense(quote.cost);repairVehicle(v,full);window.LuxVehicleMaintenance78?.afterRepair(v,full,previous);V.save?.();await (window.LuxVehicleLife750||window.LuxVehicleLife740||window.LuxVehicleLife710)?.push?.(v);openWorkshop();return true}finally{repairing=false}
 }
-function openWorkshop(){if(!nearWorkshop())return alert('Geh zur Werkstatt oder fahr auf die Servicebucht.');if(!workshopOpen())return alert('Werkstatt geschlossen · 07:00–19:00');let v=V.activeVehicle,m=document.getElementById('modal'),b=document.getElementById('modalBody');if(!m||!b)return;m.hidden=false;m.style.display='block';b.innerHTML='<h2>🔧 Lux City Werkstatt</h2>'+(v?'<p><b>'+v.name+'</b><br>Kilometer: '+Math.round(v.mileageKm??0).toLocaleString('de-DE')+' km · Zustand: '+Math.round(v.condition??100)+'%<br>Karosserie: '+damageLabel(v)+' · '+((v.fuelType||'petrol')==='electric'?'Akku ':'Tank ')+Math.round(v.energy??100)+'%'+(v.breakdown?'<br><b style="color:#ff9f7d">⚠ Panne: '+String(v.breakdown.reason||'Fahrzeugfehler')+'</b>':'')+'</p><button id="serviceSmall750">KLEINSERVICE · '+(repairQuote(v,false).allowed?repairQuote(v,false).cost+' €':'—')+'</button> <button id="serviceFull750">VOLLSTÄNDIG REPARIEREN · '+(repairQuote(v,true).allowed?repairQuote(v,true).cost+' €':'—')+'</button>':'<p>Kein Fahrzeug ausgewählt.</p>');let s=document.getElementById('serviceSmall750'),f=document.getElementById('serviceFull750');if(s)s.onclick=()=>repair(false);if(f)f.onclick=()=>repair(true)}
+function serviceAccess(){
+ if(!workshopOpen()){alert('Werkstatt geschlossen · 07:00–19:00');return false}
+ if(!nearWorkshop()||Math.hypot(pc.car.position.x-workshop.bay.x,pc.car.position.z-workshop.bay.z)>12||Math.abs(pc.speed||0)>1.2){alert('Stelle dein ausgewähltes Fahrzeug in der Servicebucht ab.');return false}
+ return true;
+}
+async function maintain(kind){
+ if(repairing)return false;const v=V.activeVehicle,M=window.LuxVehicleMaintenance78;if(!M||!v||!serviceAccess())return false;
+ const q=M.quote(v,kind);if(!q.allowed){alert(q.reason);return false}
+ if((LuxLife.state.cash||0)<q.cost){alert('Nicht genug Privatgeld.');return false}
+ repairing=true;try{
+  // Atomic local service and single expense; existing owner-scoped save queue.
+  if(!M.service(v,kind))return false;
+  LuxLife.addExpense(q.cost);V.save?.();await (window.LuxVehicleLife750||window.LuxVehicleLife740)?.push?.(v);openWorkshop();return true
+ }finally{repairing=false}
+}
+function openWorkshop(){
+ if(!nearWorkshop())return alert('Geh zur Werkstatt oder fahr auf die Servicebucht.');
+ if(!workshopOpen())return alert('Werkstatt geschlossen · 07:00–19:00');
+ const v=V.activeVehicle,m=document.getElementById('modal'),b=document.getElementById('modalBody'),M=window.LuxVehicleMaintenance78;
+ if(!m||!b)return;m.hidden=false;m.style.display='block';
+ if(!v){b.innerHTML='<h2>🔧 Lux City Werkstatt</h2><p>Kein Fahrzeug ausgewählt.</p>';return}
+ const mt=M?.status(v),small=repairQuote(v,false),full=repairQuote(v,true),routine=M?.quote(v,'routine'),tires=M?.quote(v,'tires');
+ const button=(id,label,q)=>'<button id="'+id+'" '+(q?.allowed?'':'disabled')+' style="margin:3px 4px 3px 0">'+label+' · '+(q?.allowed?q.cost+' €':'—')+'</button>';
+ b.innerHTML='<h2>🔧 Lux City Werkstatt</h2><p><b>'+v.name+'</b><br>Kilometer: '+Math.round(v.mileageKm??0).toLocaleString('de-DE')+' km · Zustand: '+Math.round(v.condition??100)+'%<br>Karosserie: '+damageLabel(v)+' · '+((v.fuelType||'petrol')==='electric'?'Akku ':'Tank ')+Math.round(v.energy??100)+'%'+(v.breakdown?'<br><b style="color:#ff9f7d">⚠ Panne: '+String(v.breakdown.reason||'Fahrzeugfehler')+'</b>':'')+'</p>'+
+ (mt?'<section style="padding:12px;border:1px solid #ffffff44;border-radius:10px;background:#1f2930"><h3 style="margin:0 0 8px">Wartung & Reifen</h3><div style="font-size:13px">Reifenprofil (Spielwert) <b id="tirePercent78" style="color:'+(mt.tireDue?'#ffbf77':'#a8e4a4')+'">'+Math.round(mt.tirePct)+'%</b></div><div style="height:8px;margin:6px 0;border-radius:5px;background:#364149"><div style="height:100%;width:'+Math.max(0,Math.min(100,mt.tirePct))+'%;background:'+(mt.tireDue?'#da9a45':'#659e69')+';border-radius:5px"></div></div><b id="serviceStatus78">'+mt.serviceText+'</b><br><small>'+mt.profile.category+' · '+(mt.profile.ev?'Elektro':'Verbrenner')+' · Pannenrisiko '+M.riskText(v)+' · getrennt vom Unfallschaden</small><br>'+button('routineService78','INSPEKTION',routine)+button('newTires78','REIFENSATZ WECHSELN',tires)+'</section>':'')+
+ '<h3>Fahrzeugzustand / Unfallschaden</h3>'+button('serviceSmall750','KLEINSERVICE',small)+button('serviceFull750','VOLLSTÄNDIG REPARIEREN',full)+'<p style="font-size:11px;color:#b8c5cc">Spielsimulation: Wartungsintervalle, Reifenwerte und Preise sind modellierte Richtwerte.</p>';
+ const s=document.getElementById('serviceSmall750'),f=document.getElementById('serviceFull750'),r=document.getElementById('routineService78'),t=document.getElementById('newTires78');
+ if(s)s.onclick=()=>repair(false);if(f)f.onclick=()=>repair(true);if(r)r.onclick=()=>maintain('routine');if(t)t.onclick=()=>maintain('tires')
+}
 function openDealer(){if(!nearDealer())return alert('Geh zum Eingang des Fahrzeughändlers.');if(!dealerOpen())return alert('Fahrzeughandel geschlossen · 08:00–19:00');V.openDealer?.()}
 let prompt=document.createElement('div');prompt.id='vehicleBusinessPrompt750';prompt.style='position:fixed;left:50%;bottom:126px;transform:translateX(-50%);z-index:31;background:#0b111de8;color:#fff;padding:8px 12px;border-radius:9px;border:1px solid #ffffff33;font:bold 12px Arial;display:none;pointer-events:none';document.body.appendChild(prompt);
 function nearActive(){if(nearDealer())return'dealer';if(nearWorkshop())return'workshop';return null}
 addEventListener('keydown',e=>{if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!e.repeat){let n=nearActive();if(!n)return;e.preventDefault();e.stopImmediatePropagation();if(n==='dealer')openDealer();else if(Math.abs(pc.speed||0)<1.2)openWorkshop();else alert('Halte das Auto zuerst an.')}},{capture:true});
 setInterval(()=>{let n=nearActive();prompt.style.display=n?'block':'none';if(n==='dealer')prompt.textContent=dealerOpen()?'E · FAHRZEUGHÄNDLER':'FAHRZEUGHÄNDLER GESCHLOSSEN';else if(n==='workshop')prompt.textContent=workshopOpen()?(pc.driving&&Math.abs(pc.speed||0)>=1.2?'AUTO ANHALTEN':'E · WERKSTATT'):'WERKSTATT GESCHLOSSEN'},140);
-window.LuxVehicleBusiness750=window.LuxVehicleBusiness760=window.LuxVehicleBusiness800={version:'8.0.0',dealer,workshop,groups,nearDealer,nearWorkshop,nearActive,openDealer,openWorkshop,repair,dealerOpen,workshopOpen}},420);
+window.LuxVehicleBusiness750=window.LuxVehicleBusiness760=window.LuxVehicleBusiness800={version:'8.0.0',dealer,workshop,groups,nearDealer,nearWorkshop,nearActive,openDealer,openWorkshop,repair,maintain,dealerOpen,workshopOpen}},420);

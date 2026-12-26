@@ -39,7 +39,7 @@ function parkAt(slot){if(!slot||!driving)return false;setPose(slot.x,slot.z,slot
 function enter(){if(window.LuxHomes520?.inside)return;let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);if(!driving){if(d>3.6)return;if(!canDrive())return alert(activeVehicle()?.breakdown?'Fahrzeug nicht fahrbereit · Werkstatt oder Abschleppdienst.':(fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0}else{driving=false;speed=0;steer=0;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.15,0,car.position.z+Math.sin(y)*2.15);W.yaw=y}}
 addEventListener('keydown',e=>{if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!e.repeat){if(window.LuxFuelStation710?.nearActive?.()||window.LuxParking740?.nearActive?.())return;enter()}});let prompt=document.createElement('div');prompt.id='carPrompt710';prompt.style='position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:26;background:#0b111de8;color:#fff;padding:8px 12px;border-radius:9px;border:1px solid #ffffff33;font:bold 13px Arial;display:none;pointer-events:none';document.body.appendChild(prompt);
 let h=document.getElementById('hud'),btn;if(h){btn=document.createElement('button');btn.id='car710';btn.textContent='AUTO / E';btn.onclick=enter;h.appendChild(btn)}
-setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z),near=!driving&&d<4&&!window.LuxHomes520?.inside;if(btn)btn.style.display=(driving||near)?'':'none';prompt.style.display=near?'block':'none';if(near)prompt.textContent='E · EINSTEIGEN · '+(fuelType()==='electric'?'ELEKTRO':fuelType()==='diesel'?'DIESEL':'BENZIN')+(activeVehicle()?.bodyDamage71?' · '+damageLabel(activeVehicle()):'')},160);
+setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z),near=!driving&&d<4&&!window.LuxHomes520?.inside;if(btn)btn.style.display=(driving||near)?'':'none';prompt.style.display=near?'block':'none';if(near)prompt.textContent='E · EINSTEIGEN · '+(fuelType()==='electric'?'ELEKTRO':fuelType()==='diesel'?'DIESEL':'BENZIN')+(activeVehicle()?.bodyDamage71?' · '+damageLabel(activeVehicle()):'')+(window.LuxVehicleMaintenance78?.status(activeVehicle()||{}).warning?' · '+window.LuxVehicleMaintenance78.status(activeVehicle()||{}).warning:'')},160);
 let impactAt=0,stuckFrames=0;
 function collision(){return window.LuxCollision500||window.LuxCollision471}
 // House-site fences enclose private gardens. Match the visible front gap
@@ -86,7 +86,7 @@ W.registerTick(dt=>{
   if(energy<=0)th=Math.min(0,th);
   if(v?.breakdown){th=0;speed*=Math.pow(.78,dt*60);if(Math.abs(speed)<.04)speed=0}
   let ft=fuelType(),acc=ft==='electric'?13.6:ft==='diesel'?10.7:11.7,revAcc=ft==='electric'?10.5:8.4,brake=17.5,drag=ft==='electric'?.986:.981;
-  const conditionFactor=conditionSpeedFactor(v);acc*=conditionFactor;revAcc*=conditionFactor;
+  const conditionFactor=Math.min(conditionSpeedFactor(v),window.LuxVehicleMaintenance78?.tireFactor(v)||1);acc*=conditionFactor;revAcc*=conditionFactor;
   if(th>0){if(speed<-.35)speed+=brake*dt;else speed+=acc*dt}
   else if(th<0){if(speed>.35)speed-=brake*dt;else speed-=revAcc*dt}
   else speed*=Math.pow(drag,dt*60);
