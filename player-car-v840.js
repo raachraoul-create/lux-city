@@ -34,7 +34,7 @@ function updateVisualBody(style,hex){
 function fuelType(){let v=activeVehicle();return v?.fuelType||v?.fuel_type||'electric'}function syncPowertrain(){let ft=fuelType();if(typeof chargeFlap!=='undefined')chargeFlap.visible=ft==='electric';if(typeof exhaust!=='undefined')exhaust.visible=ft!=='electric'}function applyVehicle(type){currentType=type||'compact';let v=activeVehicle(),style=v?.bodyStyle||currentType,cfg={compact:[.96,.96,.96,24],van:[1.05,1.15,1.10,19],suv:[1.08,1.10,1.05,22]}[currentType]||[1,1,1,24];if(style==='sport')cfg=[1.00,.88,1.04,27];else if(style==='wagon')cfg=[1.00,1.00,1.07,23];else if(style==='crossover')cfg=[1.06,1.08,1.03,22];else if(style==='hatch')cfg=[.93,.96,.91,24];car.scale.set(cfg[0],cfg[1],cfg[2]);maxSpeed=cfg[3];updateVisualBody(style,Number(v?.colorHex??0xf4f4f1));syncPowertrain();applyPaint();window.dispatchEvent(new CustomEvent('luxcity:vehicle-style',{detail:{style,colorHex:Number(v?.colorHex??0xf4f4f1)}}))}
 function applyPaint(){let v=activeVehicle(),hex=Number(v?.colorHex??0xf4f4f1),style=v?.bodyStyle||v?.type||'sedan';car.userData.bodyStyle=style;car.traverse(o=>{if(o.userData?.playerPaint){const m=o.userData.bodyPaint||o.material;if(m?.color)m.color.setHex(hex)}})}function canDrive(){let v=activeVehicle();return !v||(Number(v.energy??100)>0&&!v.breakdown)}
 function setPose(x,z,rot=car.rotation.y){if(!Number.isFinite(x)||!Number.isFinite(z))return false;speed=0;steer=0;car.position.set(x,0,z);car.rotation.set(0,Number.isFinite(rot)?rot:0,0);if(driving){W.player.position.copy(car.position);W.yaw=car.rotation.y}return true}
-function restoreParked(v=activeVehicle()){if(!v)return false;let x=Number(v.parkedX??v.parked_x),z=Number(v.parkedZ??v.parked_z),rot=Number(v.parkedRot??v.parked_rot);if(!Number.isFinite(x)||!Number.isFinite(z))return false;return setPose(x,z,Number.isFinite(rot)?rot:0)}
+function restoreParked(v=activeVehicle()){if(!v)return false;let x=Number(v.parkedX??v.parked_x),z=Number(v.parkedZ??v.parked_z),rot=Number(v.parkedRot??v.parked_rot);if(!Number.isFinite(x)||!Number.isFinite(z))return false;const heading=Number.isFinite(rot)?rot:0,spot=safeRingParking(x,z,heading);return spot?setPose(spot.x,spot.z,heading):false}
 function parkAt(slot){if(!slot||!driving)return false;setPose(slot.x,slot.z,slot.rot||0);let v=activeVehicle();if(v){v.parkedX=slot.x;v.parkedZ=slot.z;v.parkedRot=slot.rot||0;v.parkingType=slot.type||'parking';v.parkingLabel=slot.label||'Stellplatz';window.LuxVehicles?.save?.()}driving=false;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.0,0,car.position.z+Math.sin(y)*2.0);W.yaw=y;return true}
 function enter(){if(window.LuxHomes520?.inside)return;let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z);if(!driving){if(d>3.6)return;if(!canDrive())return alert(activeVehicle()?.breakdown?'Fahrzeug nicht fahrbereit · Werkstatt oder Abschleppdienst.':(fuelType()==='electric'?'Akku':'Tank')+' ist leer.');driving=true;W.player.visible=false;speed=0}else{driving=false;speed=0;steer=0;W.player.visible=true;let y=car.rotation.y;W.player.position.set(car.position.x-Math.cos(y)*2.15,0,car.position.z+Math.sin(y)*2.15);W.yaw=y}}
 addEventListener('keydown',e=>{if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!e.repeat){if(window.LuxFuelStation710?.nearActive?.()||window.LuxParking740?.nearActive?.())return;enter()}});let prompt=document.createElement('div');prompt.id='carPrompt710';prompt.style='position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:26;background:#0b111de8;color:#fff;padding:8px 12px;border-radius:9px;border:1px solid #ffffff33;font:bold 13px Arial;display:none;pointer-events:none';document.body.appendChild(prompt);
@@ -42,6 +42,21 @@ let h=document.getElementById('hud'),btn;if(h){btn=document.createElement('butto
 setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.position.z-car.position.z),near=!driving&&d<4&&!window.LuxHomes520?.inside;if(btn)btn.style.display=(driving||near)?'':'none';prompt.style.display=near?'block':'none';if(near)prompt.textContent='E · EINSTEIGEN · '+(fuelType()==='electric'?'ELEKTRO':fuelType()==='diesel'?'DIESEL':'BENZIN')+(activeVehicle()?.bodyDamage71?' · '+damageLabel(activeVehicle()):'')+(window.LuxVehicleMaintenance78?.status(activeVehicle()||{}).warning?' · '+window.LuxVehicleMaintenance78.status(activeVehicle()||{}).warning:'')},160);
 let impactAt=0,stuckFrames=0;
 function collision(){return window.LuxCollision500||window.LuxCollision471}
+function ringDepth(x,z,yaw=car.rotation.y){
+ return collision()?.ringVehicleDepth?.(x,z,yaw,car.userData.halfW*Math.abs(car.scale.x)+.05,car.userData.halfL*Math.abs(car.scale.z)+.05)||0
+}
+function ringMotionBlocked(x,z,yaw,startDepth=0){const d=ringDepth(x,z,yaw);return d>1e-6&&(startDepth<=1e-6||d>=startDepth-.00001)}
+function safeRingParking(x,z,rot){
+ if(!ringDepth(x,z,rot))return{x,z};
+ const C=collision();if(!C)return null;
+ // Only an old pose overlapping a newly solid ring wall is relocated,
+ // locally, to nearest clear ground. It is not persisted during loading.
+ for(let rad=.5;rad<=14;rad+=.5)for(let k=0;k<16;k++){
+  const a=k*Math.PI/8,xx=x+Math.sin(a)*rad,zz=z+Math.cos(a)*rad;
+  if(!ringDepth(xx,zz,rot)&&!C.blockedStatic(xx,zz,1))return{x:xx,z:zz}
+ }
+ return null
+}
 // House-site fences enclose private gardens. Match the visible front gap
 // and allow old saved cars inside a lot to leave without resetting their save.
 function gardenInterior(x,z,h,r){
@@ -54,7 +69,7 @@ function gardenGuard(ox,oz,r){
   const sites=(W.houseSites||[]).filter(h=>Math.abs(h.x-ox)<20&&Math.abs(h.z-oz)<20&&!gardenInterior(ox,oz,h,0));
   return (x,z)=>sites.some(h=>gardenInterior(x,z,h,r))&&!W.onRoad?.(x,z,-.65);
 }
-function freeAt(x,z,r=.80){let C=collision();return !gardenGuard(car.position.x,car.position.z,r)(x,z)&&(C?!C.blocked(x,z,r,{cars:true,npcs:true}):!W.hit(x,z))}
+function freeAt(x,z,r=.80){let C=collision();return !ringDepth(x,z)&&!gardenGuard(car.position.x,car.position.z,r)(x,z)&&(C?!C.blocked(x,z,r,{cars:true,npcs:true}):!W.hit(x,z))}
 function recover(dir){
   let y=car.rotation.y,base=dir<0?Math.PI:0;
   for(let dist of[.38,.62,.92,1.22])for(let fan of[0,.20,-.20,.38,-.38]){
@@ -95,12 +110,15 @@ W.registerTick(dt=>{
   steer+=(turn-steer)*Math.min(1,dt*7.8);
   let steerScale=.48+.52*Math.min(1,Math.abs(speed)/8);
   // In the driving view, looking along +Z, screen-right is local -X.
-  const yawStep=-steer*speed*.038*steerScale*dt;
+  let yawStep=-steer*speed*.038*steerScale*dt;
+  const beforeTurn=ringDepth(car.position.x,car.position.z);
+  if(ringMotionBlocked(car.position.x,car.position.z,car.rotation.y+yawStep,beforeTurn))yawStep=0;
   car.rotation.y+=yawStep;W.yaw+=yawStep;
   let ox=car.position.x,oz=car.position.z,nx=ox+Math.sin(car.rotation.y)*speed*dt,nz=oz+Math.cos(car.rotation.y)*speed*dt,C=collision(),
-      garden=gardenGuard(ox,oz,.8),
-      res=C?.swept(ox,oz,nx,nz,1.00,{cars:true,npcs:true,extraBlocked:garden})||
-        ((garden(nx,nz)||W.hit(nx,nz))?{x:ox,z:oz,hit:true}:{x:nx,z:nz,hit:false});
+      garden=gardenGuard(ox,oz,.8),ringStart=ringDepth(ox,oz),
+      boundary=(x,z)=>garden(x,z)||ringMotionBlocked(x,z,car.rotation.y,ringStart),
+      res=C?.swept(ox,oz,nx,nz,1.00,{cars:true,npcs:true,extraBlocked:boundary})||
+        ((boundary(nx,nz)||W.hit(nx,nz))?{x:ox,z:oz,hit:true}:{x:nx,z:nz,hit:false});
   car.position.x=res.x;car.position.z=res.z;
   let moved=Math.hypot(car.position.x-ox,car.position.z-oz);
   if(res.hit){
@@ -119,4 +137,13 @@ W.registerTick(dt=>{
   for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(-steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)
 });
+let checkedRingFootprints=null,ringParkingAttempts=0;
+const checkRingParking=setInterval(()=>{
+ const list=W.ringBuildingFootprints;
+ if(++ringParkingAttempts>70){clearInterval(checkRingParking);return;}
+ if(!list?.length||checkedRingFootprints===list||driving)return;
+ checkedRingFootprints=list;const p=car.position,heading=car.rotation.y;
+ const spot=safeRingParking(p.x,p.z,heading);if(spot&&(spot.x!==p.x||spot.z!==p.z))setPose(spot.x,spot.z,heading);
+ clearInterval(checkRingParking);
+},300);
 setTimeout(()=>{let v=activeVehicle();if(v){applyVehicle(v.type);restoreParked(v)}},700);window.LuxPlayerCar400=window.LuxPlayerCar450=window.LuxPlayerCar471=window.LuxPlayerCar600=window.LuxPlayerCar710=window.LuxPlayerCar720=window.LuxPlayerCar740=window.LuxPlayerCar750=window.LuxPlayerCar840=window.LuxPlayerCar850={car,visual,enter,applyVehicle,setPose,restoreParked,parkAt,get driving(){return driving},get vehicleType(){return currentType},get fuelType(){return fuelType()},get speed(){return speed}}},200);

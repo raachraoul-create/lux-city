@@ -1,4 +1,4 @@
-import {scanLegacyScene} from './legacy-clearance-v11583.js';
+import {scanLegacyScene} from './legacy-clearance-v11583.js?b=20261226v84';
 let attempts=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,district=window.LuxDistrict11539,premium=window.LuxPremium940,nature=window.LuxNature830,graphics=window.LuxGraphics950,worldRealism=window.LuxWorldRealism730,network=window.LuxRoadNetwork1200;

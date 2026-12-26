@@ -94,11 +94,13 @@ function init(W){
 
   // Renovate the original ring apartments: original centres, dimensions
   // and collision radius remain unchanged, all four elevations are finished.
+  W.ringBuildingFootprints=[];
   const blockM=ringBlockMaterials(T,Math.min(mobile?2:6,R.capabilities?.getMaxAnisotropy?.()||1)),ringBlocks=[];
   function block(x,z,rot,i){
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
     const {w,d}=ringBlockSize(i),stats=buildRingBlock(T,g,blockM,i,mobile);
-    if(W.obstacles)W.obstacles.push({x,z,r:Math.max(w,d)*.52});
+    W.ringBuildingFootprints.push({x,z,hx:w/2+.15,hz:d/2+.15,rot,house:true,ringBlock:true});
+    if(W.obstacles)W.obstacles.push({x,z,r:Math.max(w,d)*.52,ringBlockBox:true});
     const merged=batchStaticDetails(T,g);batchedMeshes+=merged;ringBlocks.push({x,z,rot,stats,batches:g.children.length,merged});
   }
   const blocks=[
@@ -133,5 +135,6 @@ function init(W){
     for(const m of roadMeshes.map(o=>o.material).filter(Boolean)){m.roughness+=( (rain?.48:.88)-m.roughness)*Math.min(1,dt*.7);if('envMapIntensity' in m)m.envMapIntensity=rain?.58:.22}
   });
 
+  window.LuxCollision500?.invalidate?.();
   window.LuxPremium940={root,version:'9.4.0',blocks:blocks.length,facades:details.length,batchedMeshes,ringVersion:'11.5.82',ringBlocks,ringMaterials:blockM};
 }

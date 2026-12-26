@@ -6,11 +6,17 @@
  const delay=ms=>new Promise(r=>setTimeout(r,ms)),parse=(s)=>{try{return JSON.parse(s)||null}catch{return null}};
  let started=false,running=false,owner=null,target=null,attempts=0,last=null;
  const valid=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<1000&&Math.abs(z)<1000;
+ function permittedStreet(x,z){
+   if(!valid(x,z)||Math.abs(x)>500||Math.abs(z)>500)return false;
+   // The visible ring is genuine outdoor land; hidden apartment and civic
+   // pockets never qualify for a street snapshot or relocation.
+   if(Math.abs(x-C.x)<12&&Math.abs(z-C.z)<10)return false;
+   for(const room of Object.values(I()?.rooms||{}))if(Math.abs(x-room.x)<room.w/2+1&&Math.abs(z-room.z)<room.d/2+1)return false;
+   return true;
+ }
  function safeOutside(x,z){
-   if(!valid(x,z))return null;
-   // These are hidden interior coordinates, never a valid street location.
-   if(x<-390||Math.abs(x)>350||Math.abs(z)>360)return null;
-   const good=(a,b)=>!W().hit?.(a,b)&&!window.LuxCollision500?.blockedStatic?.(a,b,.42);
+   if(!permittedStreet(x,z))return null;
+   const good=(a,b)=>permittedStreet(a,b)&&!W().hit?.(a,b)&&!window.LuxCollision500?.blockedStatic?.(a,b,.42);
    if(good(x,z))return{x,z};
    for(let r=.7;r<=6;r+=.7)for(let k=0;k<12;k++){let a=x+Math.sin(k*Math.PI/6)*r,b=z+Math.cos(k*Math.PI/6)*r;if(good(a,b))return{x:a,z:b}}
    return null;

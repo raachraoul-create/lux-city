@@ -1,10 +1,10 @@
 {
- "version": "11.5.83",
+ "version": "11.5.84",
  "released_at": "2026-12-26",
- "title": "Freie Hauseingänge und natürlichere Nadelbäume",
+ "title": "Gehwege, echte Ringhauswände und sichere Fahrzeugkonturen",
  "notes": [
-  "Alte zufällige Bäume, Steine und Grasobjekte werden einmalig anhand der echten Straßen, Gebäude und Eingangskorridore überprüft; nur störende Objekte entfernt.",
-  "Nadelbäume mit unregelmäßigen Zweig- und Nadelsilhouetten statt Kegeln, Laubbaumstämme zuverlässig mit Kronen verbunden.",
-  "Echte Straßen, Hausabmessungen und Kollisionsregeln bleiben unverändert; vorhandene Spielstände, Werkstatt und Multiplayer-Daten bleiben kompatibel."
+  "Geprüfte gepflasterte Wege vom Rand der vorhandenen Gehwege zu den Außentüren am Stadtring.",
+  "Ringhäuser haben passgenaue rechteckige Wandgrenzen statt unsichtbarer großer Kreise; Fahrzeuge berücksichtigen auch ihre tatsächliche Breite und Länge.",
+  "Sichere Positionen am Stadtring werden wie andere Straßenpositionen gespeichert. Ungültige alte Parkpositionen werden nur lokal beim Laden korrigiert, ohne gespeicherte Felder zu verändern."
  ]
 }
