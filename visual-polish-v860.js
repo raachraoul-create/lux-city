@@ -7,7 +7,7 @@ function init(){const W=LuxWorld,S=W.scene,M=(c,r=.8,m=.03,e=0,ei=0)=>new T.Mesh
  for(let i=0,z=-250;z<=250;z+=55,i++){planter(-16.5,z,i);planter(16.5,z,i+1)}
  function bollard(x,z){let g=new T.Group();A(new T.CylinderGeometry(.07,.09,.72,8),M(0x343a3e,.45,.58),0,.36,0,g);A(new T.BoxGeometry(.16,.06,.16),M(0xe7d9a7,.5),0,.66,0,g);g.position.set(x,0,z);S.add(g);groups.push(g)}
  for(let z of[-154,-116,116,154])for(let x of[-18,18])bollard(x,z);
- for(let [i,h] of W.houseSites.entries()){if(i%3)continue;let g=new T.Group(),front=h.d/2+3.1;for(let sx of[-1,1])A(new T.SphereGeometry(.42,8,6),green,sx*2.0,.45,front,g);if(i%2===0)A(new T.BoxGeometry(1.8,.08,.55),M(0x72543b,.88),0,.55,front+.35,g);g.position.set(h.x,0,h.z);g.rotation.y=h.rot||0;S.add(g);groups.push(g)}
+ for(let [i,h] of W.houseSites.entries()){if(i%3)continue;let g=new T.Group(),front=h.d/2+3.1;for(let sx of[-1,1])A(new T.SphereGeometry(.42,8,6),green,sx*2.0,.45,front,g);if(i%2===0){const bx=h.w*.32,z=h.d/2+1.15;A(new T.BoxGeometry(1.62,.08,.46),M(0x72543b,.88),bx,.48,z,g);for(const sx of[-.57,.57])A(new T.BoxGeometry(.09,.46,.32),M(0x41494b,.68),bx+sx,.23,z,g)}g.position.set(h.x,0,h.z);g.rotation.y=h.rot||0;S.add(g);groups.push(g)}
  if(W.renderer){W.renderer.toneMappingExposure=1.08}
  window.LuxVisualPolish860={groups}
 }

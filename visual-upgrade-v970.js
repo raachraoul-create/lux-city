@@ -1,3 +1,4 @@
+import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
@@ -129,17 +130,17 @@ function init(W){
     if(!site)return;
     const {x,z,w,d,h,rot=0}=site;
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
-    const front=d/2+.34;
+    const front=d/2+.34;const slots=(slot,p)=>houseSlot(T,g,site,slot,p,"visual"),windows=slots("windows",30);
 
     // Horizontal floor bands, corner base stones and deeper window reveals.
     const rows=h>8?[2.15,4.45,6.75]:[2.15,4.45];
     for(const y of rows){
       A(new T.BoxGeometry(w-.65,.075,.17),stone,0,y+.86,front,g).castShadow=false;
       for(const xx of[-w*.29,w*.29]){
-        A(new T.BoxGeometry(2.05,1.55,.09),stone,xx,y,front-.01,g);
-        A(new T.BoxGeometry(1.74,1.28,.13),glass,xx,y,front+.07,g);
-        A(new T.BoxGeometry(.045,1.28,.16),iron,xx,y,front+.16,g);
-        A(new T.BoxGeometry(1.74,.045,.16),iron,xx,y,front+.16,g);
+        A(new T.BoxGeometry(2.05,1.55,.09),stone,xx,y,front-.01,windows);
+        A(new T.BoxGeometry(1.74,1.28,.13),glass,xx,y,front+.07,windows);
+        A(new T.BoxGeometry(.045,1.28,.16),iron,xx,y,front+.16,windows);
+        A(new T.BoxGeometry(1.74,.045,.16),iron,xx,y,front+.16,windows);
       }
     }
 
@@ -149,13 +150,13 @@ function init(W){
     }
 
     // Entry canopy, lamp, house-number plate and mailbox.
-    const canopy=A(new T.BoxGeometry(2.5,.12,1.05),iron,0,2.95,front+.47,g);canopy.rotation.x=-.045;
+    const canopy=A(new T.BoxGeometry(2.5,.12,1.05),iron,0,2.95,front+.47,slots("canopy",30));canopy.rotation.x=-.045;
     const lamp=A(new T.BoxGeometry(.18,.31,.17),warm,.88,2.30,front+.20,g);lamps.push(lamp);
-    A(new T.BoxGeometry(.38,.22,.05),black,-.58,2.25,front+.24,g);
-    A(new T.BoxGeometry(.42,.56,.25),M(0x314b61,.52,.25),w*.33,1.05,front+.23,g);
+    A(new T.BoxGeometry(.38,.22,.05),black,-.58,2.25,front+.24,slots("address",20));
+    A(new T.BoxGeometry(.42,.56,.25),M(0x314b61,.52,.25),w*.33,1.05,front+.23,slots("mailbox",30));
 
     // Side entrance paving and small planted borders.
-    A(new T.BoxGeometry(3.25,.055,2.15),concrete,0,.04,front+1.10,g).castShadow=false;
+    A(new T.BoxGeometry(3.25,.055,2.15),concrete,0,.04,front+1.10,slots("path",30)).castShadow=false;
     for(const sx of[-1,1]){
       A(new T.BoxGeometry(2.25,.42,.55),green,sx*(w*.31),.24,front+1.65,g);
       for(let k=-2;k<=2;k++){
@@ -169,7 +170,7 @@ function init(W){
     if(i%4===0){
       const aw=A(new T.BoxGeometry(2.8,.08,.82),M(0x4e5f6e,.38,.22),-w*.22,3.15,front+.49,g);aw.rotation.x=-.10;
     }
-    batchedFacadeDraws+=batchStaticDetails(T,g);
+    for(const c of g.children)if(c.userData.luxHouseSlot88)batchedFacadeDraws+=batchStaticDetails(T,c);batchedFacadeDraws+=batchStaticDetails(T,g);reconcileHouseOverlays(site);
   }
   (W.houseSites||[]).forEach(facadeDepth);
 

@@ -1,3 +1,4 @@
+import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {staticMaterialFactory,batchAuthoredProperty} from './property-static-batch-v11587.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.houseSites?.length||!window.LuxLife)return;clearInterval(q);init()},380);
@@ -55,7 +56,7 @@ function init(){
    A(new T.BoxGeometry(Math.max(2.3,w*.24),.045,5.4),variant%2?pave:stone,driveX,.025,front+2.95,g);
    // paving joints, desktop only
    if(!mobile)for(let z=front+.55;z<front+5.25;z+=.65)A(new T.BoxGeometry(Math.max(2.0,w*.21),.010,.025),dark,driveX,.052,z,g);
-   mailbox(g,-side*w*.40,front+3.15,i);
+   mailbox(houseSlot(T,g,h,"mailbox",100,"yard"),-side*w*.40,front+3.15,i);reconcileHouseOverlays(h);
    bins(g,side*w*.40,front+.75,i);
    // address stone / low marker
    A(new T.BoxGeometry(.72,.72,.28),stone,-side*w*.40,.36,front+2.30,g);

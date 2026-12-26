@@ -1,3 +1,4 @@
+import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {ringBlockMaterials,buildRingBlock,ringBlockSize} from './legacy-ring-block-v11582.js?b=20261226v85';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
@@ -51,9 +52,9 @@ function init(W){
   const warm=M(0xffe2b0,.34,.02,0xffb95c,.16),details=[];
   function facade(site,i){
     const {x,z,w,d,h,rot=0}=site,g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);details.push(g);
-    const front=d/2+.29;
+    const front=d/2+.29;const slots=(slot,p)=>houseSlot(T,g,site,slot,p,"premium");
     // foundation blocks
-    for(let xx=-w/2+.55;xx<w/2;xx+=1.1)A(new T.BoxGeometry(.9,.28,.18),stone,xx,.18,front,g).castShadow=false;
+    for(let xx=-w/2+.55;xx<w/2;xx+=1.1)if(Math.abs(xx)>1.55)A(new T.BoxGeometry(.9,.28,.18),stone,xx,.18,front,g).castShadow=false;
     // lintels and window planters
     const rows=h>8?[2.15,4.45,6.7]:[2.15,4.45];
     for(const yy of rows)for(const xx of[-w*.29,w*.29]){
@@ -68,16 +69,16 @@ function init(W){
       for(const s of[-1,1]){const sh=A(new T.BoxGeometry(.38,1.28,.10),wood,xx+s*1.06,yy,front+.18,g);sh.rotation.y=s*.08}
     }
     // porch canopy, mailbox, wall lamp and downpipe
-    const canopy=A(new T.BoxGeometry(2.5,.13,1.12),metal,0,2.82,front+.62,g);canopy.rotation.x=-.05;
-    A(new T.BoxGeometry(.42,.55,.24),M(0x2e485d,.5,.24),w*.31,1.12,front+.34,g);
+    const canopy=A(new T.BoxGeometry(2.5,.13,1.12),metal,0,3.12,front+.62,slots("canopy",80));canopy.rotation.x=-.05;
+    A(new T.BoxGeometry(.42,.55,.24),M(0x2e485d,.5,.24),w*.31,1.12,front+.34,slots("mailbox",20));
     A(new T.CylinderGeometry(.045,.055,h-.4,8),metal,-w*.46,(h-.4)/2,front+.16,g);
     A(new T.BoxGeometry(.16,.32,.16),warm,.76,2.22,front+.26,g);
     // garden fence/posts
-    if(i%2===0){
-      for(let xx=-w*.46;xx<=w*.46;xx+=1.35)A(new T.BoxGeometry(.10,.78,.10),wood,xx,.39,front+2.45,g);
-      A(new T.BoxGeometry(w*.92,.08,.08),wood,0,.68,front+2.45,g);
+    if(i%2===0){const gate=slots("front-fence",20);
+      for(let xx=-w*.46;xx<=w*.46;xx+=1.35)A(new T.BoxGeometry(.10,.78,.10),wood,xx,.39,front+2.45,gate);
+      A(new T.BoxGeometry(w*.92,.08,.08),wood,0,.68,front+2.45,gate);
     }
-    batchedMeshes+=batchStaticDetails(T,g);
+    for(const c of g.children)if(c.userData.luxHouseSlot88)batchedMeshes+=batchStaticDetails(T,c);batchedMeshes+=batchStaticDetails(T,g);reconcileHouseOverlays(site);
   }
   (W.houseSites||[]).forEach(facade);
 
