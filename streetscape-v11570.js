@@ -3,6 +3,7 @@ import {planStreetMargins,planStreetPlants} from './streetscape-plan-v11570.js';
 import {localPoint} from './street-furniture-plan-v11569.js';
 import {protectedResidentialDrives} from './district-layout-v11539.js?b=20261223v64';
 import {roadProjection} from './road-geometry-v1153.js';
+import {canopyGeometry,canopyMaterial} from './street-canopy-v11577.js';
 let tries=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,D=window.LuxDistrict11539,F=window.LuxStreets11569,C=window.LuxCollision500;
@@ -57,7 +58,7 @@ function mount(W,R,D,F,C){
  chunkRibbon(margins.curbs,stone,true);chunkRibbon(margins.strips,stripMat,false);
  const models={
   box:new T.BoxGeometry(1,1,1),trunk:new T.CylinderGeometry(.31,.50,1,8),
-  crown:new T.IcosahedronGeometry(.5,1),shrub:new T.IcosahedronGeometry(.5,0)
+  crown:canopyGeometry(T,mobile),shrub:new T.IcosahedronGeometry(.5,0)
  };
  const soilMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
  const trunkMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.94});
@@ -74,6 +75,7 @@ function mount(W,R,D,F,C){
  leafMap.wrapS=leafMap.wrapT=T.RepeatWrapping;leafMap.repeat.set(2,2);
  leafMap.magFilter=T.LinearFilter;leafMap.minFilter=T.LinearMipmapLinearFilter;leafMap.generateMipmaps=true;leafMap.needsUpdate=true;
  const leavesMat=new T.MeshStandardMaterial({color:0xffffff,map:leafMap,roughness:.93});
+ const canopyMat=canopyMaterial(T,mobile?2:4);
  const chunks=new Map(),tmp=new T.Object3D(),col=new T.Color(),boxes=[];
  const hues=[0x527343,0x68884f,0x475f3b,0x759355,0x5d7c46],bark=[0x776451,0x675543,0x82705b],flowers=[0xb7615e,0xe6cc83,0x9681ab,0xe0d5c0];
  function add(p,k,u,y,v,w,h,d,c,rz=0){
@@ -96,9 +98,9 @@ function mount(W,R,D,F,C){
    add(p,'trunk',-.17,h+.14,.12,.10,.80,.10,color,.48);
    // Asymmetrical layered crowns using several organic lobes, not a single cartoon sphere.
    add(p,'crown',0,h+1.07,0,2.35,2.08,2.12,hues[i%5]);
-   add(p,'shrub',-.73,h+.72,.24,1.54,1.42,1.39,hues[(i+1)%5],.15);
-   add(p,'shrub',.73,h+.83,-.20,1.42,1.51,1.39,hues[(i+2)%5],-.14);
-   add(p,'shrub',.15,h+1.75,.17,1.36,1.28,1.37,hues[(i+3)%5]);
+   add(p,'crown',-.73,h+.72,.24,1.54,1.42,1.39,hues[(i+1)%5],.15);
+   add(p,'crown',.73,h+.83,-.20,1.42,1.51,1.39,hues[(i+2)%5],-.14);
+   add(p,'crown',.15,h+1.75,.17,1.36,1.28,1.37,hues[(i+3)%5]);
    for(const u of [-1.40,1.40])add(p,'shrub',u,.46,0,.66,.48,.68,hues[(i+2)%5]);
   }else{
    for(let j=-1;j<=1;j++){
@@ -109,7 +111,7 @@ function mount(W,R,D,F,C){
  }
  plants.forEach(bed);
  for(const [key,g] of chunks){
-  const material=g.kind==='box'?soilMat:g.kind==='trunk'?trunkMat:leavesMat;
+  const material=g.kind==='box'?soilMat:g.kind==='trunk'?trunkMat:g.kind==='crown'?canopyMat:leavesMat;
   const mesh=new T.InstancedMesh(models[g.kind],material,g.items.length);mesh.name='Planting-'+key;
   g.items.forEach((v,i)=>{tmp.position.set(v.x,v.y,v.z);tmp.rotation.set(0,v.yaw,v.rz);tmp.scale.set(v.w,v.h,v.d);tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix);mesh.setColorAt(i,col.setHex(v.c))});
   mesh.castShadow=false;mesh.receiveShadow=true;mesh.computeBoundingSphere();mesh.userData.streetBounds=mesh.boundingSphere;root.add(mesh)
@@ -125,5 +127,5 @@ function mount(W,R,D,F,C){
   for(const node of root.children){const b=node.userData.streetBounds;if(b)node.visible=Math.hypot(x-b.center.x,z-b.center.z)<b.radius+limit}
  }
  updateVisibility();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.28){elapsed=0;updateVisibility()}});
- window.LuxStreetscape11570={version:'11.5.70',root,margins,plants,boxes,batches:root.children.length,updateVisibility};
+ window.LuxStreetscape11570={version:'11.5.77',root,margins,plants,boxes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility};
 }
