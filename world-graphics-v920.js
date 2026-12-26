@@ -1,3 +1,4 @@
+import {legacyCanopy,treeLobes} from './legacy-canopy-v11580.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import {VERGE_SURFACE_SIZE,vergeSurfacePixels} from './verge-surface-v11513.js?b=20261220turf51';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
@@ -183,10 +184,11 @@ function init(W){
   });
 
   // Vegetation, street furniture and grounded small details.
-  const trunkM=mat(0x65482f,.95),leaf=[mat(0x3c693a,.98),mat(0x4a7740,.98),mat(0x335d35,.98)],binM=mat(0x3f4948,.70,.18),benchM=mat(0x76543b,.78),poleM=mat(0x343b3e,.42,.28);
+  const foliage=legacyCanopy(T,W,mobile);
+  const trunkM=mat(0x65482f,.95),leaf=[0x527844,0x668748,0x446d3a],binM=mat(0x3f4948,.70,.18),benchM=mat(0x76543b,.78),poleM=mat(0x343b3e,.42,.28);
   function tree(x,z,i,s=1){
     if(W.onRoad?.(x,z,8))return;
-    const g=new T.Group();g.position.set(x,0,z);root.add(g);
+    const g=new T.Group();g.name='LuxLegacyTree80';g.userData.luxLegacyTree80=true;g.position.set(x,0,z);root.add(g);
     add(new T.CylinderGeometry(.15*s,.27*s,2.65*s,9),trunkM,0,1.30*s,0,g);
     for(const a of[0,Math.PI*.66,Math.PI*1.33]){
       const r=add(new T.CylinderGeometry(.045*s,.095*s,.72*s,7),trunkM,Math.cos(a)*.16*s,.20*s,Math.sin(a)*.16*s,g);
@@ -199,10 +201,7 @@ function init(W){
       }
     }
     const crowns=[[0,3.05,0,1.18,.86,1.04,i],[.58,3.16,.12,.86,.72,.86,i+1],[-.52,3.28,-.18,.82,.69,.80,i+2],[.08,3.62,-.08,.76,.73,.74,i+1]];
-    for(const [cx,cy,cz,sx,sy,sz,mi] of crowns){
-      const c=add(new T.IcosahedronGeometry(1*s,mobile?1:2),leaf[mi%3],cx*s,cy*s,cz*s,g);
-      c.scale.set(sx,sy,sz);c.castShadow=!mobile;
-    }
+    treeLobes(T,foliage,g,crowns.map(([cx,cy,cz,sx,sy,sz,mi])=>[cx*s,cy*s,cz*s,2*s*sx,2*s*sy,2*s*sz,leaf[mi%3]]),!mobile);
     const soil=add(new T.CylinderGeometry(.66*s,.72*s,.035,18),soilM,0,.025,0,g);soil.castShadow=false;
   }
   function streetLamp(x,z,rot,i){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);add(new T.CylinderGeometry(.065,.10,5.15,9),poleM,0,2.58,0,g);add(new T.BoxGeometry(1.15,.065,.065),poleM,.52,5.02,0,g);add(new T.BoxGeometry(.46,.15,.24),lampBulb,1.08,4.91,0,g);if(!mobile&&i%3===0){const l=new T.PointLight(0xffd28a,0,20,2.0);l.position.set(1.08,4.82,0);g.add(l);nightLights.push(l)}}

@@ -1,10 +1,10 @@
 {
-  "version": "11.5.79",
-  "released_at": "2026-12-26",
-  "title": "Lebendigere Fenster und realistischere Fassaden",
-  "notes": [
-    "Vier Fensterarten mit Gardinen, Jalousien, Teilverschattung und Ladenverglasung; natürlich variierende Fensterbeleuchtung bei Dunkelheit.",
-    "Gebäude, Straßen, Kollisionen und Grundstücke unverändert; eine mipmapped Textur in bestehenden Zeichen-Batches, keine zusätzlichen Gebäudegeometrien.",
-    "Vorhandene Fahrzeuge, Wartung, Spielstände und Multiplayer-Daten bleiben unverändert kompatibel."
-  ]
+ "version": "11.5.80",
+ "released_at": "2026-12-26",
+ "title": "Natürlichere Bäume und Grünflächen",
+ "notes": [
+  "Ältere Baumkronen im Wohngebiet, am Stadtrand und im Wald durch detaillierte Blatt-Silhouetten ersetzt, gemeinsame Original-Textur und weichere Kronen.",
+  "Weniger Geometrie in bestehenden Grünflächen; keine zusätzlichen Baumstandorte oder Spielhindernisse.",
+  "Stadt, Straßen, Fahrzeugwartung, bestehende Spielstände und Multiplayer-Daten bleiben unverändert."
+ ]
 }

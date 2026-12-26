@@ -1,3 +1,4 @@
+import {legacyCanopy} from './legacy-canopy-v11580.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.ground)return;clearInterval(q);init()},360);
 function init(){
@@ -6,10 +7,12 @@ function init(){
  const root=new T.Group();root.name='LuxNature830';S.add(root);
  let seed=9731;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const M=(c,r=.9,m=.01)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
- const trunkM=M(0x5e432c,.96),leafM=[M(0x315d34,.98),M(0x416f3b,.98),M(0x557b43,.98),M(0x294f31,.98)],needleM=[M(0x244b34,.99),M(0x315943,.99)],shrubM=[M(0x3f6838,.99),M(0x537a43,.99)],flowerM=[M(0xd0a43d,.86),M(0xb95b68,.86),M(0x8067a7,.86)];
- const trunkGeo=new T.CylinderGeometry(.16,.28,2.8,7),crownGeo=new T.IcosahedronGeometry(1,1),coniferGeo=new T.ConeGeometry(1.35,3.2,9),shrubGeo=new T.IcosahedronGeometry(.55,1),flowerGeo=new T.SphereGeometry(.055,6,5);
+ const foliage=legacyCanopy(T,W,mobile);
+ const trunkM=M(0x5e432c,.96),leafM=[0x476d37,0x537d43,0x68884a,0x3c6738].map(c=>foliage.material(c)),needleM=[M(0x244b34,.99),M(0x315943,.99)],shrubM=[0x527743,0x668348].map(c=>foliage.material(c)),flowerM=[M(0xd0a43d,.86),M(0xb95b68,.86),M(0x8067a7,.86)];
+ const trunkGeo=new T.CylinderGeometry(.16,.28,2.8,7),crownGeo=foliage.crown,coniferGeo=new T.ConeGeometry(1.35,3.2,9),shrubGeo=foliage.hedge,flowerGeo=new T.SphereGeometry(.055,6,5);
  const maxTrees=mobile?70:150,maxShrubs=mobile?90:210;
  const treeTrunks=new T.InstancedMesh(trunkGeo,trunkM,maxTrees),crowns=leafM.map(m=>new T.InstancedMesh(crownGeo,m,maxTrees)),conifers=needleM.map(m=>new T.InstancedMesh(coniferGeo,m,maxTrees)),shrubs=shrubM.map(m=>new T.InstancedMesh(shrubGeo,m,maxShrubs));
+ for(const o of crowns)o.name='LuxLegacyForestCrown80';for(const o of shrubs)o.name='LuxLegacyShrub80';
  const dummy=new T.Object3D();for(const o of [treeTrunks,...crowns,...conifers,...shrubs]){o.castShadow=!mobile;o.receiveShadow=true;o.count=0;root.add(o)}
  function nearBuilding(x,z,margin=12){
    for(const h of W.houseSites||[]){let rr=Math.max(h.w||10,h.d||10)*.62+margin;if(Math.hypot(x-h.x,z-h.z)<rr)return true}
@@ -27,7 +30,7 @@ function init(){
  let ti=0,si=0;
  function addDeciduous(x,z,s=1,variant=0){
    if(ti>=maxTrees)return;dummy.position.set(x,1.4*s,z);dummy.rotation.set(0,rnd()*Math.PI,0);dummy.scale.set(s,s,s);dummy.updateMatrix();treeTrunks.setMatrixAt(ti,dummy.matrix);
-   let crown=crowns[variant%crowns.length];dummy.position.set(x,(3.7+rnd()*.25)*s,z);dummy.rotation.set(rnd()*.12,rnd()*Math.PI,rnd()*.12);dummy.scale.set((1.15+rnd()*.30)*s,(.90+rnd()*.22)*s,(1.10+rnd()*.30)*s);dummy.updateMatrix();crown.setMatrixAt(crown.count++,dummy.matrix);ti++;treeTrunks.count=ti
+   let crown=crowns[variant%crowns.length];dummy.position.set(x,(3.05+rnd()*.25)*s,z);dummy.rotation.set(rnd()*.12,rnd()*Math.PI,rnd()*.12);dummy.scale.set((1.15+rnd()*.30)*s,(.90+rnd()*.22)*s,(1.10+rnd()*.30)*s);dummy.updateMatrix();crown.setMatrixAt(crown.count++,dummy.matrix);ti++;treeTrunks.count=ti
  }
  function addConifer(x,z,s=1,variant=0){
    if(ti>=maxTrees)return;dummy.position.set(x,1.25*s,z);dummy.rotation.set(0,rnd()*Math.PI,0);dummy.scale.set(.82*s,.90*s,.82*s);dummy.updateMatrix();treeTrunks.setMatrixAt(ti,dummy.matrix);
@@ -55,7 +58,8 @@ function init(){
  }
  function nSafe(x,z){return Math.abs(Math.round(x+z))%3}
 
- // Gentle wind sway only on desktop: move root subgroups by tiny rotations, instanced geometry remains stable on mobile.
- if(!mobile){let t=0;W.registerTick?.((dt)=>{t+=dt;root.rotation.z=Math.sin(t*.18)*.0008;root.rotation.x=Math.cos(t*.15)*.0005})}
- window.LuxNature830=window.LuxNature840={version:'8.4.0',root,treeCount:ti,shrubCount:si}
+ // Grounded trees: never tilt this map-wide root. Rotating it around the
+ // world origin moved distant trunks vertically by tens of centimetres.
+ root.rotation.set(0,0,0);
+ window.LuxNature830=window.LuxNature840={version:'8.4.0',root,treeCount:ti,shrubCount:si,foliageVersion:'11.5.80'}
 }

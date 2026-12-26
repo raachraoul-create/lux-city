@@ -1,3 +1,4 @@
+import {legacyCanopy,treeLobes} from './legacy-canopy-v11580.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {transitShelters} from './transit-shelter-v11533.js';
 import {roadsideLamp} from './roadside-lamps-v11531.js';
@@ -5,7 +6,8 @@ let q=setInterval(()=>{if(!window.LuxWorld?.roads?.length)return;clearInterval(q
 function A(g,m,x,y,z,p=S){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o}function detail(g){g.userData.luxDetail720=true;details.push(g);return g}
 let lampMat=M(0x454b4f,.40,.52),bulbMat=M(0xffe1a2,.25,.04,0xffc55e,.18),lampLights=[],streetLamps=[];function lamp(x,z,rot,road){let g=detail(new T.Group());A(new T.CylinderGeometry(.055,.075,3.65,8),lampMat,0,1.82,0,g);let arm=A(new T.BoxGeometry(.62,.06,.08),lampMat,.25,3.55,0,g);arm.rotation.z=-.08;A(new T.BoxGeometry(.34,.10,.24),lampMat,.55,3.48,0,g);A(new T.SphereGeometry(.075,8,6),bulbMat,.55,3.42,0,g);g.position.set(x,0,z);g.rotation.y=rot;S.add(g);streetLamps.push({group:g,road});if((lampLights.length%5)===0){let l=new T.PointLight(0xffd58a,.30,13);l.position.set(x,3.35,z);S.add(l);lampLights.push(l)}else lampLights.push(null)}
 for(let z=-292;z<=292;z+=48){lamp(-12.6,z,0,'hauptstrasse');lamp(12.6,z,Math.PI,'hauptstrasse')}for(let x=-158;x<=158;x+=48){lamp(x,148,Math.PI/2,'nordallee');lamp(x,-148,-Math.PI/2,'suedallee')}
-function tree(x,z,s=1){if(W.onRoad?.(x,z,8))return;let g=detail(new T.Group());A(new T.CylinderGeometry(.12*s,.18*s,1.9*s,8),M(0x68472f,.95),0,.95*s,0,g);A(new T.SphereGeometry(.86*s,10,8),M(0x4e7b43,.94),0,2.25*s,0,g);A(new T.SphereGeometry(.63*s,9,7),M(0x5a884d,.94),.46*s,2.45*s,.12*s,g);g.position.set(x,0,z);S.add(g)}
+const treeMobile=matchMedia('(pointer:coarse)').matches||innerWidth<900,foliage=legacyCanopy(T,W,treeMobile);
+function tree(x,z,s=1){if(W.onRoad?.(x,z,8))return;let g=detail(new T.Group());g.name='LuxLegacyTree80';g.userData.luxLegacyTree80=true;A(new T.CylinderGeometry(.12*s,.18*s,1.9*s,8),M(0x68472f,.95),0,.95*s,0,g);treeLobes(T,foliage,g,[[0,2.25*s,0,1.72*s,1.72*s,1.72*s,0x628647],[.46*s,2.45*s,.12*s,1.26*s,1.26*s,1.26*s,0x547b42]]);g.position.set(x,0,z);S.add(g)}
 for(let z=-270;z<=270;z+=42){tree(-25,z,.85+(Math.abs(z)%4)*.04);tree(25,z,.88)}
 function bench(x,z,rot=0){let g=detail(new T.Group());for(let k=-1;k<=1;k++){A(new T.BoxGeometry(2.2,.08,.10),M(0x765338,.82),0,.55+k*.17,0,g);A(new T.BoxGeometry(2.2,.08,.10),M(0x765338,.82),0,.93+k*.17,.28,g)}for(let xx of[-.82,.82])A(new T.BoxGeometry(.09,.62,.09),M(0x383e42,.42,.52),xx,.31,0,g);g.position.set(x,0,z);g.rotation.y=rot;S.add(g)}
 for(let p of[[-17,44,0],[17,-44,Math.PI],[-17,184,0],[17,-184,Math.PI],[-153,82,Math.PI/2]])bench(...p);
