@@ -1,11 +1,11 @@
 // Merge opaque decorations of each individual building. Keep transparent glass
 // separate for Three.js sorting, and keep building-level frustum culling.
-export function batchStaticDetails(T,group){
+export function batchStaticDetails(T,group,{preserveTagged=false}={}){
  const buckets=new Map();
  for(const mesh of group.children){
   if(!mesh.isMesh||mesh.isInstancedMesh||mesh.children.length||!mesh.visible||
      mesh.material?.transparent||Array.isArray(mesh.material)||!mesh.material||
-     mesh.renderOrder||!mesh.frustumCulled||mesh.onBeforeRender!==T.Object3D.prototype.onBeforeRender||
+     (preserveTagged&&Object.keys(mesh.userData||{}).length)||mesh.renderOrder||!mesh.frustumCulled||mesh.onBeforeRender!==T.Object3D.prototype.onBeforeRender||
      mesh.scale.x<=0||mesh.scale.y<=0||mesh.scale.z<=0)continue;
   const g=mesh.geometry,attrs=g.attributes;
   if(!g.index||g.morphAttributes.position||Object.keys(attrs).length!==3||

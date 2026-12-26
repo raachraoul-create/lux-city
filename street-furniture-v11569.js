@@ -101,10 +101,11 @@ function mount(W,R,C,old,V){
   active.forEach((l,i)=>{const a=closest[i];if(!a||a.d>48**2){l.intensity=0;return}l.position.set(a.p.headX,4.66,a.p.headZ);l.intensity=24*f});
  }
  // Only replace old fixtures after the complete, safe plan has mounted.
- for(const g of old.streetLamps)g.visible=false;
+ const suppress=g=>{g.userData.luxStaticSuppressed=true;g.userData.luxSuppressionReason='modern-street-furniture';g.visible=false;};
+ for(const g of old.streetLamps)suppress(g);
  for(const l of old.lamps)if(l)W.scene.remove(l);
- for(const g of V.streetLampGroups){g.visible=false;for(const l of [...g.children])if(l.isLight)g.remove(l)}
- for(const g of old.shelters)g.visible=false;
+ for(const g of V.streetLampGroups){suppress(g);for(const l of [...g.children])if(l.isLight)g.remove(l)}
+ for(const g of old.shelters)suppress(g);
  W.streetFurnitureBoxes=boxes;C.invalidate();
  update();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.4){elapsed=0;update()}});
  window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat};

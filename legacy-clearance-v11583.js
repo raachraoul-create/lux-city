@@ -32,6 +32,6 @@ export function scanLegacyScene(W,dependencies,apply=false){
  for(let i=0;i<forest.length;i++){if(i===0)compact(forest[i],'forestTrunk',1.45,treeTest);else if(i<=6)compact(forest[i],i<=4?'forestCrown':'pineCrown',1.45,treeTest);else compact(forest[i],'shrub',.70);}
  for(const o of premium.root.children){if(!o.isInstancedMesh)continue;if(o.geometry?.type==='ConeGeometry'||o.name==='LuxLegacyFieldGrass83')compact(o,'grass',.08);else if(o.geometry?.type==='DodecahedronGeometry'||o.name==='LuxLegacyRocks83')compact(o,'rock',.70);}
  const trees=[...graphics.root.children.filter(g=>g.userData?.luxLegacyTree80),...worldRealism.details.filter(g=>g.userData?.luxLegacyTree80)];
- for(const g of trees){if(!g.visible)continue;const reason=check(g.position.x,g.position.z,1.42);if(reason){add('streetTree',g.position.x,g.position.z,reason);counts.streetTree=(counts.streetTree||0)+1;if(apply)g.visible=false;}}
+ for(const g of trees){if(g.userData?.luxStaticSuppressed)continue;const reason=check(g.position.x,g.position.z,1.42);if(reason){add('streetTree',g.position.x,g.position.z,reason);counts.streetTree=(counts.streetTree||0)+1;if(apply){g.userData.luxStaticSuppressed=true;g.userData.luxSuppressionReason='legacy-clearance';g.visible=false;}}}
  return {removed,counts,reasons,affectedForestTrees:badTrees.size,groups:trees.length};
 }

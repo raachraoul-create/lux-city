@@ -38,6 +38,7 @@ function init(W){
      const root=S.getObjectByName(name);if(!root)continue;
      for(const c of root.children||[]){
        if(c.isLight)continue;
+       if(c.userData?.luxStaticSuppressed){c.visible=false;continue;}
        c.updateWorldMatrix?.(true,false);if(c.matrixWorld?.elements){wp.x=c.matrixWorld.elements[12]||0;wp.z=c.matrixWorld.elements[14]||0}else{wp.x=c.position?.x||0;wp.z=c.position?.z||0}
        const d=Math.hypot(wp.x-p.x,wp.z-p.z);c.visible=d<max;
      }

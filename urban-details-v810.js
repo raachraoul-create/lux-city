@@ -6,13 +6,14 @@ function init(){
  const root=new T.Group();root.name='LuxUrban810';S.add(root);
  const M=(c,r=.72,m=.04,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;p.add(o);return o};
+ const legacyShelters=[];
  const metal=M(0x4c5559,.40,.48),dark=M(0x252b2f,.42,.36),glass=new T.MeshPhysicalMaterial({color:0x8aa9b5,roughness:.12,metalness:.08,transparent:true,opacity:.58,transmission:mobile?0:.06}),wood=M(0x73523d,.78),yellow=M(0xe6c43a,.58,.08),red=M(0xb33931,.56,.18),warm=[];
 
  function signTex(title,sub){
    let c=document.createElement('canvas');c.width=512;c.height=300;let x=c.getContext('2d');x.fillStyle='#1f4f76';x.fillRect(0,0,512,300);x.fillStyle='#f4d93f';x.fillRect(0,0,512,54);x.fillStyle='#fff';x.font='900 56px Arial';x.textAlign='center';x.fillText(title,256,135);x.font='700 30px Arial';x.fillStyle='#dce8f1';x.fillText(sub,256,195);x.font='700 24px Arial';x.fillText('05:00–24:00',256,242);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t
  }
  function shelter(x,z,rot,name){
-   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
+   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);g.name='LuxLegacyUrbanShelter';g.userData.luxUrbanShelterName=name;legacyShelters.push(g);
    A(new T.BoxGeometry(5.6,.10,2.0),dark,0,2.65,0,g);
    for(const sx of[-2.55,2.55]){A(new T.BoxGeometry(.09,2.55,.09),metal,sx,1.28,0,g);A(new T.BoxGeometry(.08,2.30,1.70),glass,sx,1.32,0,g)}
    A(new T.BoxGeometry(5.1,.08,.08),metal,0,2.18,-.78,g);
@@ -49,6 +50,17 @@ function init(){
    function planter(x,z){A(new T.BoxGeometry(1.65,.42,.62),M(0x77736b,.90),x,.21,z);for(let k=-3;k<=3;k++){let f=A(new T.SphereGeometry(.13,8,6),M(k%2?0xc75763:0xd9a649,.74),x+k*.20,.54,z);f.scale.y=.72}}
    for(const p of[[-10,-112],[10,112],[-146,42],[-110,-4]])planter(...p);
  }
+ function reconcileModernStops(){
+  const modern=window.LuxStreets11569?.plan?.shelters;if(!modern?.length)return false;
+  const normalized=s=>String(s||'').trim().toLocaleLowerCase('de');
+  for(const g of legacyShelters){
+   if(modern.some(p=>normalized(p.name)===normalized(g.userData.luxUrbanShelterName)&&Math.hypot(p.x-g.position.x,p.z-g.position.z)<38)){
+    g.userData.luxStaticSuppressed=true;g.userData.luxSuppressionReason='matched-modern-bus-stop';g.visible=false;
+   }
+  }
+  return true;
+ }
+ if(!reconcileModernStops()){let tries=0;const wait=setInterval(()=>{if(reconcileModernStops()||++tries>80)clearInterval(wait)},250)}
  W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19.3||h<6.3,dusk=(h>=18&&h<19.3)||(h>=6.3&&h<7.3);for(const m of warm)m.emissiveIntensity+=( (night?.85:dusk?.32:0)-m.emissiveIntensity)*Math.min(1,dt*2.4)});
- window.LuxUrban810={version:'8.1.0',root}
+ window.LuxUrban810={version:'8.1.0',root,legacyShelters,reconcileModernStops}
 }

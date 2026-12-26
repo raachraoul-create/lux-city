@@ -1,12 +1,13 @@
+import {staticMaterialFactory,batchAuthoredProperty} from './property-static-batch-v11587.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.houseSites?.length||!window.LuxLife)return;clearInterval(q);init()},380);
 function init(){
  const W=LuxWorld,S=W.scene,L=LuxLife,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  const old=S.getObjectByName('LuxResidentialYards1040');if(old)S.remove(old);
  const root=new T.Group();root.name='LuxResidentialYards1040';S.add(root);
- const M=(c,r=.72,m=.04,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
+ const M=staticMaterialFactory(T);
  const A=(geo,mat,x,y,z,p)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;p.add(o);return o};
- const stone=M(0xa7a198,.92),pave=M(0x777875,.90),wood=M(0x72533c,.84),metal=M(0x5f676b,.36,.48),dark=M(0x30363a,.50,.32),hedge=M(0x466c3f,.96),soil=M(0x675440,.98),bin=[M(0x363c3f,.84),M(0x416a45,.84),M(0x4f6576,.84)],warm=[];
+ const stone=M(0xa7a198,.92),pave=M(0x777875,.90),wood=M(0x72533c,.84),metal=M(0x5f676b,.36,.48),dark=M(0x30363a,.50,.32),hedge=M(0x466c3f,.96),soil=M(0x675440,.98),bin=[M(0x363c3f,.84),M(0x416a45,.84),M(0x4f6576,.84)],warmMat=M(0xffdfad,.28,.02,0xffbd64,0),warm=[warmMat];
  let seed=9752;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  function localGroup(h){let g=new T.Group();g.position.set(h.x,0,h.z);g.rotation.y=h.rot||0;root.add(g);return g}
  function fence(g,w,d,front){
@@ -89,11 +90,12 @@ function init(){
      let hose=A(new T.TorusGeometry(.33,.045,8,20),M(0x365943,.78),side*(w/2+.18),.62,-d*.10,g);hose.rotation.y=Math.PI/2;
    }
    // subtle porch light, visual-only.
-   const lm=M(0xffdfad,.28,.02,0xffbd64,0);warm.push(lm);A(new T.BoxGeometry(.18,.28,.16),lm,-.82,2.18,front+.20,g);
+   A(new T.BoxGeometry(.18,.28,.16),warmMat,-.82,2.18,front+.20,g);
  });
+ const batching=batchAuthoredProperty(T,[...root.children]);
  // Yard transforms are authored once. Material LEDs and quality visibility still update normally.
  root.updateWorldMatrix(true,true);
  root.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false});
  W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19.4||h<6.4,dusk=(h>=18&&h<19.4)||(h>=6.4&&h<7.3);for(const m of warm)m.emissiveIntensity+=( (night?.78:dusk?.28:.02)-m.emissiveIntensity)*Math.min(1,dt*2.3)});
- window.LuxResidentialYards1040={version:'10.4.0',root,count:W.houseSites.length}
+ window.LuxResidentialYards1040={version:'10.4.0',root,count:W.houseSites.length,batching,warmMaterial:warmMat}
 }

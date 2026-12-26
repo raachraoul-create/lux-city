@@ -1,10 +1,11 @@
+import {staticMaterialFactory,batchAuthoredProperty} from './property-static-batch-v11587.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-let q=setInterval(()=>{if(!window.LuxWorld?.houseSites?.length||!window.LuxCityServices?.buildings)return;clearInterval(q);const W=LuxWorld,S=W.scene,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900,M=(c,r=.72,m=.04,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}),glass=M(0x6e9eae,.16,.20),darkGlass=M(0x243943,.14,.28),metal=M(0x575e62,.38,.48),wood=M(0x75543a,.80,.05),stone=M(0xb7b1a5,.88),hedge=M(0x486c3d,.96),detailGroups=[],litWindows=[];
+let q=setInterval(()=>{if(!window.LuxWorld?.houseSites?.length||!window.LuxCityServices?.buildings)return;clearInterval(q);const W=LuxWorld,S=W.scene,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900,M=staticMaterialFactory(T),glass=M(0x6e9eae,.16,.20),darkGlass=M(0x243943,.14,.28),metal=M(0x575e62,.38,.48),wood=M(0x75543a,.80,.05),stone=M(0xb7b1a5,.88),hedge=M(0x486c3d,.96),detailGroups=[],litMat=M(0xf0c879,.30,.04,0xffb84d,0),litWindows=[litMat];
 function A(g,m,x,y,z,p){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o}
 function mark(g){g.userData.luxDetail720=true;detailGroups.push(g);return g}
 function windowSet(g,x,y,z,w=1.55,h=1.18,lit=false){
   A(new T.BoxGeometry(w+.18,h+.18,.08),M(0x454c50,.55,.30),x,y,z,g);
-  if(lit){let wm=M(0xf0c879,.30,.04,0xffb84d,0);litWindows.push(wm);A(new T.BoxGeometry(w*.92,h*.90,.022),wm,x,y,z+.050,g)}
+  if(lit)A(new T.BoxGeometry(w*.92,h*.90,.022),litMat,x,y,z+.050,g);
   A(new T.BoxGeometry(w,h,.035),glass,x,y,z+.065,g);A(new T.BoxGeometry(.055,h,.04),M(0xd6d2c8,.65),x,y,z+.09,g);A(new T.BoxGeometry(w,.055,.04),M(0xd6d2c8,.65),x,y,z+.09,g);A(new T.BoxGeometry(w+.18,.10,.28),stone,x,y-h/2-.10,z+.08,g)
 }
 function doorSet(g,x,z,color=0x5d4433){A(new T.BoxGeometry(1.08,2.22,.16),M(color,.65,.12),x,1.11,z,g);A(new T.BoxGeometry(1.24,2.38,.10),M(0xd0cbc0,.78),x,1.19,z-.04,g);A(new T.BoxGeometry(.035,.20,.035),M(0xc9a85f,.26,.50),x+.36,1.08,z+.10,g);A(new T.BoxGeometry(2.15,.14,1.08),M(0x484d50,.45,.30),x,2.47,z+.42,g);A(new T.BoxGeometry(1.70,.12,.78),stone,x,.07,z+.62,g)}
@@ -47,4 +48,5 @@ if(d.id==='bakery'||d.id==='cafe'||d.id==='pub'){let aw=A(new T.BoxGeometry(5.8,
 if(d.factory){for(let x of[-d.w*.30,0,d.w*.30])A(new T.BoxGeometry(2.5,.10,.52),metal,x,.08,front+.80,g)}
 for(let sx of[-1,1])A(new T.CylinderGeometry(.04,.05,Math.max(3.4,d.h-.3),8),metal,sx*(d.w/2-.24),Math.max(3.4,d.h-.3)/2,front+.04,g);
 g.position.set(d.x,0,d.z);S.add(g)}
-W.registerTick?.((dt)=>{let h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60,night=h>=19.5||h<6.5,dusk=(h>=18&&h<19.5)||(h>=6.5&&h<7.5);for(let m of litWindows)m.emissiveIntensity+=( (night?.85:dusk?.34:0)-m.emissiveIntensity)*Math.min(1,dt*2.2)});window.LuxPropertyRealism720=window.LuxPropertyRealism730={version:'7.3.0',groups:detailGroups,windowMaterial:glass,darkWindowMaterial:darkGlass,litWindows}},420);
+const batching=batchAuthoredProperty(T,detailGroups);
+W.registerTick?.((dt)=>{let h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60,night=h>=19.5||h<6.5,dusk=(h>=18&&h<19.5)||(h>=6.5&&h<7.5);for(let m of litWindows)m.emissiveIntensity+=( (night?.85:dusk?.34:0)-m.emissiveIntensity)*Math.min(1,dt*2.2)});window.LuxPropertyRealism720=window.LuxPropertyRealism730={version:'7.3.0',groups:detailGroups,windowMaterial:glass,darkWindowMaterial:darkGlass,litWindows,batching}},420);

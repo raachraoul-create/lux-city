@@ -1,6 +1,6 @@
 import {planRingCourts,courtLocal} from './ring-court-plan-v11585.js';
 import {canopyGeometry,canopyMaterial} from './street-canopy-v11577.js';
-import {scanLegacyScene} from './legacy-clearance-v11583.js?b=20261226v85';
+import {scanLegacyScene} from './legacy-clearance-v11583.js?b=20261226v87';
 
 let attempts=0;
 const timer=setInterval(()=>{
