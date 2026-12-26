@@ -115,11 +115,11 @@ function init(W){
     let x=(rnd()-.5)*900,z=(rnd()-.5)*900;
     if(Math.abs(x)<330&&Math.abs(z)<330){i--;continue}
     dummy.position.set(x,.27,z);dummy.rotation.y=rnd()*Math.PI;const s=.55+rnd()*1.15;dummy.scale.set(s,s,s);dummy.updateMatrix();grassInst.setMatrixAt(i,dummy.matrix)
-  }grassInst.castShadow=false;grassInst.receiveShadow=false;root.add(grassInst);
+  }grassInst.name='LuxLegacyFieldGrass83';grassInst.castShadow=false;grassInst.receiveShadow=false;root.add(grassInst);
 
   const rockGeo=new T.DodecahedronGeometry(.65,0),rockMat=M(0x777a70,.96),rockCount=mobile?45:90,rocks=new T.InstancedMesh(rockGeo,rockMat,rockCount);
   for(let i=0;i<rockCount;i++){const a=rnd()*Math.PI*2,r=360+rnd()*120;dummy.position.set(Math.sin(a)*r,.28,Math.cos(a)*r);dummy.rotation.set(rnd(),rnd()*Math.PI,rnd()*.5);const s=.35+rnd()*.85;dummy.scale.set(s,.55*s,s);dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix)}
-  rocks.castShadow=true;rocks.receiveShadow=true;root.add(rocks);
+  rocks.name='LuxLegacyRocks83';rocks.castShadow=true;rocks.receiveShadow=true;root.add(rocks);
 
   // Dynamic look: slight wet-road/reflection response and stronger dusk.
   W.registerTick?.((dt)=>{

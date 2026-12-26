@@ -1,3 +1,4 @@
+import {pineGeometry,pineMaterials} from './legacy-pine-v11583.js';
 import {legacyCanopy} from './legacy-canopy-v11580.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.ground)return;clearInterval(q);init()},360);
@@ -8,11 +9,11 @@ function init(){
  let seed=9731;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const M=(c,r=.9,m=.01)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
  const foliage=legacyCanopy(T,W,mobile);
- const trunkM=M(0x5e432c,.96),leafM=[0x476d37,0x537d43,0x68884a,0x3c6738].map(c=>foliage.material(c)),needleM=[M(0x244b34,.99),M(0x315943,.99)],shrubM=[0x527743,0x668348].map(c=>foliage.material(c)),flowerM=[M(0xd0a43d,.86),M(0xb95b68,.86),M(0x8067a7,.86)];
- const trunkGeo=new T.CylinderGeometry(.16,.28,2.8,7),crownGeo=foliage.crown,coniferGeo=new T.ConeGeometry(1.35,3.2,9),shrubGeo=foliage.hedge,flowerGeo=new T.SphereGeometry(.055,6,5);
+ const trunkM=M(0x5e432c,.96),leafM=[0x476d37,0x537d43,0x68884a,0x3c6738].map(c=>foliage.material(c)),needleM=pineMaterials(T,[0x3e613b,0x4c7550],mobile?2:4),shrubM=[0x527743,0x668348].map(c=>foliage.material(c)),flowerM=[M(0xd0a43d,.86),M(0xb95b68,.86),M(0x8067a7,.86)];
+ const trunkGeo=new T.CylinderGeometry(.16,.28,2.8,7),crownGeo=foliage.crown,coniferGeo=pineGeometry(T,mobile),shrubGeo=foliage.hedge,flowerGeo=new T.SphereGeometry(.055,6,5);
  const maxTrees=mobile?70:150,maxShrubs=mobile?90:210;
  const treeTrunks=new T.InstancedMesh(trunkGeo,trunkM,maxTrees),crowns=leafM.map(m=>new T.InstancedMesh(crownGeo,m,maxTrees)),conifers=needleM.map(m=>new T.InstancedMesh(coniferGeo,m,maxTrees)),shrubs=shrubM.map(m=>new T.InstancedMesh(shrubGeo,m,maxShrubs));
- for(const o of crowns)o.name='LuxLegacyForestCrown80';for(const o of shrubs)o.name='LuxLegacyShrub80';
+ treeTrunks.name='LuxLegacyForestTrunk83';for(const o of conifers)o.name='LuxLegacyForestPine83';for(const o of crowns)o.name='LuxLegacyForestCrown80';for(const o of shrubs)o.name='LuxLegacyShrub80';
  const dummy=new T.Object3D();for(const o of [treeTrunks,...crowns,...conifers,...shrubs]){o.castShadow=!mobile;o.receiveShadow=true;o.count=0;root.add(o)}
  function nearBuilding(x,z,margin=12){
    for(const h of W.houseSites||[]){let rr=Math.max(h.w||10,h.d||10)*.62+margin;if(Math.hypot(x-h.x,z-h.z)<rr)return true}
@@ -29,7 +30,7 @@ function init(){
  function valid(x,z){return Math.abs(x)<515&&Math.abs(z)<515&&!nearRoad(x,z)&&!nearBuilding(x,z)}
  let ti=0,si=0;
  function addDeciduous(x,z,s=1,variant=0){
-   if(ti>=maxTrees)return;dummy.position.set(x,1.4*s,z);dummy.rotation.set(0,rnd()*Math.PI,0);dummy.scale.set(s,s,s);dummy.updateMatrix();treeTrunks.setMatrixAt(ti,dummy.matrix);
+   if(ti>=maxTrees)return;dummy.position.set(x,1.57*s,z);dummy.rotation.set(0,rnd()*Math.PI,0);dummy.scale.set(s,s*1.12,s);dummy.updateMatrix();treeTrunks.setMatrixAt(ti,dummy.matrix);
    let crown=crowns[variant%crowns.length];dummy.position.set(x,(3.05+rnd()*.25)*s,z);dummy.rotation.set(rnd()*.12,rnd()*Math.PI,rnd()*.12);dummy.scale.set((1.15+rnd()*.30)*s,(.90+rnd()*.22)*s,(1.10+rnd()*.30)*s);dummy.updateMatrix();crown.setMatrixAt(crown.count++,dummy.matrix);ti++;treeTrunks.count=ti
  }
  function addConifer(x,z,s=1,variant=0){
@@ -61,5 +62,5 @@ function init(){
  // Grounded trees: never tilt this map-wide root. Rotating it around the
  // world origin moved distant trunks vertically by tens of centimetres.
  root.rotation.set(0,0,0);
- window.LuxNature830=window.LuxNature840={version:'8.4.0',root,treeCount:ti,shrubCount:si,foliageVersion:'11.5.80'}
+ window.LuxNature830=window.LuxNature840={version:'8.4.0',root,treeCount:ti,shrubCount:si,foliageVersion:'11.5.83'}
 }

@@ -1,10 +1,10 @@
 {
- "version": "11.5.82",
+ "version": "11.5.83",
  "released_at": "2026-12-26",
- "title": "Renovierte Wohnblocks und vierseitige Fassaden",
+ "title": "Freie Hauseingänge und natürlichere Nadelbäume",
  "notes": [
-  "Die alten Wohnblocks am Stadtrand erhalten strukturierte Kalkstein-, Putz- und Ziegelfassaden, vierseitige Fenster mit Jalousien, echte Balkonhandläufe und dunkle Erdgeschoss-Eingänge oder Ladenfronten.",
-  "Gemeinsame undurchsichtige Fenstertextur und zusammengefasste Gebäudeteile reduzieren Zeichenaufwand. Vorhandene Gebäudeabmessungen, Straßen und Kollisionen bleiben unverändert.",
-  "Bestehende Wohnungen, Fahrzeuge, Reparaturen, Spielstände und Multiplayer-Daten bleiben kompatibel."
+  "Alte zufällige Bäume, Steine und Grasobjekte werden einmalig anhand der echten Straßen, Gebäude und Eingangskorridore überprüft; nur störende Objekte entfernt.",
+  "Nadelbäume mit unregelmäßigen Zweig- und Nadelsilhouetten statt Kegeln, Laubbaumstämme zuverlässig mit Kronen verbunden.",
+  "Echte Straßen, Hausabmessungen und Kollisionsregeln bleiben unverändert; vorhandene Spielstände, Werkstatt und Multiplayer-Daten bleiben kompatibel."
  ]
 }
