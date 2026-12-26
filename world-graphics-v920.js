@@ -1,3 +1,4 @@
+import {elevationManager} from './residential-elevations-v11591.js';
 import {residentialMaterialBank,metreUV} from './residential-materials-v11589.js';
 import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {ridgeClearanceShift,ridgeOutside,backdropGeometry,ridgeShade} from './distant-landscape-v11581.js';
@@ -67,7 +68,7 @@ function init(W){
   const grassTex=tex(0x6b8e55,'grass',VERGE_SURFACE_SIZE);
   // Keep the old plaster RNG sequence for unrelated placement. New shared, independent finish maps replace both old texture arrays.
   for(let i=0;i<6*(6000*5+14);i++)rnd();
-  const residential=residentialMaterialBank(T,mobile,Math.min(mobile?2:6,maxAniso));
+  const residential=residentialMaterialBank(T,mobile,Math.min(mobile?2:6,maxAniso)),elevations=elevationManager(T,root,W.player,mobile);
   W.ground.material.map=cloneTex(grassTex,85,85);W.ground.material.color.setHex(0xffffff);W.ground.material.roughness=.97;W.ground.material.needsUpdate=true;
   for(const rd of legacyRoads){const gp=rd.mesh.geometry?.parameters||{},rx=Math.max(1,(gp.width||10)/8),ry=Math.max(1,(gp.depth||40)/8);rd.mesh.material.map=cloneTex(asphaltTex,rx,ry);rd.mesh.material.color.setHex(0xffffff);rd.mesh.material.roughness=.89;rd.mesh.material.metalness=.015;rd.mesh.material.needsUpdate=true}
 
@@ -97,7 +98,7 @@ function init(W){
   function reskinHouse(site,i){
     if(!site)return;const {x,z,w,d,h,rot=0,style=0}=site,g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
     const finish=residential.assign(style,i),wm=finish.wallMaterial,wallUV=geo=>metreUV(T,geo,finish.wall.kind),roofUV=geo=>metreUV(T,geo,finish.roof.kind);
-    const front=d/2+.075,back=-d/2-.075;const slots=(slot,p)=>houseSlot(T,g,site,slot,p,"textured"),windows=slots("windows",100),entry=slots("door",100);
+    const front=d/2+.075,back=-d/2-.075;const slots=(slot,p)=>houseSlot(T,g,site,slot,p,"textured"),windows=slots("windows",100),entry=slots("door",100),rearSides=slots("side-rear-windows",100);elevations.add(site,rearSides,i);
     add(wallUV(new T.BoxGeometry(w-.12,h-.35,.07)),wm,0,h/2,front,g);add(wallUV(new T.BoxGeometry(w-.12,h-.35,.07)),wm,0,h/2,back,g);
     add(wallUV(new T.BoxGeometry(.07,h-.35,d-.10)),wm,w/2+.075,h/2,0,g);add(wallUV(new T.BoxGeometry(.07,h-.35,d-.10)),wm,-w/2-.075,h/2,0,g);
     add(new T.BoxGeometry(w+.28,.26,d+.28),mat(0x8d8983,.92),0,.18,0,g);
@@ -138,7 +139,7 @@ function init(W){
   const newObstacles=[];
   function premiumHouse(x,z,face,i){
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;root.add(g);
-    const w=11.4+(i%4)*1.35,d=9.2+(i%3)*1.25,h=6.8+(i%4)*.72,front=d/2+.08;
+    const w=11.4+(i%4)*1.35,d=9.2+(i%3)*1.25,h=6.8+(i%4)*.72,front=d/2+.08;const elevationSite={x,z,w,d,h,rot:face,style:i%4,premium:true};elevations.add(elevationSite,g,i+51);
     const finish=residential.assign(i%4,i),wm=finish.wallMaterial,wallUV=geo=>metreUV(T,geo,finish.wall.kind),roofUV=geo=>metreUV(T,geo,finish.roof.kind);
     add(wallUV(new T.BoxGeometry(w,h,d)),wm,0,h/2,0,g);add(new T.BoxGeometry(w+.30,.36,d+.30),mat(0x8e8b84,.9),0,.18,0,g);
     const rm=finish.roofMaterial;
@@ -229,12 +230,12 @@ function init(W){
 }`});
   const clearTop=new T.Color(0x3679b7),clearHorizon=new T.Color(0xb4d8ec);
   const sky=new T.Mesh(skyGeo,skyMat);sky.frustumCulled=false;root.add(sky);
-  const fill=new T.HemisphereLight(0xdcefff,0x445640,mobile?.15:.24);S.add(fill);
+  const fill=new T.HemisphereLight(0xdcefff,0x445640,mobile?.15:.24);S.add(fill);elevations.build();
 
   W.registerTick?.((dt)=>{
     const h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60;
     const night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5);
-    const lamp=night?1.55:dusk?.62:0;
+    const lamp=night?1.55:dusk?.62:0;elevations.light(h);elevations.update();
     for(const l of nightLights){if(l?.isLight)l.intensity=lamp}
     windowGlow.color.setHex(night?0xead7b0:dusk?0xa4a8a1:0x8ca9bb);windowGlow.emissiveIntensity=night?.70:dusk?.27:.025;lampBulb.emissiveIntensity=night?1.35:dusk?.65:.16;
     if(h>=20||h<5.5){skyMat.uniforms.top.value.setHex(0x142440);skyMat.uniforms.horizon.value.setHex(0x435f83);skyMat.uniforms.ground.value.setHex(0x243546)}
@@ -246,5 +247,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),elevation91:elevations,version:'9.6.0'};
 }
