@@ -1,9 +1,9 @@
 {
-  "version": "11.5.75",
-  "released_at": "2026-12-25",
-  "title": "Fahrzeuglack, Verglasung und Verkehrsdetails",
+  "version": "11.5.76",
+  "released_at": "2026-12-26",
+  "title": "Lebendigere Stadtfassaden und Dachgauben",
   "notes": [
-    "Überarbeitete Lackreflexion mit Stadt-Silhouette, Glas und klar unterscheidbaren Felgen- und Leuchtenmaterialien bei den detailreichen Fahrzeugen.",
-    "Die ursprünglichen neun unmarkierten Fahrzeugmodelle, Schaden und Reparatur, Verkehr und Kollision bleiben erhalten."
+    "Neue Französische Fenster über Ladenlokalen mit individuell gestalteten Balkonen, Geländern und Pflanzkübeln sowie dreidimensionalen Dachgauben auf Wohnhäusern.",
+    "Bestehende Gebäudegrundrisse, Straßen, Kollisionen, Funktionen und Fahrzeugdetails bleiben unverändert."
   ]
 }

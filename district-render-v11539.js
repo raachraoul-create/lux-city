@@ -1,5 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {installCurtainWall,towerComposition} from './district-skyline-v11564.js?b=20261223v65';
+import {makeBalcony,balconyRows,balconyWindows,makeDormers} from './district-elevations-v11576.js';
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
 import {installLimestoneFinish} from './district-limestone-v11570.js';
@@ -142,22 +143,29 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   });
   m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();node.add(m);
  }
- function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null,finish=1,guarded=false,variant=0){
+ let balconyCount=0,dormerCount=0;
+ function shell(g,x,z,w,d,y,h,b,s,style,street=null,sill=null,finish=1,guarded=false,variant=0,balconies=false){
   g.body.push([x,y+h/2,z,w,h,d,b,finish]);
   g.body.push([x,y+h+.13,z,w+.14,.26,d+.14,s]);
   const floors=Math.max(style==='edge'?1:2,Math.round(h/(style==='tower'?3.09:style==='edge'?2.65:2.86)));
   const maxCols=style==='tower'?8:style==='edge'?4:6;
   const floor=h/floors;
+  const balconyLevels=balconies?balconyRows({style,y,floors,floor,mobile,variant}):[];
   // One thin rectangular full-floor band instead of four façade boxes per floor.
   for(let k=1;k<floors;k++){if(style==='tower'&&k%(mobile?3:2)!==0)continue;if(mobile&&style!=='tower'&&k%2!==0)continue;g.body.push([x,y+k*floor+.09,z,w+.12,style==='tower'?.10:.17,d+.12,variant===3?(sill||s):s]);}
   for(const side of [-1,1]){
    const insert=(along,width,dep)=>{const count=Math.max(style==='edge'?2:3,Math.min(maxCols,Math.round(width/(style==='tower'?2.45:2.7))));
     if(street?.alongX===along&&street.side===side&&(!mobile||style!=='edge'))g.body.push(...architectureTrim({alongX:along,side,x,z,width,depth:dep,baseY:y,wallHeight:h,floors,style,trim:s,stone:sill||s,variant}));
+    const isFront=street?.alongX===along&&street.side===side;
     for(let i=0;i<floors;i++){
      if(style==='tower'&&i===0)continue;
-     const yy=y+(i+.66)*h/floors,wh=h/floors*(style==='tower'?.72:.64);
+     const balcony=isFront&&balconyLevels.includes(i);
+     if(balcony){const detail=makeBalcony({alongX:along,side,x,z,width,depth:dep,baseY:y+i*floor,floor,count,variant,mobile,stone:sill||s,trim:s});if(detail.body.length){g.body.push(...detail.body);g.plants.push(...detail.plant);balconyCount++}}
+     const doors=balcony?balconyWindows(count):[];
+
      for(let j=0;j<count;j++){
-      const delta=-width/2+(j+.5)*width/count,ww=width/count*(style==='tower'?.66:variant%2===0?.52:.60);
+      const french=doors.includes(j),yy=y+(i+(french?.50:.66))*floor,wh=floor*(french?.84:style==='tower'?.72:.64);
+      const delta=-width/2+(j+.5)*width/count,ww=width/count*(french?.72:style==='tower'?.66:variant%2===0?.52:.60);
       const c=glass[(j+i+count+(side>0?1:0))%glass.length];
       g.faces.push(along?[x+delta,yy,z+side*(dep/2+.011),ww,wh,.037,c]:[x+side*(dep/2+.011),yy,z+delta,.037,wh,ww,c]);
       // True geometric surrounds on street-facing residential floors; the other
@@ -169,7 +177,7 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
       if(street?.alongX===along&&street.side===side&&i===(style==='tower'?1:0)){
        const sy=yy-wh/2-.022,ledge=side*(dep/2+.042),sw=ww+.16;
        if(style==='tower')g.body.push(along?[x+delta,sy,z+ledge,sw,.105,.068,sill]:[x+ledge,sy,z+delta,.068,.105,sw,sill]);
-       if(guarded&&(j===Math.floor(count/2)||j===Math.floor(count/2)-1)){
+       if(guarded&&!french&&(j===Math.floor(count/2)||j===Math.floor(count/2)-1)){
         g.body.push(...windowGuardBoxes({alongX:along,side,x,z,depth:dep,delta,sillY:sy,width:ww}));
        }
       }
@@ -257,13 +265,15 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    const pitched=b.zone==='edge'||(b.zone==='block'&&i%3!==1),rise=pitched?Math.min(b.zone==='edge'?2.4:2.5,h*(b.zone==='edge'?.27:.21)):0,wallTop=h-rise;
    if(b.zone==='block'&&!pitched&&h>=15){
     const split=Math.round((h-plinth)*.66/2.86)*2.86;
-    shell(g,x,z,w,d,plinth,split,base,trim,b.zone,residenceFront,stone[i],1,guarded,i);
+    shell(g,x,z,w,d,plinth,split,base,trim,b.zone,residenceFront,stone[i],1,guarded,i,!!front);
     const inset=.86;
     shell(g,x,z,w-2*inset,d-2*inset,plinth+split,wallTop-plinth-split,base,stone[i],b.zone,residenceFront,stone[i],1,false,i);
     g.body.push(...podiumTerrace(b,plinth+split,[{z,d:d-2*inset}],trim,roof));
-   }else shell(g,x,z,w,d,plinth,wallTop-plinth,base,trim,b.zone,residenceFront,stone[i],i===3?2:1,guarded,i);
+   }else shell(g,x,z,w,d,plinth,wallTop-plinth,base,trim,b.zone,residenceFront,stone[i],i===3?2:1,guarded,i,!!front&&b.zone==='block');
    if(pitched){
     g.roofs.push([x,wallTop+.11,z,w+.14,rise-.11,d+.14,roof]);
+    const ds=makeDormers({x,z,w,d,wallTop,rise,front:residenceFront,variant:i,mobile,stone:base,roof,glass:glass[i]});
+    g.body.push(...ds.body);g.roofs.push(...ds.roofs);g.faces.push(...ds.faces);dormerCount+=ds.roofs.length;
     g.body.push([x+w*.24,wallTop+rise*.66,z-d*.19,.73,rise*1.1,.78,trim]);
     g.body.push([x+w*.24,wallTop+rise*1.21,z-d*.19,.87,.13,.91,roof]);
    }else{
@@ -301,5 +311,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.70',streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.76',elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
 }
