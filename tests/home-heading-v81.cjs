@@ -1,0 +1,7 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const pos=(x,y,z)=>({x,y,z,set(x,y,z){Object.assign(this,{x,y,z})}});let raf=[],timer;
+const W={player:{position:pos(-430,0,427.7),visible:true},camera:{position:pos(0,0,0),lookAt(){}},yaw:0,hit:()=>false,registerTick(){}};
+const I={root:{visible:true},activeId:'flat',isBlocked:()=>false};const H={inside:false,currentHomeId:'flat',enter(){this.inside=true;W.yaw=0},leave(){this.inside=false}};
+const win={LuxWorld:W,LuxHomes520:H,LuxHomeInterior800:I};
+const context={window:win,document:{body:{classList:{add(){},remove(){}}},getElementById(){return {style:{}}}},setInterval(fn){timer=fn;return 1},clearInterval(){},requestAnimationFrame(fn){raf.push(fn)},setTimeout(fn){raf.push(fn)}};
+vm.runInNewContext(fs.readFileSync('home-master-v900.js','utf8'),context);timer();H.enter('flat');W.player.position.set(-428.4,0,427.8);W.yaw=.88;let steps=0;while(raf.length){raf.shift()();steps++}assert.equal(steps,2);assert.equal(W.yaw,.88);assert.equal(W.player.position.x,-428.4);assert.equal(W.player.position.z,427.8);win.LuxHomeMaster900.forceInside('flat');assert.equal(W.yaw,.88);W.yaw=NaN;win.LuxHomeMaster900.forceInside('flat');assert.equal(W.yaw,0);H.leave();while(raf.length)raf.shift()();assert.equal(H.inside,false);console.log('PASS: deliberately delayed home-enter frame callbacks and visual sync preserve restored heading and coordinates; nonfinite fallback only');

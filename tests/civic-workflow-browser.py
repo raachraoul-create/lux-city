@@ -124,6 +124,9 @@ def run(browser,mobile):
   assert rh['inside'] and rh['root'] and rh['active']=='flat' and rh['bodyFree'] and rh['pose']['place']=='home',rh
   assert abs(rh['world'][0]-homeSaved['pose']['x'])<.05 and abs(rh['world'][1]-homeSaved['pose']['z'])<.05 and abs(rh['world'][2]-homeSaved['pose']['yaw'])<.05,rh
   assert rh['identity']==report['identity']['identity']
+  late=page.evaluate("""()=>{let W=LuxWorld,M=LuxHomeMaster900,before=[W.player.position.x,W.player.position.z,W.yaw];M.forceInside('flat');return{before,after:[W.player.position.x,W.player.position.z,W.yaw]}}""")
+  assert late['before']==late['after'],late
+  report['lateHomeVisualSync']=late
   page.evaluate("""()=>{let W=LuxWorld;W.camera.position.set(W.player.position.x,1.67,W.player.position.z+.2);W.camera.lookAt(W.player.position.x+1,1.25,W.player.position.z+1);W.renderer.render(W.scene,W.camera)}""")
   shot('resumed-home')
   page.evaluate('LuxHomes520.leave()')

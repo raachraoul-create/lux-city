@@ -50,7 +50,9 @@ function init(W,H,I){
    homeId=id();
    if(I.root)I.root.visible=true;
    W.player.visible=true;
-   W.yaw=0;
+   // The initial H.enter wrapper sets a default heading. A delayed RAF
+   // or late visual sync must not overwrite an already-restored heading.
+   if(!Number.isFinite(W.yaw))W.yaw=0;
    forcePlayer(homeId);
    makeHit();
    cameraPose();

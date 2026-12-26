@@ -1,10 +1,10 @@
 {
- "version": "11.5.80",
+ "version": "11.5.81",
  "released_at": "2026-12-26",
- "title": "Natürlichere Bäume und Grünflächen",
+ "title": "Freie Stadtgrenzen und natürlichere Hügel",
  "notes": [
-  "Ältere Baumkronen im Wohngebiet, am Stadtrand und im Wald durch detaillierte Blatt-Silhouetten ersetzt, gemeinsame Original-Textur und weichere Kronen.",
-  "Weniger Geometrie in bestehenden Grünflächen; keine zusätzlichen Baumstandorte oder Spielhindernisse.",
-  "Stadt, Straßen, Fahrzeugwartung, bestehende Spielstände und Multiplayer-Daten bleiben unverändert."
+  "Dreizehn bisher zu nahe dekorative Hügelgruppen aus der eigentlichen Stadt, dem Wald und den separaten Innenraum-Koordinaten herausgerückt: keine Gebäude mehr in diesen Kulissenhügeln.",
+  "Weicher schattierte Landschaft, durchgehender optischer Horizont ohne harte Bodenkante; unveränderte innere Karte und Kollisionsregeln.",
+  "Blickrichtung nach dem Wiederanmelden in einer Wohnung bleibt auch bei verzögerten Grafik-Frames erhalten; unveränderte Straßen, Fahrzeuge, Eigentum und Multiplayer-Daten."
  ]
 }

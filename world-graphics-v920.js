@@ -1,3 +1,4 @@
+import {ridgeClearanceShift,ridgeOutside,backdropGeometry,ridgeShade} from './distant-landscape-v11581.js';
 import {legacyCanopy,treeLobes} from './legacy-canopy-v11580.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import {VERGE_SURFACE_SIZE,vergeSurfacePixels} from './verge-surface-v11513.js?b=20261220turf51';
@@ -154,17 +155,22 @@ function init(W){
   for(let x=-205,i=0;x<=205;x+=58,i++){spots.push([x,-222,0,i+30],[x,-268,Math.PI,i+31],[x,222,Math.PI,i+32],[x,268,0,i+33])}
   const limit=mobile?22:38;spots.slice(0,limit).forEach(a=>premiumHouse(...a));
 
-  // Distant green ridges: broad, low, asymmetric slopes instead of stacked rock silhouettes.
-  // This ring is scenery only and does not participate in roads or collisions.
-  const hillM=[mat(0x677e5e,.98),mat(0x718264,.98),mat(0x63785c,.98),mat(0x7d895f,.98)];
+  // Distant green ridges: preserve the horizon without burying existing
+  // houses, trees or roads. The previous visual-only hills overlapped the
+  // playable ground; move their exact transformed bounds outside it.
+  const hillM=[mat(0x718762,.98),mat(0x80916a,.98),mat(0x687d5c,.98),mat(0x81916b,.98)];
+  for(const m of hillM)m.vertexColors=true;
+  const landscapeRing=new T.Mesh(backdropGeometry(T),W.ground.material);landscapeRing.name='LuxBackdropGround81';landscapeRing.position.y=-.008;landscapeRing.castShadow=false;landscapeRing.receiveShadow=true;root.add(landscapeRing);
+  W.camera.far=Math.max(W.camera.far,1800);W.camera.updateProjectionMatrix();
   const ridges=[[-485,-410,160,80],[-300,-500,145,72],[-70,-515,175,94],[180,-500,160,82],[410,-430,175,90],[505,-170,155,78],[510,150,175,95],[440,430,190,100],[170,520,175,84],[-90,525,185,94],[-360,470,195,102],[-515,165,165,88],[-510,-150,170,86]];
   const ridgeGeo=new T.SphereGeometry(1,mobile?12:24,mobile?6:12);
-  const position=ridgeGeo.attributes.position;
+  const position=ridgeGeo.attributes.position,terrainColors=[];
   for(let i=0;i<position.count;i++){
     const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
     const front=Math.max(0,y),sway=1+.09*Math.sin(x*5.7+z*2.7)+.06*Math.cos(z*5.1-x*3.2);
-    position.setXYZ(i,x+front*front*.18,y*sway,z-front*front*.09);
+    position.setXYZ(i,x+front*front*.18,y*sway,z-front*front*.09);terrainColors.push(...ridgeShade(x,y,z));
   }
+  ridgeGeo.setAttribute('color',new T.Float32BufferAttribute(terrainColors,3));
   ridgeGeo.computeVertexNormals();
   // SphereGeometry's duplicated longitudinal seam needs matching normals.
   const normal=ridgeGeo.attributes.normal,w=mobile?12:24,h=mobile?6:12;
@@ -175,12 +181,15 @@ function init(W){
     normal.setXYZ(a,left.x,left.y,left.z);normal.setXYZ(b,left.x,left.y,left.z);
   }
   for(const [row,sign] of [[0,1],[h,-1]])for(let q=0;q<=w;q++)normal.setXYZ(row*(w+1)+q,0,sign,0);
+  const ridgeReport=[];
   ridges.forEach(([x,z,sx,sy],i)=>{
-    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(x,z)+Math.PI/2;root.add(g);
+    const g=new T.Group();g.name='LuxDistantRidge81';g.position.set(x,0,z);g.rotation.y=Math.atan2(x,z)+Math.PI/2;root.add(g);
     const low=add(ridgeGeo,hillM[(i+1)%hillM.length],sx*.09,-sy*.19,sx*.15,g);
     low.scale.set(sx*.84,sy*.46,sx*.51);low.castShadow=false;
     const crest=add(ridgeGeo,hillM[i%hillM.length],-sx*.11,-sy*.14,-sx*.12,g);
     crest.rotation.y=(i%3-1)*.34;crest.scale.set(sx*.91,sy*(.68+(i%4)*.06),sx*.65);crest.castShadow=false;
+    const before=new T.Box3().setFromObject(g),shift=ridgeClearanceShift(before,x,z);g.position.x+=shift.x;g.position.z+=shift.z;g.updateMatrixWorld(true);
+    const after=new T.Box3().setFromObject(g);ridgeReport.push({original:{x,z},position:{x:g.position.x,z:g.position.z},outside:ridgeOutside(after),shift,box:{min:after.min.toArray(),max:after.max.toArray()}});
   });
 
   // Vegetation, street furniture and grounded small details.
@@ -213,7 +222,7 @@ function init(W){
 
   // Procedural sky dome for more depth.
   const skyGeo=new T.SphereGeometry(900,mobile?18:28,mobile?12:18);
-  const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x4d8bc5)},horizon:{value:new T.Color(0xc3dce9)},ground:{value:new T.Color(0x93aeb3)}},vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 horizon;uniform vec3 ground;void main(){float h=smoothstep(-0.05,.70,vP.y);vec3 c=mix(horizon,top,h);float g=smoothstep(-.32,-.05,vP.y);c=mix(ground,c,g);gl_FragColor=vec4(c,1.0);
+  const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x4d8bc5)},horizon:{value:new T.Color(0xc3dce9)},ground:{value:new T.Color(0x93aeb3)}},vertexShader:`varying vec3 vP;void main(){vP=normalize(position);vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.0);gl_Position=clip.xyww;}`,fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 horizon;uniform vec3 ground;void main(){float h=smoothstep(-0.05,.70,vP.y);vec3 c=mix(horizon,top,h);float g=smoothstep(-.32,-.05,vP.y);c=mix(ground,c,g);gl_FragColor=vec4(c,1.0);
 #include <colorspace_fragment>
 }`});
   const clearTop=new T.Color(0x3679b7),clearHorizon=new T.Color(0xb4d8ec);
@@ -235,5 +244,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,version:'9.6.0'};
 }
