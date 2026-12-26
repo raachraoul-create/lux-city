@@ -1,4 +1,4 @@
-import {ringBlockMaterials,buildRingBlock,ringBlockSize} from './legacy-ring-block-v11582.js';
+import {ringBlockMaterials,buildRingBlock,ringBlockSize} from './legacy-ring-block-v11582.js?b=20261226v85';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 

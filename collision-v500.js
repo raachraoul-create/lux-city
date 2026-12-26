@@ -5,7 +5,7 @@ function insert(entry,minX,maxX,minZ,maxZ){
  }
 }
 function ensureIndex(){
- const obs=W.obstacles||empty,houses=W.houseSites||empty,buildings=window.LuxCityServices?.buildings||empty,district=W.districtFootprints||empty,decor=W.districtDecorBoxes||empty,furniture=W.streetFurnitureBoxes||empty,landscape=W.streetscapeBoxes||empty,ring=W.ringBuildingFootprints||empty,size=obs.length+','+houses.length+','+buildings.length+','+district.length+','+decor.length+','+furniture.length+','+landscape.length+','+ring.length,now=performance.now();
+ const obs=W.obstacles||empty,houses=W.houseSites||empty,buildings=window.LuxCityServices?.buildings||empty,district=W.districtFootprints||empty,decor=W.districtDecorBoxes||empty,furniture=W.streetFurnitureBoxes||empty,landscape=W.streetscapeBoxes||empty,ring=W.ringBuildingFootprints||empty,courts=W.ringCourtBoxes||empty,size=obs.length+','+houses.length+','+buildings.length+','+district.length+','+decor.length+','+furniture.length+','+landscape.length+','+ring.length+','+courts.length,now=performance.now();
  if(indexedObstacles===obs&&indexedHouses===houses&&indexedBuildings===buildings&&counts===size&&now-builtAt<1000)return;
  cells.clear();cachedBoxes=[];indexedObstacles=obs;indexedHouses=houses;indexedBuildings=buildings;counts=size;builtAt=now;
  for(const o of obs){if(o.legacyHouse||(o.ringBlockBox&&ring.some(b=>b.x===o.x&&b.z===o.z)))continue;const radius=o.r||.5;insert({circle:o,seen:0},o.x-radius,o.x+radius,o.z-radius,o.z+radius)}
@@ -16,6 +16,7 @@ function ensureIndex(){
  for(const b of furniture)cachedBoxes.push(b);
  for(const b of landscape)cachedBoxes.push(b);
  for(const b of ring)cachedBoxes.push(b);
+ for(const b of courts)cachedBoxes.push(b);
  for(const b of cachedBoxes){const c=Math.abs(Math.cos(b.rot)),s=Math.abs(Math.sin(b.rot)),hx=c*b.hx+s*b.hz,hz=s*b.hx+c*b.hz;insert({box:b,seen:0},b.x-hx,b.x+hx,b.z-hz,b.z+hz)}
 }
 function boxes(){ensureIndex();return cachedBoxes}
@@ -32,20 +33,32 @@ function blockedStatic(x,z,r=.45,houseOnly=false){
  return false
 }
 function invalidate(){builtAt=-Infinity}
-function blocked(x,z,r=.45,opt={}){if(blockedStatic(x,z,r))return true;if(opt.dynamic===false)return false;if(opt.cars!==false)for(let c of W.cars||[]){if(c===opt.ignore||c.visible===false)continue;const u=c.userData||{},hx=(u.halfW||1.05)*Math.abs(c.scale?.x||1)+r,hz=(u.halfL||(u.bus470?3.8:u.delivery510||u.garbage510?2.9:2.25))*Math.abs(c.scale?.z||1)+r,dx=x-c.position.x,dz=z-c.position.z,cs=Math.cos(c.rotation?.y||0),sn=Math.sin(c.rotation?.y||0);if(Math.abs(dx*cs-dz*sn)<hx&&Math.abs(dx*sn+dz*cs)<hz)return true}if(opt.npcs!==false)for(let p of W.npcs||[]){if(p===opt.ignore||p.visible===false)continue;if(Math.hypot(x-p.position.x,z-p.position.z)<r+.42)return true}return false}function swept(x0,z0,x1,z1,r,opt={}){let d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/.28)),last={x:x0,z:z0,hit:false};for(let i=1;i<=n;i++){let t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(opt.extraBlocked?.(x,z)||blocked(x,z,r,opt))return{x:last.x,z:last.z,hit:true};last={x,z,hit:false}}return last}const blockedHouse=(x,z,r=.45)=>blockedStatic(x,z,r,true);const blockedRing=(x,z,r=.45)=>(W.ringBuildingFootprints||empty).some(b=>boxHit(x,z,r,b));// Four-axis separating-axis test for the *actual* ring wall and vehicle
+function blocked(x,z,r=.45,opt={}){if(blockedStatic(x,z,r))return true;if(opt.dynamic===false)return false;if(opt.cars!==false)for(let c of W.cars||[]){if(c===opt.ignore||c.visible===false)continue;const u=c.userData||{},hx=(u.halfW||1.05)*Math.abs(c.scale?.x||1)+r,hz=(u.halfL||(u.bus470?3.8:u.delivery510||u.garbage510?2.9:2.25))*Math.abs(c.scale?.z||1)+r,dx=x-c.position.x,dz=z-c.position.z,cs=Math.cos(c.rotation?.y||0),sn=Math.sin(c.rotation?.y||0);if(Math.abs(dx*cs-dz*sn)<hx&&Math.abs(dx*sn+dz*cs)<hz)return true}if(opt.npcs!==false)for(let p of W.npcs||[]){if(p===opt.ignore||p.visible===false)continue;if(Math.hypot(x-p.position.x,z-p.position.z)<r+.42)return true}return false}function swept(x0,z0,x1,z1,r,opt={}){let d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/.28)),last={x:x0,z:z0,hit:false};for(let i=1;i<=n;i++){let t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(opt.extraBlocked?.(x,z)||blocked(x,z,r,opt))return{x:last.x,z:last.z,hit:true};last={x,z,hit:false}}return last}const blockedHouse=(x,z,r=.45)=>blockedStatic(x,z,r,true);// Spatially bound ring/courtyard queries to actual nearby cells. Distant
+// courtyard details do not add work to every city-centre driving step.
+function localRingBoxes(x,z,r,visit){
+ ensureIndex();const id=++queryId;
+ for(let ix=Math.floor((x-r)/cellSize);ix<=Math.floor((x+r)/cellSize);ix++)for(let iz=Math.floor((z-r)/cellSize);iz<=Math.floor((z+r)/cellSize);iz++){
+  for(const entry of cells.get(ix+','+iz)||empty){
+   const b=entry.box;if(!b||(!b.ringBlock&&!b.ringCourt)||entry.seen===id)continue;
+   entry.seen=id;if(visit(b))return true;
+  }
+ }
+ return false
+}
+const blockedRing=(x,z,r=.45)=>localRingBoxes(x,z,r,b=>boxHit(x,z,r,b));// Four-axis separating-axis test for the *actual* ring wall and vehicle
 // rectangles (X width/Z length). No approximation by a bumper-centre circle.
 function ringVehicleDepth(x,z,rot,hx,hz){
  if(![x,z,rot,hx,hz].every(Number.isFinite)||hx<=0||hz<=0)return 0;
  const c=Math.cos(rot),s=Math.sin(rot),axes=[[c,-s],[s,c]],reach=Math.hypot(hx,hz);let depth=0;
- for(const b of W.ringBuildingFootprints||empty){
-  const dx=x-b.x,dz=z-b.z;if(Math.hypot(dx,dz)>reach+Math.hypot(b.hx,b.hz))continue;
+ localRingBoxes(x,z,reach,b=>{
+  const dx=x-b.x,dz=z-b.z;if(Math.hypot(dx,dz)>reach+Math.hypot(b.hx,b.hz))return false;
   const bc=Math.cos(b.rot),bs=Math.sin(b.rot),other=[[bc,-bs],[bs,bc]];let min=Infinity;
   for(const [u,v] of [...axes,...other]){
    const a=hx*Math.abs(u*c-v*s)+hz*Math.abs(u*s+v*c),q=b.hx*Math.abs(u*bc-v*bs)+b.hz*Math.abs(u*bs+v*bc);
    min=Math.min(min,a+q-Math.abs(dx*u+dz*v));if(min<=0)break;
   }
-  if(min>0)depth=Math.max(depth,min);
- }
+  if(min>0)depth=Math.max(depth,min);return false;
+ });
  return depth;
 }
 let api={invalidate,blocked,blockedStatic,blockedHouse,blockedRing,ringVehicleDepth,swept,boxes,radiusOf};window.LuxCollision471=window.LuxCollision500=api;window.LuxCollision=api},120)})();

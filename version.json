@@ -1,10 +1,1 @@
-{
- "version": "11.5.84",
- "released_at": "2026-12-26",
- "title": "Gehwege, echte Ringhauswände und sichere Fahrzeugkonturen",
- "notes": [
-  "Geprüfte gepflasterte Wege vom Rand der vorhandenen Gehwege zu den Außentüren am Stadtring.",
-  "Ringhäuser haben passgenaue rechteckige Wandgrenzen statt unsichtbarer großer Kreise; Fahrzeuge berücksichtigen auch ihre tatsächliche Breite und Länge.",
-  "Sichere Positionen am Stadtring werden wie andere Straßenpositionen gespeichert. Ungültige alte Parkpositionen werden nur lokal beim Laden korrigiert, ohne gespeicherte Felder zu verändern."
- ]
-}
+{"version":"11.5.85","released_at":"2026-12-26","title":"Gepflasterte Wohnhöfe, kleine Gärten und Sitzplätze","notes":["Stadtring-Häuser mit geprüften breiten Türvorplätzen, seitlichen Zäunen, Beeten, Sitzbänken und kleinen Zierbäumen; Eingangsschwellen ohne verdeckten Sockel.","Freie Gehwege, stabile Wand- und Fahrzeuggrenzen; entfernte Deko-Gruppen werden auf Mobilgeräten aus der Darstellung genommen."]}

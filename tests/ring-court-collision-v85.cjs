@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const W={ringBuildingFootprints:[{x:0,z:100,hx:8.15,hz:5.15,rot:0,house:true,ringBlock:true}],ringCourtBoxes:[{x:8,z:110,hx:.12,hz:3,rot:0,ringCourt:true}],obstacles:[{x:0,z:100,r:8.32,ringBlockBox:true}]},win={LuxWorld:W};
+let boot;const ctx={window:win,LuxWorld:W,Math,Number,Map,performance:{now:()=>1},setInterval:f=>{boot=f;return 0},clearInterval(){}};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../collision-v500.js'),'utf8'),ctx);boot();
+const C=win.LuxCollision500;
+assert(C.blockedStatic(8,110,.43));assert(C.blockedRing(8,110,.43));assert(!C.blockedHouse(8,110,.43));
+assert(!C.blockedStatic(0,110,.65));assert(!C.blockedRing(0,110,.65));assert.equal(C.ringVehicleDepth(0,110,0,1.1,2.4),0);
+assert(C.ringVehicleDepth(6.7,110,Math.PI/2,1.1,2.4)>0);
+assert.equal(C.ringVehicleDepth(6.7,110,0,1.1,2.4),0);
+assert.equal(C.ringVehicleDepth(10000,10000,0,1.1,2.4),0);
+assert.equal(C.boxes().filter(b=>b.ringCourt).length,1);
+W.ringCourtBoxes=[];C.invalidate();assert(!C.blockedRing(8,110,.43));assert.equal(C.ringVehicleDepth(8,110,0,1.1,2.4),0);
+assert(C.blockedHouse(7.9,104.9,.45));assert(!C.blockedStatic(0,106,.43));
+console.log('PASS ring court indexing, exact fence collider and actual oriented vehicle footprint, unchanged building/clear path, removed court invalidation.');

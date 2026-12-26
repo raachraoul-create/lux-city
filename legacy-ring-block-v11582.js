@@ -22,7 +22,15 @@ export function buildRingBlock(T,g,m,i,mobile){
  const add=(geo,mat,x,y,z,yaw=0)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=false;o.receiveShadow=true;g.add(o);return o;};
  const box=(x,y,z,ww,hh,dd,mat)=>add(new T.BoxGeometry(ww,hh,dd),mat,x,y,z);
  add(metricWallBox(T,w,h,d),m.walls[i%m.walls.length],0,h/2,0);
- box(0,.29,0,w+.30,.58,d+.30,m.base);box(0,h+.075,0,w+.20,.15,d+.20,m.stone);
+ // Base band stays on the three non-entry façades. A continuous front
+ // band previously hid the lower door glass/threshold despite a real walk.
+ // Split only that decoration, keeping the exact original outer dimensions.
+ box(-w/2-.075,.29,0,.15,.58,d+.30,m.base);
+ box(w/2+.075,.29,0,.15,.58,d+.30,m.base);
+ box(0,.29,-d/2-.075,w,.58,.15,m.base);
+ const gap=meta.retail?w*.80:2.08,span=(w-gap)/2;
+ for(const side of[-1,1])box(side*(gap/2+span/2),.29,d/2+.075,span,.58,.15,m.base);
+ box(0,h+.075,0,w+.20,.15,d+.20,m.stone);
  // Four facades, shared thin frame materials, larger windows than the flat
  // original. Opaque, mipmapped glass avoids transparent per-window passes.
  const sides=[{axis:'z',sign:1,width:w,depth:d},{axis:'x',sign:1,width:d,depth:w},{axis:'z',sign:-1,width:w,depth:d},{axis:'x',sign:-1,width:d,depth:w}];

@@ -137,13 +137,13 @@ W.registerTick(dt=>{
   for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(-steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)
 });
-let checkedRingFootprints=null,ringParkingAttempts=0;
+let checkedRingFootprints=null,checkedRingCourts=null,ringParkingAttempts=0;
 const checkRingParking=setInterval(()=>{
- const list=W.ringBuildingFootprints;
+ const list=W.ringBuildingFootprints,courts=W.ringCourtBoxes;
  if(++ringParkingAttempts>70){clearInterval(checkRingParking);return;}
- if(!list?.length||checkedRingFootprints===list||driving)return;
- checkedRingFootprints=list;const p=car.position,heading=car.rotation.y;
+ if(!list?.length||!collision()?.ringVehicleDepth||driving||checkedRingFootprints===list&&checkedRingCourts===courts)return;
+ checkedRingFootprints=list;checkedRingCourts=courts;const p=car.position,heading=car.rotation.y;
  const spot=safeRingParking(p.x,p.z,heading);if(spot&&(spot.x!==p.x||spot.z!==p.z))setPose(spot.x,spot.z,heading);
- clearInterval(checkRingParking);
+ if(courts)clearInterval(checkRingParking);
 },300);
 setTimeout(()=>{let v=activeVehicle();if(v){applyVehicle(v.type);restoreParked(v)}},700);window.LuxPlayerCar400=window.LuxPlayerCar450=window.LuxPlayerCar471=window.LuxPlayerCar600=window.LuxPlayerCar710=window.LuxPlayerCar720=window.LuxPlayerCar740=window.LuxPlayerCar750=window.LuxPlayerCar840=window.LuxPlayerCar850={car,visual,enter,applyVehicle,setPose,restoreParked,parkAt,get driving(){return driving},get vehicleType(){return currentType},get fuelType(){return fuelType()},get speed(){return speed}}},200);
