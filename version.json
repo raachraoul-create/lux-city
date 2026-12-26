@@ -1,10 +1,10 @@
 {
- "version": "11.5.81",
+ "version": "11.5.82",
  "released_at": "2026-12-26",
- "title": "Freie Stadtgrenzen und natürlichere Hügel",
+ "title": "Renovierte Wohnblocks und vierseitige Fassaden",
  "notes": [
-  "Dreizehn bisher zu nahe dekorative Hügelgruppen aus der eigentlichen Stadt, dem Wald und den separaten Innenraum-Koordinaten herausgerückt: keine Gebäude mehr in diesen Kulissenhügeln.",
-  "Weicher schattierte Landschaft, durchgehender optischer Horizont ohne harte Bodenkante; unveränderte innere Karte und Kollisionsregeln.",
-  "Blickrichtung nach dem Wiederanmelden in einer Wohnung bleibt auch bei verzögerten Grafik-Frames erhalten; unveränderte Straßen, Fahrzeuge, Eigentum und Multiplayer-Daten."
+  "Die alten Wohnblocks am Stadtrand erhalten strukturierte Kalkstein-, Putz- und Ziegelfassaden, vierseitige Fenster mit Jalousien, echte Balkonhandläufe und dunkle Erdgeschoss-Eingänge oder Ladenfronten.",
+  "Gemeinsame undurchsichtige Fenstertextur und zusammengefasste Gebäudeteile reduzieren Zeichenaufwand. Vorhandene Gebäudeabmessungen, Straßen und Kollisionen bleiben unverändert.",
+  "Bestehende Wohnungen, Fahrzeuge, Reparaturen, Spielstände und Multiplayer-Daten bleiben kompatibel."
  ]
 }

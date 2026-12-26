@@ -1,3 +1,4 @@
+import {ringBlockMaterials,buildRingBlock,ringBlockSize} from './legacy-ring-block-v11582.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
@@ -91,40 +92,14 @@ function init(W){
   }
   (W.houseSites||[]).forEach(facade);
 
-  // New denser district blocks: varied footprints, balconies, shops and roof details.
-  const walls=[0xd9c7b6,0xc8d3cb,0xd8d4c9,0xc3ced8,0xddc4b2,0xcfcbc0];
-  const roofs=[0x4b4d4f,0x68473a,0x74503f],windowM=new T.MeshPhysicalMaterial({color:0x7fa8b8,roughness:.10,metalness:.06,transmission:mobile?0:.08,transparent:true,opacity:.78});
+  // Renovate the original ring apartments: original centres, dimensions
+  // and collision radius remain unchanged, all four elevations are finished.
+  const blockM=ringBlockMaterials(T,Math.min(mobile?2:6,R.capabilities?.getMaxAnisotropy?.()||1)),ringBlocks=[];
   function block(x,z,rot,i){
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
-    const w=15+(i%3)*2.6,d=10+(i%2)*2.4,h=9+(i%4)*1.9;
-    A(new T.BoxGeometry(w,h,d),M(walls[i%walls.length],.84),0,h/2,0,g);
-    A(new T.BoxGeometry(w+.38,.42,d+.38),M(0x87847e,.9),0,.21,0,g);
-    const front=d/2+.10;
-    for(let y=2.0;y<h-.8;y+=2.25)for(let xx=-w*.36;xx<=w*.36;xx+=2.5){
-      A(new T.BoxGeometry(1.55,1.25,.10),M(0xe9e5dc,.76),xx,y,front,g);
-      A(new T.BoxGeometry(1.34,1.05,.12),windowM,xx,y,front+.08,g);
-      A(new T.BoxGeometry(.045,1.05,.15),metal,xx,y,front+.16,g);
-      A(new T.BoxGeometry(1.34,.045,.15),metal,xx,y,front+.16,g);
-      if(i%2===0&&y>2.5){
-        A(new T.BoxGeometry(1.95,.14,.78),stone,xx,y-.85,front+.42,g);
-        for(const q of[-.75,-.25,.25,.75])A(new T.BoxGeometry(.035,.56,.035),metal,xx+q,y-.54,front+.77,g);
-      }
-    }
-    // storefront on some blocks
-    if(i%3===0){
-      A(new T.BoxGeometry(w*.62,2.25,.16),M(0x252d31,.32,.22),0,1.28,front+.06,g);
-      for(let xx=-w*.24;xx<=w*.24;xx+=2.4)A(new T.BoxGeometry(1.85,1.65,.11),windowM,xx,1.35,front+.18,g);
-      A(new T.BoxGeometry(w*.68,.18,1.05),M([0x694c3d,0x3d5f58,0x4e5c6f][i%3],.58,.10),0,2.72,front+.55,g);
-    } else {
-      A(new T.BoxGeometry(1.8,2.7,.16),wood,0,1.35,front+.17,g);
-    }
-    // roof parapet, solar panels, vents
-    A(new T.BoxGeometry(w+.35,.45,.32),M(roofs[i%roofs.length],.82),0,h+.22,-d/2+.12,g);
-    A(new T.BoxGeometry(w+.35,.45,.32),M(roofs[i%roofs.length],.82),0,h+.22,d/2-.12,g);
-    if(i%2===1)for(const xx of[-w*.22,w*.22]){const p=A(new T.BoxGeometry(2.4,.09,1.3),M(0x23394c,.18,.58),xx,h+.46,0,g);p.rotation.x=-.18}
-    for(const xx of[-w*.30,0,w*.30])A(new T.CylinderGeometry(.16,.19,.82,10),metal,xx,h+.42,-d*.18,g);
+    const {w,d}=ringBlockSize(i),stats=buildRingBlock(T,g,blockM,i,mobile);
     if(W.obstacles)W.obstacles.push({x,z,r:Math.max(w,d)*.52});
-    batchedMeshes+=batchStaticDetails(T,g);
+    const merged=batchStaticDetails(T,g);batchedMeshes+=merged;ringBlocks.push({x,z,rot,stats,batches:g.children.length,merged});
   }
   const blocks=[
     [-392,-220,Math.PI/2],[-392,-120,Math.PI/2],[-392,-20,Math.PI/2],[-392,80,Math.PI/2],[-392,180,Math.PI/2],
@@ -151,11 +126,12 @@ function init(W){
     for(const fn of shadowTicks)fn();
     const weather=(window.LuxWeather560||window.LuxWeather470)?.state,h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60;
     const rain=weather==='rain',night=h>=20||h<6,dusk=(h>=18&&h<20)||(h>=5.5&&h<7.5);
+    blockM.light.emissiveIntensity=night?.58:dusk?.22:.025;
     for(const m of glassTargets)if('envMapIntensity' in m)m.envMapIntensity+=( (night?.75:.52)-m.envMapIntensity)*Math.min(1,dt);
     if(W.sun){const target=night?.10:dusk?1.35:2.20;W.sun.intensity+=(target-W.sun.intensity)*Math.min(1,dt*.55)}
     const roadMeshes=[...(W.roads||[]).map(x=>x.mesh).filter(Boolean)];
     for(const m of roadMeshes.map(o=>o.material).filter(Boolean)){m.roughness+=( (rain?.48:.88)-m.roughness)*Math.min(1,dt*.7);if('envMapIntensity' in m)m.envMapIntensity=rain?.58:.22}
   });
 
-  window.LuxPremium940={root,version:'9.4.0',blocks:blocks.length,facades:details.length,batchedMeshes};
+  window.LuxPremium940={root,version:'9.4.0',blocks:blocks.length,facades:details.length,batchedMeshes,ringVersion:'11.5.82',ringBlocks,ringMaterials:blockM};
 }
