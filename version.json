@@ -1,10 +1,10 @@
 {
-  "version": "11.5.78",
+  "version": "11.5.79",
   "released_at": "2026-12-26",
-  "title": "Realistischere Fahrzeugwartung, Reifen und Pannen",
+  "title": "Lebendigere Fenster und realistischere Fassaden",
   "notes": [
-    "Langsamer natürlicher Verschleiß pro gefahrenem Kilometer; unterschiedliche Wartungsintervalle und seltene Pannen nach Fahrzeugklasse, Antrieb und Laufleistung.",
-    "Reifenverschleiß durch Fahrstrecke und Fahrstil, klare Wartungsanzeige und getrennte, bezahlbare Inspektion und Reifenwechsel in der Werkstatt.",
-    "Bestehende Fahrzeuge, Kaufpreise, Unfallschäden, Spielstände und Multiplayer-Daten bleiben kompatibel."
+    "Vier Fensterarten mit Gardinen, Jalousien, Teilverschattung und Ladenverglasung; natürlich variierende Fensterbeleuchtung bei Dunkelheit.",
+    "Gebäude, Straßen, Kollisionen und Grundstücke unverändert; eine mipmapped Textur in bestehenden Zeichen-Batches, keine zusätzlichen Gebäudegeometrien.",
+    "Vorhandene Fahrzeuge, Wartung, Spielstände und Multiplayer-Daten bleiben unverändert kompatibel."
   ]
 }

@@ -4,7 +4,7 @@ import {makeBalcony,balconyRows,balconyWindows,makeDormers} from './district-ele
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
 import {installLimestoneFinish} from './district-limestone-v11570.js';
-import {makePanePixels,PANE_SIZE} from './district-window-finish-v11550.js?b=20261224v66';
+import {makeGlazingAtlas,GLAZING_SIZE,paneSeed} from './district-glazing-v11579.js';
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 import {planDistrictGardens,planDistrictPlazas} from './district-gardens-v11566.js?b=20261224v66';
@@ -39,21 +39,33 @@ function build(W,R,C,S,doors,stableStatic){
  const anisotropy=Math.min(mobile?2:6,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:.03});
  const masonryTile=installLimestoneFinish(T,material,anisotropy);
- const paneFinish=new T.DataTexture(makePanePixels(),PANE_SIZE,PANE_SIZE,T.RGBAFormat);
+ const paneFinish=new T.DataTexture(makeGlazingAtlas(),GLAZING_SIZE,GLAZING_SIZE,T.RGBAFormat);
  paneFinish.colorSpace=T.SRGBColorSpace;
  paneFinish.magFilter=T.LinearFilter;paneFinish.minFilter=T.LinearMipmapLinearFilter;paneFinish.generateMipmaps=true;
  paneFinish.anisotropy=anisotropy;paneFinish.needsUpdate=true;
  const reflect=new T.MeshStandardMaterial({color:0xffffff,map:paneFinish,roughness:.35,metalness:.16,emissive:0x76513a,emissiveIntensity:.07,side:T.DoubleSide});
  // Tinted shop panes read as warm interiors after dusk; blue residences keep a softer glow.
  // Reuse the pane texture already sampled by Three so its darker perimeter stays a frame.
- reflect.customProgramCacheKey=()=> 'lux-district-dusk-v1';
+ // Distinct storefront glass, curtains, blinds and partially shaded windows.
+ // One atlas, one lighting shader and unchanged existing chunk draw calls.
+ reflect.customProgramCacheKey=()=> 'lux-district-glazing-v79';
  reflect.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-#if defined(USE_MAP) && (defined(USE_COLOR) || defined(USE_COLOR_ALPHA))
-float warmInterior = smoothstep(0.012, 0.075, vColor.r - vColor.b);
-float paneCenter = smoothstep(0.25, 0.8, sampledDiffuseColor.g);
-totalEmissiveRadiance *= mix(0.44, mix(0.72, 2.12, warmInterior), paneCenter);
-#endif`);
+  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+attribute vec2 luxPaneData;
+varying vec2 vLuxPaneData;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vLuxPaneData=luxPaneData;`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+varying vec2 vLuxPaneData;`).replace('#include <map_fragment>',`#ifdef USE_MAP
+  float paneVariant=floor(vLuxPaneData.x+0.5);
+  vec2 paneOffset=vec2(mod(paneVariant,2.0),floor(paneVariant/2.0))*0.5;
+  vec4 sampledDiffuseColor=texture2D(map,paneOffset+vMapUv*0.484+vec2(0.008));
+  diffuseColor *= sampledDiffuseColor;
+  #endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  #ifdef USE_MAP
+  float paneCenter=smoothstep(.22,.62,sampledDiffuseColor.g);
+  float lit=mix(.035,1.35,smoothstep(.4,.6,vLuxPaneData.y));
+  totalEmissiveRadiance*=mix(.12,lit,paneCenter)*(paneVariant<.5?1.18:.82);
+  #endif`);
  };
  const towerMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.30,metalness:.16});const curtainTile=installCurtainWall(T,towerMaterial,anisotropy);
  const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
@@ -132,7 +144,8 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   if(!records.length)return;
   const glazing=mat===reflect;
   const masonry=mat===material;
-  const geometry=masonry?unit.clone():glazing?pane:mat===roofMaterial?roofGeometry:mat===foliage?plantGeometry:unit;
+  const geometry=masonry?unit.clone():glazing?pane.clone():mat===roofMaterial?roofGeometry:mat===foliage?plantGeometry:unit;
+  if(glazing)geometry.setAttribute('luxPaneData',new T.InstancedBufferAttribute(Float32Array.from(records.flatMap(([x,y,z,w,h,d,c])=>{const p=paneSeed(x,y,z,c);return [p.variant,p.occupied]})),2));
   if(masonry)geometry.setAttribute('luxMasonryMode',
     new T.InstancedBufferAttribute(Uint8Array.from(records,r=>r[7]??0),1));
   const m=new T.InstancedMesh(geometry,mat,records.length);m.name=name;m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;
@@ -311,5 +324,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.76',elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:PANE_SIZE,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.79',elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:GLAZING_SIZE/2,glazingAtlasTexels:GLAZING_SIZE,glazingVariants:4,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
 }
