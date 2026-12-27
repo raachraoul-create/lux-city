@@ -23,15 +23,15 @@ function mount(W,R,C,old,V){
  const glass=new T.MeshStandardMaterial({color:0x9ac4d4,transparent:true,opacity:.23,roughness:.22,metalness:.11,side:T.DoubleSide,depthWrite:false});
  const led=new T.MeshStandardMaterial({color:0xfff0cc,emissive:0xffd697,emissiveIntensity:.07,roughness:.36});
  const box=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(.5,.5,1,8);
- const parts={body:[],pole:[],glass:[],led:[]},boxes=[],dummy=new T.Object3D(),color=new T.Color();
+ const parts={body:[],pole:[],glass:[],led:[]},boxes=[],dummy=new T.Object3D(),color=new T.Color(),batchMeshes={};let lampIndex=-1;
  function part(p,kind,u,y,v,w,h,d,c,tilt=0){
-  const [x,z]=localPoint(p,u,v);parts[kind].push({x,y,z,w,h,d,c,yaw:p.yaw,tilt});
+  const [x,z]=localPoint(p,u,v);parts[kind].push({x,y,z,w,h,d,c,yaw:p.yaw,tilt,u,v,lampIndex});
  }
  function solid(p,u,v,hx,hz){
   const [x,z]=localPoint(p,u,v);boxes.push({x,z,hx,hz,rot:p.yaw});
  }
  const gold=0xb6b0a1,steel=0x333e47,dark=0x242f38,wood=0xb48550,paving=0xbab5a8;
- for(const p of plan.lamps){
+ for(const [i,p] of plan.lamps.entries()){lampIndex=i;
   part(p,'body',0,.12,0,.44,.24,.44,0x948f88);
   part(p,'pole',0,.55,0,.16,.9,.16,steel);
   part(p,'pole',0,2.66,0,.093,4.6,.093,steel);
@@ -40,6 +40,7 @@ function mount(W,R,C,old,V){
   part(p,'led',0,4.735,-1.34,.24,.045,.58,0xffefd0);
   solid(p,0,0,.22,.22);
  }
+ lampIndex=-1;
  const signTextures=new Map(),shelterInfo=[],signRows=[];let shelterAtlas120=null;
  function stopSign(p){
   let tex=signTextures.get(p.name);if(!tex){
@@ -89,7 +90,7 @@ function mount(W,R,C,old,V){
  for(const [kind,entries] of Object.entries(parts)){
   if(!entries.length)continue;
   const mesh=new T.InstancedMesh(kind==='pole'?cylinder:box,kind==='glass'?glass:kind==='led'?led:body,entries.length);
-  mesh.name='StreetFurniture-'+kind;
+  mesh.name='StreetFurniture-'+kind;batchMeshes[kind]=mesh;
   entries.forEach((v,i)=>{dummy.position.set(v.x,v.y,v.z);dummy.rotation.set(0,v.yaw,v.tilt);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);if(kind==='body'||kind==='pole')mesh.setColorAt(i,color.setHex(v.c))});
   mesh.castShadow=false;mesh.receiveShadow=kind==='body'||kind==='pole';mesh.computeBoundingSphere();root.add(mesh);
  }
@@ -116,6 +117,16 @@ function mount(W,R,C,old,V){
   const closest=[...plan.lamps,...supplemental].map(p=>({p,d:(p.x-x)**2+(p.z-z)**2})).sort((a,b)=>a.d-b.d).slice(0,active.length);
   active.forEach((l,i)=>{const a=closest[i];if(!a||a.d>48**2){l.intensity=0;return}l.position.set(a.p.headX,4.66,a.p.headZ);l.intensity=24*f});
  }
+ function relocateVerifiedLamps130(moves){
+  if(!Array.isArray(moves)||!moves.length||moves.some(m=>plan.lamps[m.index]!==m.old||boxes[m.index]?.x!==m.old.x||boxes[m.index]?.z!==m.old.z))return false;
+  const byIndex=new Map(moves.map(m=>[m.index,m.replacement]));
+  for(const [kind,entries] of Object.entries(parts)){const mesh=batchMeshes[kind];if(!mesh)continue;let changed=false;
+   for(const [i,v]of entries.entries()){const p=byIndex.get(v.lampIndex);if(!p)continue;const [x,z]=localPoint(p,v.u,v.v);v.x=x;v.z=z;v.yaw=p.yaw;dummy.position.set(x,v.y,z);dummy.rotation.set(0,p.yaw,v.tilt);dummy.scale.set(v.w,v.h,v.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);changed=true;}
+   if(changed){mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();}
+  }
+  for(const m of moves){const p=m.replacement;plan.lamps[m.index]=p;Object.assign(boxes[m.index],{x:p.x,z:p.z,rot:p.yaw});dummy.position.set(p.headX,.178,p.headZ);dummy.rotation.set(-Math.PI/2,0,p.yaw);dummy.scale.set(13,11,1);dummy.updateMatrix();pools.setMatrixAt(m.index,dummy.matrix);}
+  pools.instanceMatrix.needsUpdate=true;pools.computeBoundingSphere();C.invalidate();update();return true;
+ }
  function registerSupplementalLamps(rows){
   supplemental.length=0;for(const p of rows||[])if([p.x,p.z,p.headX,p.headZ].every(Number.isFinite))supplemental.push(p);
   update();
@@ -128,5 +139,5 @@ function mount(W,R,C,old,V){
  for(const g of old.shelters)suppress(g);
  W.streetFurnitureBoxes=boxes;C.invalidate();
  update();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.4){elapsed=0;update()}});
- window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,shelterInfo,shelterAtlas120,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
+ window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,shelterInfo,shelterAtlas120,relocateVerifiedLamps130,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
 }
