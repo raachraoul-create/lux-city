@@ -52,6 +52,7 @@ function init(){
  const count=Math.min(7,W.cars.length,homes.length,Math.max(1,away.length));
  for(let i=0;i<count;i++){
    let v=W.cars[(i*3+2)%W.cars.length],home=homes[i%homes.length],work=away[(i*2+1)%away.length]||home,u=v.userData;
+   if(u.emergency500)continue;
    u.route=null;u.aiParking760=true;u.aiHome760=home;u.aiAway760=work;u.aiCurrentPlan760=home;u.aiTargetPlan760=home;u.aiTravel760=false;u.aiRoute760=[];u.aiIndex760=0;u.speedNow=0;u.parked760=true;u.aiSchedule760=i%4;
    v.position.set(home.x,0,home.z);v.rotation.y=home.rot||0;v.visible=true;managed.push(v);plans.push({home,away:work})
  }
@@ -59,6 +60,7 @@ function init(){
    let h=(+LuxLife.state.hour||0)+(+LuxLife.state.minute||0)/60;
    for(let i=0;i<managed.length;i++){
      let v=managed[i],u=v.userData,desired=schedule(i,h)?u.aiAway760:u.aiHome760;
+     if(u.emergency500)continue;
      if(!u.aiTravel760&&u.aiCurrentPlan760!==desired)setTrip(v,desired);
      if(!u.aiTravel760){u.parked760=true;u.speedNow+=(0-u.speedNow)*Math.min(1,dt*5);v.visible=true;continue}
      let target=u.aiRoute760[u.aiIndex760];if(!target){u.aiTravel760=false;u.aiCurrentPlan760=desired;continue}
