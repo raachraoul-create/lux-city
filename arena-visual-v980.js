@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxSystems330?.doors?.colosseum||!window.LuxLife)return;clearInterval(q);init()},360);
 function init(){
  const W=LuxWorld,S=W.scene,D=LuxSystems330.doors.colosseum,L=LuxLife,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
@@ -14,12 +15,12 @@ function init(){
    for(let z=11.4;z<=20.6;z+=1.8)A(new T.BoxGeometry(27.4,.012,.035),M(0x918b82,.94),0,.079,z);
  }
  // elliptical outer shell built from repeating stone piers and arch tops.
- const rx=13.4,rz=11.2,segments=mobile?24:36;
+ const rx=13.4,rz=11.2,segments=mobile?24:36,staticArches=[];
  for(let i=0;i<segments;i++){
    const a=i/segments*Math.PI*2,x=Math.sin(a)*rx,z=Math.cos(a)*rz;
    // keep a generous opening at the front around the real door.
    if(Math.abs(a)<.24||Math.abs(a-Math.PI*2)<.24)continue;
-   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=a;root.add(g);
+   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=a;root.add(g);staticArches.push({g,a});
    A(new T.BoxGeometry(.70,5.7,1.10),stone,0,2.85,0,g);
    A(new T.BoxGeometry(1.15,.34,1.28),stone2,0,5.54,0,g);
    A(new T.BoxGeometry(1.05,.26,1.18),stone2,0,.13,0,g);
@@ -61,6 +62,18 @@ function init(){
  }
  // low planters on plaza edges
  for(const x of[-11.0,11.0]){A(new T.BoxGeometry(3.2,.38,1.0),stone2,x,.19,20.0);A(new T.BoxGeometry(2.85,.18,.74),M(0x4f7244,.94),x,.46,20.0)}
+ // The profiled stone arches are immutable geometry and use exactly three
+ // existing materials. Merge inside six 60-degree sectors, not the whole city.
+ // All original local transformations, triangles, UVs and material identity
+ // are retained. The entrance, poster textures, warm lamps and real door stay.
+ const count=()=>{let meshes=0,triangles=0;root.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3}});return{meshes,triangles}};
+ const before=count(),sectors=new Map();let archesMerged=0;
+ for(const {g,a} of staticArches){const k=Math.floor(a/(Math.PI/3));if(!sectors.has(k)){const sector=new T.Group();sector.name='LuxArenaStaticSector111-'+k;root.add(sector);sectors.set(k,sector)}const sector=sectors.get(k);g.updateMatrix();for(const mesh of [...g.children]){mesh.updateMatrix();new T.Matrix4().multiplyMatrices(g.matrix,mesh.matrix).decompose(mesh.position,mesh.quaternion,mesh.scale);sector.add(mesh)}root.remove(g)}
+ for(const sector of sectors.values())archesMerged+=batchStaticDetails(T,sector,{preserveTagged:true});
+ // The remaining direct shell/forecourt props have no per-object motion;
+ // group only exact material identity. Posters and unique warm lamps remain
+ // separate because their distinct materials do not share a bucket.
+ const directMerged=batchStaticDetails(T,root,{preserveTagged:true}),after=count();
  W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19||h<6.4,dusk=(h>=18&&h<19)||(h>=6.4&&h<7.2);for(const m of warm)m.emissiveIntensity+=( (night?1.15:dusk?.45:.04)-m.emissiveIntensity)*Math.min(1,dt*2.4)});
- window.LuxArena980={version:'9.8.0',root}
+ window.LuxArena980={version:'9.8.0',root,staticBatch111:{before,after,arches:staticArches.length,sectors:sectors.size,archesMerged,directMerged,merged:archesMerged+directMerged,warmLights:warm.length}}
 }
