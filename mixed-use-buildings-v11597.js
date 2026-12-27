@@ -7,6 +7,8 @@ import {nightFactor} from './street-furniture-plan-v11569.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import {allDisplayStands} from './shop-display-plan-v115107.js';
 import {makeDisplayRenderer} from './shop-display-render-v115107.js';
+import {allRoofPlans} from './mixed-roof-plan-v115109.js';
+import {makeRoofRenderer} from './mixed-roof-render-v115109.js';
 let waited=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,G=window.LuxGraphics930,N=window.LuxNeighborhoodAccess94,PG=window.LuxPremiumGardens93,C=window.LuxCollision500,R=window.LuxRoadNetwork1200,I=window.LuxNeighborhoodInfill96;
@@ -34,7 +36,7 @@ function mount(W,G,N,PG,C,R,I){
  {wall:'panel',color:0xb4c0c6,base:'panel',trim:dark,roof:'membrane',arch:false,modern:true,pilasters:false},
  {wall:'plaster',color:0xe6d6bd,base:'limestone',trim:stone,roof:'membrane',arch:false,modern:false,pilasters:true}
  ];
- const chunks=new Map(),surfaceData={v:[],idx:[]},counts={stores:0,doors:0,windows:0,balconies:0},displayPlan=allDisplayStands(plan.homes),displayById=new Map(displayPlan.map(q=>[q.id,q])),displayRenderer=makeDisplayRenderer(T);let displayBatches=0,displayTriangles=0,displayMerged=0;
+ const chunks=new Map(),surfaceData={v:[],idx:[]},counts={stores:0,doors:0,windows:0,balconies:0},displayPlan=allDisplayStands(plan.homes),displayById=new Map(displayPlan.map(q=>[q.id,q])),displayRenderer=makeDisplayRenderer(T);const roofPlan=allRoofPlans(plan.homes),roofById=new Map(roofPlan.map(p=>[p.id,p])),roofRenderer=makeRoofRenderer(T);let displayBatches=0,displayTriangles=0,displayMerged=0,roofBatches=0,roofTriangles=0,roofMerged=0;
  function chunk(h){const key=h.lane+':'+Math.floor((h.z+120)/64);if(!chunks.has(key)){const q=new T.Group();q.name='MixedUseChunk97-'+key;root.add(q);chunks.set(key,q)}return chunks.get(key)}
  function box(g,w,h,d,m,x,y,z,yaw=0,kind=null){const geo=new T.BoxGeometry(w,h,d);if(kind)metreUV(T,geo,kind);const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=false;o.receiveShadow=true;g.add(o);return o}
  function segment(g,A,B,thick,depth,m){const a=new T.Vector3(...A),b=new T.Vector3(...B),d=b.clone().sub(a);const m1=new T.Mesh(new T.BoxGeometry(d.length(),thick,depth),m);m1.position.copy(a.add(b).multiplyScalar(.5));m1.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),d.normalize());m1.receiveShadow=true;g.add(m1)}
@@ -101,6 +103,7 @@ function mount(W,G,N,PG,C,R,I){
   box(g,h.w+.19,.19,h.d+.19,roof,0,h.h+.095,0,0,c.roof);
   for(const s of[-1,1]){box(g,h.w+.20,.36,.19,c.trim,0,h.h+.33,s*(f-.02));box(g,.19,.36,h.d+.20,c.trim,s*(h.w/2-.02),h.h+.33,0)}
   const roofX=h.w*(index%2?.24:-.24),roofZ=-h.d*.18,roofW=index%3===0?2.45:2.1;box(g,roofW,.94,1.45,base,roofX,h.h+.62,roofZ,0,c.base);box(g,roofW+.14,.12,1.59,dark,roofX,h.h+1.12,roofZ);
+  const roofDetails=roofById.get(h.id);if(roofDetails)roofRenderer.build(g,roofDetails);
   for(const s of[-1,1])box(g,.068,h.h-.24,.068,rail,s*(h.w/2-.15),h.h/2,f+.035);
   // Full-width safe pedestrian forecourt, contained in the verified envelope.
   box(g,h.w-.38,.075,1.04,paver,0,.0375,f+.52);
@@ -118,7 +121,7 @@ function mount(W,G,N,PG,C,R,I){
   const h=plan.homes[i],g=new T.Group(),ch=chunk(h);g.position.set(h.x,0,h.z);g.rotation.y=h.rot;g.updateMatrix();build(g,h,i);for(const m of[...g.children]){m.updateMatrix();const world=new T.Matrix4().multiplyMatrices(g.matrix,m.matrix);world.decompose(m.position,m.quaternion,m.scale);ch.add(m)}pathSurface(ch,h);
  }
  let batches=0,triangles=0,merged=0;
- for(const g of chunks.values()){const stock=displayRenderer.batch(g);displayBatches+=stock.batches;displayTriangles+=stock.triangles;displayMerged+=stock.saved;merged+=batchStaticDetails(T,g);for(const n of g.children){if(!n.isMesh)continue;batches++;triangles+=(n.geometry.index?.count||n.geometry.attributes.position.count)/3}}
+ for(const g of chunks.values()){const stock=displayRenderer.batch(g);displayBatches+=stock.batches;displayTriangles+=stock.triangles;displayMerged+=stock.saved;const roof=roofRenderer.batch(g);roofBatches+=roof.batches;roofTriangles+=roof.triangles;roofMerged+=roof.saved;merged+=batchStaticDetails(T,g);for(const n of g.children){if(!n.isMesh)continue;batches++;triangles+=(n.geometry.index?.count||n.geometry.attributes.position.count)/3}}
  const records=plan.homes.map(h=>({x:h.x,z:h.z,hx:h.w/2+.07,hz:h.d/2+.07,rot:h.rot,spread:.75,alpha:.27,y:.056,kind:'mixed-use-home'})),sh=contactRingGeometry(records,mobile),oldShadowMat=window.LuxOutdoorShadows86.staticRoot?.children[0]?.material;
  if(oldShadowMat&&sh.indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(sh.positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(sh.colors,4));geo.setIndex(sh.indices);geo.computeBoundingSphere();const m=new T.Mesh(geo,oldShadowMat);m.name='MixedUseContact97';m.renderOrder=2;root.add(m);batches++;triangles+=sh.indices.length/3}
  const previousHeight=W.localAccessSurfaceHeight,surfaces=makeLocalSurfaceIndex([surfaceData]);const existing=W.localInfillBoxes||[],boxes=plan.homes.map(h=>h.box);
@@ -126,5 +129,5 @@ function mount(W,G,N,PG,C,R,I){
  // Commit the new geometry/colliders only after all calculations succeed.
  W.scene.add(root);W.localInfillBoxes=[...existing,...boxes];C.invalidate();W.localAccessSurfaceHeight=(x,z)=>{const a=previousHeight?.(x,z),b=surfaces.height(x,z);return Number.isFinite(a)?Number.isFinite(b)?Math.max(a,b):a:b};
  let elapsed=0;update();W.registerTick(dt=>{elapsed+=dt;if(elapsed>.5){elapsed=0;update()}});
- window.LuxMixedUse97={version:'11.5.97',root,homes:plan.homes,rejected:plan.rejected,boxes,displayPlan,displayLight:displayRenderer.light,update,report:()=>({homes:plan.homes.length,paths:plan.homes.length,styles:[...new Set(plan.homes.map(h=>h.style))],batches,triangles,merged,rejected:plan.rejected.length,displayStands:displayPlan.length,displayItems:displayPlan.reduce((n,q)=>n+q.items.length,0),displayBatches,displayTriangles,displayMerged,...counts})};
+ window.LuxMixedUse97={version:'11.5.97',root,homes:plan.homes,rejected:plan.rejected,boxes,displayPlan,displayLight:displayRenderer.light,roofPlan,update,report:()=>({homes:plan.homes.length,paths:plan.homes.length,styles:[...new Set(plan.homes.map(h=>h.style))],batches,triangles,merged,rejected:plan.rejected.length,displayStands:displayPlan.length,displayItems:displayPlan.reduce((n,q)=>n+q.items.length,0),displayBatches,displayTriangles,displayMerged,roofHomes:roofPlan.length,roofItems:roofPlan.reduce((n,p)=>n+p.items.length,0),solarRoofs:roofPlan.filter(p=>p.solar).length,plantedRoofs:roofPlan.filter(p=>!p.solar).length,roofBatches,roofTriangles,roofMerged,...counts})};
 }
