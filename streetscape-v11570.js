@@ -153,6 +153,15 @@ function mount(W,R,D,F,C){
   margins.curbs=result.entries;chunkRibbon(margins.curbs.filter(p=>affected.has(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2))),stone,true);
   emergencyCutReport={changed:result.changed.length,affectedChunks:affected.size,remaining:margins.curbs.length};if(window.LuxStreetscape11570)window.LuxStreetscape11570.batches=root.children.length;updateVisibility();return emergencyCutReport;
  }
+ let residentialCutReport=null;
+ function applyResidentialCrossings129(crossings){
+  if(residentialCutReport)return residentialCutReport;
+  const result=cutServiceKerbs(margins.curbs,crossings),old=margins.curbs,affected=new Set(result.changed.map(p=>chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2)));
+  for(const p of result.entries)if(!old.includes(p))affected.add(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2));
+  for(const mesh of [...root.children])if(mesh.name==='StoneKerbs'&&affected.has(mesh.userData.streetChunk)){root.remove(mesh);mesh.geometry.dispose()}
+  margins.curbs=result.entries;chunkRibbon(margins.curbs.filter(p=>affected.has(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2))),stone,true);
+  residentialCutReport={changed:result.changed.length,affectedChunks:affected.size,remaining:margins.curbs.length};if(window.LuxStreetscape11570)window.LuxStreetscape11570.batches=root.children.length;updateVisibility();return residentialCutReport;
+ }
  updateVisibility();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.28){elapsed=0;updateVisibility()}});
- window.LuxStreetscape11570={version:'11.5.128',root,margins,plants,boxes,access128:access128.changes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings,applyServiceCrossings115};
+ window.LuxStreetscape11570={version:'11.5.128',root,margins,plants,boxes,access128:access128.changes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings,applyServiceCrossings115,applyResidentialCrossings129};
 }
