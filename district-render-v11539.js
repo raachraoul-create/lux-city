@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {installCurtainWall,towerComposition} from './district-skyline-v11564.js?b=20261223v65';
+import {installCurtainWall,towerComposition,curtainLightingAtHour} from './district-skyline-v11564.js?b=20261227v110';
 import {makeBalcony,balconyRows,balconyWindows,makeDormers} from './district-elevations-v11576.js';
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
@@ -319,10 +319,13 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
  }
  W.districtFootprints=lots.map(b=>({x:b.x,z:b.z,hx:b.w/2+.08,hz:b.d/2+.08,rot:0,house:true}));
  C.invalidate();
- let last=-1;
+ let last=-1,lastCurtain=-1;
+ function updateCurtainLighting(){const life=window.LuxLife?.state,h=Number(life?.hour),min=Number(life?.minute);if(!Number.isFinite(h))return;const key=h*60+(Number.isFinite(min)?min:0);if(key===lastCurtain)return;lastCurtain=key;towerMaterial.userData.luxCurtainNight.value=curtainLightingAtHour(key/60)}
+ updateCurtainLighting();
  W.registerTick?.(()=>{
+  updateCurtainLighting();
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.79',elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:GLAZING_SIZE/2,glazingAtlasTexels:GLAZING_SIZE,glazingVariants:4,curtainTexels:curtainTile.image.width,masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.79',elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:GLAZING_SIZE/2,glazingAtlasTexels:GLAZING_SIZE,glazingVariants:4,curtainTexels:curtainTile.image.width,curtainLightingVersion:'11.5.110',get curtainNight(){return towerMaterial.userData.luxCurtainNight.value},masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
 }
