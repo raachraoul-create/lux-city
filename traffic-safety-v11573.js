@@ -16,7 +16,7 @@ function clearance(v,x,z,yaw,pad=PAD){
 }
 // First intersection of a stationary point and the translating oriented rectangle.
 // A vehicle already overlapping the character at load may separate, never deepen the contact.
-function fractionForPoint(v,x,z,nx,nz,yaw,pad){
+export function fractionForPoint(v,x,z,nx,nz,yaw,pad){
  const {hx,hz}=envelope(v,pad),[px,pz]=local(x,z,v.position.x,v.position.z,yaw),[qx,qz]=local(x,z,nx,nz,yaw);
  if(Math.abs(px)<hx&&Math.abs(pz)<hz){
   const before=Math.max(Math.abs(px)-hx,Math.abs(pz)-hz),after=Math.max(Math.abs(qx)-hx,Math.abs(qz)-hz);
@@ -73,15 +73,24 @@ export function allowedFraction(W,v,nx,nz,yaw=v.rotation?.y||0){
   if(clearance(v,p.x,p.z,a,p.pad)>=0&&clearance(v,p.x,p.z,yaw,p.pad)<0)return 0;
  }
  if(pc&&pc!==v)f=Math.min(f,fractionForVehicle(v,pc,nx,nz,a),fractionForVehicle(v,pc,nx,nz,yaw));
+ // The existing ordinary/bus/service motion controllers also respect the
+ // exclusively controlled moving emergency vehicles in the fictional city.
+ const win=typeof window==='undefined'?{}:window;
+ if(win.LuxEmergencyTraffic118&&!v.userData?.emergency500)for(const e of Object.values(win.LuxEmergency501?.fleet||{})){const o=e.v;if(e.state==='base'||!o||o===v||o.visible===false)continue;f=Math.min(f,fractionForVehicle(v,o,nx,nz,a),fractionForVehicle(v,o,nx,nz,yaw));}
+ if(win.LuxEmergencyTraffic118?.clearingJunction(win.LuxRoadNetwork1200,win.LuxEmergency501?.fleet,v))f=Math.min(f,win.LuxEmergencyTraffic118.actorsFraction(W,v,nx,nz,yaw));
  return f;
 }
 export function canOccupyPlayerSpace(W,v,x,z,yaw=v.rotation?.y||0){
  const p=playerObstacle(W),pc=playerVehicle(W),probe={position:{x,z},rotation:{y:yaw},scale:v.scale,userData:v.userData};
  if(p&&!p.vehicle&&containsPoint(probe,p.x,p.z,p.pad))return false;
  if(pc&&pc!==v&&fractionForVehicle(probe,pc,x,z,yaw)===0)return false;
+ const win=typeof window==='undefined'?{}:window;
+ if(win.LuxEmergencyTraffic118&&!v.userData?.emergency500)for(const e of Object.values(win.LuxEmergency501?.fleet||{})){const o=e.v;if(e.state==='base'||!o||o===v||o.visible===false)continue;if(fractionForVehicle(probe,o,x,z,yaw)===0)return false;}
+ if(win.LuxEmergencyTraffic118?.clearingJunction(win.LuxRoadNetwork1200,win.LuxEmergency501?.fleet,v)&&!win.LuxEmergencyTraffic118.safeYaw(W,probe,yaw,v))return false;
  return true;
 }
 export function approachBlocked(W,v,ux,uz,speed=0){
+ const win=typeof window==='undefined'?{}:window;if(win.LuxEmergencyTraffic118?.reserveJunction(W,win.LuxRoadNetwork1200,win.LuxEmergency501?.fleet,v,ux,uz)||win.LuxEmergencyTraffic118?.normalJunctionGate(W,win.LuxRoadNetwork1200,v,ux,uz))return true;
  const look=Math.min(9,1.1+Math.max(0,speed)*.50);
  return allowedFraction(W,v,v.position.x+ux*look,v.position.z+uz*look,Math.atan2(ux,uz)+Math.PI)<.999;
 }

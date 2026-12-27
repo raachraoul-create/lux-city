@@ -11,7 +11,7 @@ function mount(W,N,I,M,C){
  const actors=[],countBefore=W.npcs.length,spawns=[],pending=plan.routes.slice(0,4);let attempts=0,assignTimer=null,ready=false;
  const frustum=new T.Frustum(),matrix=new T.Matrix4(),point=new T.Vector3();
  function visibleFromCamera(x,z){W.camera.updateMatrixWorld(true);matrix.multiplyMatrices(W.camera.projectionMatrix,W.camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix);return frustum.containsPoint(point.set(x,1.05,z))}
- function spawnClear(x,z){return walkableHeight(W.localAccessSurfaceHeight(x,z))&&!C.blocked(x,z,.46,{dynamic:false})&&!W.npcs.some(p=>p.visible!==false&&Math.hypot(p.position.x-x,p.position.z-z)<1.1)}
+ function spawnClear(x,z){return (window.LuxEmergencyTraffic118?.npcMayAppear(W,x,z)??true)&&walkableHeight(W.localAccessSurfaceHeight(x,z))&&!C.blocked(x,z,.46,{dynamic:false})&&!W.npcs.some(p=>p.visible!==false&&Math.hypot(p.position.x-x,p.position.z-z)<1.1)}
  function safeInitialDestination(route,gameReady){const order=[route.spawnIndex,...route.points.map((_,i)=>i).filter(i=>i!==route.spawnIndex)];for(const index of order){const [x,z]=route.points[index];if(!spawnClear(x,z))continue;if(!gameReady||Math.hypot(x-W.player.position.x,z-W.player.position.z)>62&&!visibleFromCamera(x,z))return{index,x,z,offscreen:!gameReady||!visibleFromCamera(x,z)}}return null}
  function selectExisting(gameReady){
   const p=W.player.position;return W.npcs.filter(a=>a.userData.aiHuman720&&a.userData.limbs&&!a.userData.customer500&&!a.userData.customer510&&!a.userData.customer740&&!a.userData.neighborhoodResident100&&!a.userData.insideBusiness).map(a=>({a,d:Math.hypot(a.position.x-p.x,a.position.z-p.z),visible:a.visible!==false})).filter(q=>!gameReady||(q.d>72&&(!q.visible||!visibleFromCamera(q.a.position.x,q.a.position.z)))).sort((a,b)=>b.d-a.d)[0]||null;
@@ -29,7 +29,7 @@ function mount(W,N,I,M,C){
   if(!pending.length||attempts>=80){ready=true;if(assignTimer!==null)clearInterval(assignTimer)}
  }
  function clearStep(actor,x,z){
-  const p=actor.person,cur=p.position;const y=W.localAccessSurfaceHeight(x,z);if(!(walkableHeight(y)||onVerifiedShopPavement(x,z,actor.route.shopPaths||[],y))||C.blockedStatic(x,z,.45)||C.blockedLocalStreet(x,z,.50)||C.blocked(x,z,.41,{ignore:p,cars:true,npcs:true}))return false;
+  const p=actor.person,cur=p.position;if(window.LuxEmergencyTraffic118&&!window.LuxEmergencyTraffic118.npcMayMove(W,p,x,z))return false;const y=W.localAccessSurfaceHeight(x,z);if(!(walkableHeight(y)||onVerifiedShopPavement(x,z,actor.route.shopPaths||[],y))||C.blockedStatic(x,z,.45)||C.blockedLocalStreet(x,z,.50)||C.blocked(x,z,.41,{ignore:p,cars:true,npcs:true}))return false;
   const indoors=!!(window.LuxInteriors530?.inside||window.LuxHomes520?.inside),pl=W.player,pc=window.LuxPlayerCar840;
   if(!indoors&&pl.visible!==false&&!pc?.driving){const d=Math.hypot(x-pl.position.x,z-pl.position.z),old=Math.hypot(cur.x-pl.position.x,cur.z-pl.position.z);if(d<.82&&d<=old+.00001)return false}
   if(pc?.car?.visible!==false&&pc?.car){const c=pc.car,api=window.LuxPlayerCollision860;if(api?.clearance){const next=api.clearance(x,z,c,.45),before=api.clearance(cur.x,cur.z,c,.45);if(next<0&&next<=before+EPS)return false}else if(Math.hypot(x-c.position.x,z-c.position.z)<2.7)return false}

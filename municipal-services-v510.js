@@ -1,5 +1,5 @@
 import {municipalServiceLoop} from './municipal-route-v11518.js';
-import {allowedFraction,canOccupyPlayerSpace,approachBlocked} from './traffic-safety-v11573.js';
+import {allowedFraction,canOccupyPlayerSpace,approachBlocked} from './traffic-safety-v11573.js?b=20261227v118';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';let q=setInterval(()=>{if(!window.LuxWorld||!window.LuxLife||!window.LuxCollision500)return;clearInterval(q);const W=LuxWorld,S=W.scene,C=LuxCollision500,M=(c,r=.5,m=.18)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),A=(g,m,x,y,z,p)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o},g=new T.Group();A(new T.BoxGeometry(2.5,2.05,5.6),M(0x3f7f57),0,1.25,0,g);A(new T.BoxGeometry(2.3,1.05,1.8),M(0x4d6f78,.1,.22),0,2.0,-1.65,g);A(new T.BoxGeometry(2.3,1.45,2.5),M(0x536a54,.55,.12),0,1.55,1.55,g);for(let sx of[-1,1])for(let z of[-1.75,1.75]){let w=A(new T.CylinderGeometry(.4,.4,.24,18),M(0x111111,.72,.03),sx*1.25,.42,z,g);w.rotation.z=Math.PI/2}g.position.set(125,0,-310);g.visible=false;g.userData={garbage510:true,halfW:1.25,r:3};S.add(g);W.cars.push(g);let day=-1,state='idle',route=[],idx=0,hold=0;function start(){
  route=municipalServiceLoop(window.LuxRoadNetwork1200?.trafficRoutes);
  if(route.length<3)return false;

@@ -50,7 +50,7 @@ function init(W,P,L,D){
    accessory(p,i);p.userData.dailyActivity880=ph;p.userData.safePed860=true;
    let bag=p.userData.lifeBag880,cup=p.userData.lifeCup880;if(bag)bag.visible=ph==='shopping';if(cup)cup.visible=ph==='lunch'||ph==='leisure';
    if(ph==='home'){p.visible=false;p.userData.insideHome880=true;return}
-   p.userData.insideHome880=false;p.visible=true;
+   p.userData.insideHome880=false;if(p.visible===false)p.visible=window.LuxEmergencyTraffic118?.npcMayAppear(W,p.position.x,p.position.z)??true;
    let t=targetFor(p,i,ph),pick=closestRoute(t),route;
    if(ph==='commute'||ph==='commuteHome')route=pick.route;
    else route=localLoop(pick.route,pick.index,ph==='work'?6:ph==='shopping'?5:7);
