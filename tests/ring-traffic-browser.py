@@ -171,13 +171,13 @@ def run(browser,mobile,old):
   let min=Infinity,hit=false;
   for(let i=0;i<500;i++){__busTestTick(.02);min=Math.min(min,Math.hypot(W.player.position.x-b.position.x,W.player.position.z-b.position.z));if(LuxRoadSafety73.containsPoint(b,W.player.position.x,W.player.position.z,.4))hit=true}
   if(hit)throw Error('Bus drove through player');
-  const stop=A.stops[0];b.position.set(stop.x,.055,stop.z);b.rotation.y=stop.heading+Math.PI;b.userData.currentStop=stop;b.userData.busStopOpen=true;
+  const stopResults=[];for(const stop of A.stops){b.position.set(stop.x,.055,stop.z);b.rotation.y=stop.heading+Math.PI;b.userData.currentStop=stop;b.userData.busStopOpen=true;
   W.player.position.set(stop.platformX,0,stop.platformZ);W.player.visible=true;
-  LuxLife.state.cash=20000;const boarded=LuxTransit800.board();if(!boarded||!LuxTransit800.riding||W.player.visible)throw Error('Bus boarding failed');
+  LuxLife.state.cash=20000;const boarded=LuxTransit800.board();if(!boarded||!LuxTransit800.riding||W.player.visible)throw Error('Bus boarding failed at '+stop.id);
   __busPassengerTick();LuxTransit800.requestExit();b.userData.busStopOpen=false;__busPassengerTick();b.userData.busStopOpen=true;__busPassengerTick();
   const exited=!LuxTransit800.riding&&W.player.visible&&Math.hypot(W.player.position.x-stop.platformX,W.player.position.z-stop.platformZ)<.02;
-  if(!exited)throw Error('Bus exit did not restore platform position');
-  return {min,hit,routePoints:r.length,stops:A.stops.length,boarded,exited}
+  if(!exited)throw Error('Bus exit did not restore platform position at '+stop.id);stopResults.push({id:stop.id,boarded,exited,platformError:Math.hypot(W.player.position.x-stop.platformX,W.player.position.z-stop.platformZ)})}
+  return {min,hit,routePoints:r.length,stops:A.stops.length,boarded:stopResults.every(s=>s.boarded),exited:stopResults.every(s=>s.exited),stopResults}
   }""")
   result['busTraffic']=bt
  assert not problems,problems

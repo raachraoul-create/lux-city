@@ -1,5 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {planStreetFurniture,nightFactor,localPoint} from './street-furniture-plan-v11569.js';
+import {shelterLineInfo,drawShelterPanel} from './shelter-details-v115108.js';
 import {protectedResidentialDrives} from './district-layout-v11539.js?b=20261223v64';
 import {roadProjection} from './road-geometry-v1153.js';
 let n=0;
@@ -38,7 +39,7 @@ function mount(W,R,C,old,V){
   part(p,'led',0,4.735,-1.34,.24,.045,.58,0xffefd0);
   solid(p,0,0,.22,.22);
  }
- const signTextures=new Map();
+ const signTextures=new Map(),shelterInfo=[];
  function stopSign(p){
   let tex=signTextures.get(p.name);if(!tex){
    const c=document.createElement('canvas');c.width=512;c.height=128;
@@ -62,13 +63,19 @@ function mount(W,R,C,old,V){
   part(p,'glass',0,1.40,.89,3.62,1.65,.045,0x9ac4d4);
   for(const u of [-1.78,1.78]){part(p,'glass',u,1.34,.44,.045,1.71,.78,0x9ac4d4);solid(p,u,.44,.045,.39)}
   solid(p,0,.89,1.81,.045);
-  part(p,'body',0,.56,.59,2.38,.11,.44,wood);
-  part(p,'body',0,.89,.79,2.38,.30,.095,wood);
-  for(const u of [-.85,.85])part(p,'body',u,.30,.59,.09,.49,.21,steel);
+  // Original footprint and collision rectangle remain exactly the same.
+  // Five real seat slats and three back slats on steel supports, grounded on the .128m pad.
+  for(let k=0;k<5;k++)part(p,'body',0,.56,.59+(k-2)*.083,2.38,.072,.077,k%2?0xa87848:wood);
+  for(let k=0;k<3;k++)part(p,'body',0,.89+(k-1)*.095,.79,2.38,.085,.075,k%2?0xa87848:wood);
+  for(const u of [-.85,.85]){part(p,'body',u,.325,.59,.095,.394,.21,steel);part(p,'body',u,.139,.59,.23,.022,.28,steel);part(p,'body',u,.532,.59,.11,.045,.41,steel);part(p,'body',u,.775,.815,.075,.49,.055,steel)}
   solid(p,0,.59,1.19,.22);
   part(p,'led',0,2.217,-.35,3.4,.035,.09,0xffead0);
   part(p,'body',1.45,1.48,.67,.40,.65,.055,dark);
-  part(p,'led',1.45,1.48,.62,.33,.56,.025,0xe3eaea);
+  part(p,'body',1.45,1.48,.632,.33,.56,.025,0xe3eaea);
+  for(const u of [-1.77,1.77])for(const v of [-.77,.82])part(p,'body',u,.154,v,.15,.052,.15,steel);
+  part(p,'body',0,2.422,.99,4.06,.062,.10,steel);part(p,'body',0,2.245,.886,3.55,.055,.065,steel);
+  part(p,'body',0,.495,.89,3.62,.052,.06,steel);
+  const info=shelterLineInfo(R,p);if(drawShelterPanel(T,root,p,info))shelterInfo.push(info);
   stopSign(p);
  }
  for(const [kind,entries] of Object.entries(parts)){
@@ -113,5 +120,5 @@ function mount(W,R,C,old,V){
  for(const g of old.shelters)suppress(g);
  W.streetFurnitureBoxes=boxes;C.invalidate();
  update();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.4){elapsed=0;update()}});
- window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
+ window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,shelterInfo,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
 }
