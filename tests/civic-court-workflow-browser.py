@@ -189,6 +189,18 @@ def run(browser,mobile):
   assert not detailResume['blocked'] and detailResume['inside'] is None and .15<dist<=6.1 and abs(detailResume['world'][2]-.47)<.05 and detailResume['identity']==report['identity']['identity'],(oldDetail,detailResume,dist)
   report['legacyLocalDetail']={'old':oldDetail,'resume':detailResume,'distance':dist}
   print(prefix,'old local lamp position resumed safely',detailResume,dist,flush=True)
+ if os.environ.get('LUX_INFILL_SAVES')=='1':
+  page.wait_for_function("!!window.LuxNeighborhoodInfill96?.homes?.length",timeout=65000)
+  oldInfill=page.evaluate("""()=>{const W=LuxWorld,C=LuxCollision500,h=LuxNeighborhoodInfill96.homes[0];W.player.position.set(h.x,0,h.z);W.yaw=.74;const written=LuxCivicSession74.capture(true);return{h:h.id,pose:LuxCivicSession74.read(),written,blocked:C.blockedHouse(h.x,h.z,.43)}}""")
+  assert oldInfill['written'] and oldInfill['blocked'],oldInfill
+  page.locator('#luxMenuToggle').click(timeout=10000);page.locator('#logout').click(no_wait_after=True,timeout=30000)
+  page.wait_for_function("!document.body.classList.contains('game-ready') && !!window.LuxAccounts794",timeout=60000)
+  login('new-'+prefix)
+  infillResume=page.evaluate("""()=>{const W=LuxWorld,C=LuxCollision500,p=W.player.position;return{world:[p.x,p.z,W.yaw],blocked:W.hit(p.x,p.z)||C.blockedLocalStreet(p.x,p.z,.43)||C.blockedHouse(p.x,p.z,.43),inside:LuxInteriors530.inside,identity:LuxOnboarding788.state.identity,pose:LuxCivicSession74.read()}}""")
+  dist=((infillResume['world'][0]-oldInfill['pose']['x'])**2+(infillResume['world'][1]-oldInfill['pose']['z'])**2)**.5
+  assert not infillResume['blocked'] and infillResume['inside'] is None and .15<dist<=6.1 and abs(infillResume['world'][2]-.74)<.05 and infillResume['identity']==report['identity']['identity'],(oldInfill,infillResume,dist)
+  report['legacyInfill']={'old':oldInfill,'resume':infillResume,'distance':dist}
+  print(prefix,'old open-lawn pose under new infill house resumed safely',infillResume,dist,flush=True)
  if os.environ.get('LUX_CIVIC_COMBINED')=='1':
   page.wait_for_function("!!window.LuxHomeInterior800&&!!window.LuxHomeMaster900&&!!window.LuxHomeAccess840",timeout=30000)
   homeDoor=page.evaluate("""()=>{let p=LuxHomeAccess840.resolve(),W=LuxWorld;if(!p)throw Error('Missing starter home portal');W.player.position.set(p.x,0,p.z);LuxHomeAccess840.enter();return p}""")
