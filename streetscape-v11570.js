@@ -6,6 +6,7 @@ import {roadProjection} from './road-geometry-v1153.js';
 import {canopyGeometry,canopyMaterial} from './street-canopy-v11577.js';
 import {cutNeighborhoodKerbs} from './neighborhood-access-plan-v11594.js';
 import {cutServiceKerbs} from './emergency-access-plan-v115115.js';
+import {repairStreetPlantAccess128} from './street-access-plan-v115128.js';
 import {roadArcCache126,kerbSpanUV126,kerbFoot126} from './street-finish-v115126.js';
 let tries=0;
 const timer=setInterval(()=>{
@@ -28,7 +29,9 @@ function mount(W,R,D,F,C){
    doors.some(d=>Number.isFinite(d.x)&&Math.hypot(x-d.x,z-d.z)<2.7+r)||
    other.some(g=>Math.hypot(g.position.x-x,g.position.z-z)<1.45+r);
  const margins=planStreetMargins(R,drives,F.plan.shelters,(x,z,r)=>C.blockedStatic(x,z,r));
- const plants=planStreetPlants(R,{shelters:F.plan.shelters,lamps:F.plan.lamps,blocked});
+ const plantOptions={shelters:F.plan.shelters,lamps:F.plan.lamps,blocked};
+ const access128=repairStreetPlantAccess128(R,planStreetPlants(R,plantOptions),D.paths||[],plantOptions);
+ const plants=access128.plants;
  if(!plants.length)return;
  const stone=new T.MeshStandardMaterial({color:0xe4ded2,map:W.roadKerbTexture||null,roughness:.92});
  const arc=roadArcCache126(R.roadPaths);
@@ -151,5 +154,5 @@ function mount(W,R,D,F,C){
   emergencyCutReport={changed:result.changed.length,affectedChunks:affected.size,remaining:margins.curbs.length};if(window.LuxStreetscape11570)window.LuxStreetscape11570.batches=root.children.length;updateVisibility();return emergencyCutReport;
  }
  updateVisibility();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.28){elapsed=0;updateVisibility()}});
- window.LuxStreetscape11570={version:'11.5.77',root,margins,plants,boxes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings,applyServiceCrossings115};
+ window.LuxStreetscape11570={version:'11.5.128',root,margins,plants,boxes,access128:access128.changes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings,applyServiceCrossings115};
 }
