@@ -9,6 +9,7 @@ import {generateDistrictLayout,streetFacingFacade} from './district-layout-v1153
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 import {planDistrictGardens,planDistrictPlazas} from './district-gardens-v11566.js?b=20261224v66';
 import {planDistrictBlocks,planDistrictWalkLinks,groundRecess,podiumTerrace} from './district-blocks-v11568.js';
+import {districtPlinthFinish127,districtGroundPlan127} from './district-ground-finish-v115127.js';
 let tries=0,readyDeadline=0;
 // All static obstacle producers have finished before reserving new city lots.
 // This is an asynchronous barrier; the game itself, controls, login and traffic
@@ -200,7 +201,7 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
    insert(true,w,d);insert(false,d,w);
   }
  }
- const fronts=[],guardLots=[];
+ const fronts=[],guardLots=[],groundPlans=[];
  for(const b of lots){
   const g=group(b),i=b.style%colors.length,x=b.x,z=b.z,w=b.w,d=b.d,h=b.h;
   const base=colors[i],trim=accent[i],roof=rooftop[i],tower=b.zone==='tower';
@@ -208,7 +209,7 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   // Margins remain navigable. A kerb collar never extends onto the existing walkway.
   g.base.push([x,.032,z,w+1,.05,d+1,b.zone==='edge'?'#9b9b84':'#a9a49a']);
   const front=streetFacingFacade(b,R.roadPaths);
-  const recessed=groundRecess(b,front,plinth,trim);g.body.push(...recessed.body);
+  const groundFinish=districtPlinthFinish127(i),recessed=groundRecess(b,front,plinth,groundFinish.color);g.body.push(...recessed.body.map(q=>[...q,groundFinish.masonry]));
   const residenceFront=front||streetFacingFacade({...b,zone:"block"},R.roadPaths)||{alongX:true,side:1};
   if(front){shopfront(g,b,front,plinth,i,recessed.depth);fronts.push({lot:b,front});}
   else if(b.zone!=='tower'){
@@ -230,12 +231,13 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
     }
    }
   }
-  for(const side of [-1,1]){
+  if(b.zone==='edge')for(const side of [-1,1]){
    if(front?.alongX&&front.side===side||b.zone==='edge'&&residenceFront.alongX&&residenceFront.side===side)continue;
    const ww=b.zone==='edge'?Math.min(1.40,w*.18):w*.22,wh=b.zone==='edge'?1.12:1.6;
    g.faces.push([x-w*.25,1.28,z+side*(d/2+.015),ww,wh,.04,glass[i]]);
    g.faces.push([x+w*.21,1.28,z+side*(d/2+.015),ww,wh,.04,glass[i]]);
   }
+  const ground= districtGroundPlan127(b,front,residenceFront,i);if(ground.windows.length){g.body.push(...ground.body);g.faces.push(...ground.faces);groundPlans.push({lot:b,front,residenceFront,windows:ground.windows,body:ground.body.length,faces:ground.faces.length})}
   if(b.zone==='edge'){
    for(const sides of [-1,1]){
     if(!residenceFront.alongX&&residenceFront.side===sides)continue;
@@ -327,5 +329,5 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
   const h=Number(window.LuxLife?.state?.hour);if(h===last||!Number.isFinite(h))return;last=h;
   reflect.emissiveIntensity=h>=19||h<6?.46:h>=17||h<8?.18:.028;
  });
- window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.79',elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:GLAZING_SIZE/2,glazingAtlasTexels:GLAZING_SIZE,glazingVariants:4,curtainTexels:curtainTile.image.width,curtainLightingVersion:'11.5.110',get curtainNight(){return towerMaterial.userData.luxCurtainNight.value},masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
+ window.LuxDistrict11539={node, lots, batches:node.children.length,shopfronts:fronts.length,guardLots,paths,architectureVersion:'11.5.79',groundFinishVersion:'11.5.127',groundPlans,elevations:{balconies:balconyCount,dormers:dormerCount},streets,walkLinks,gardenCount:gardens.length,gardens,plazas,finish:{anisotropy,glassTexels:GLAZING_SIZE/2,glazingAtlasTexels:GLAZING_SIZE,glazingVariants:4,curtainTexels:curtainTile.image.width,curtainLightingVersion:'11.5.110',get curtainNight(){return towerMaterial.userData.luxCurtainNight.value},masonryTexels:masonryTile.image.width,get masonrySource(){return masonryTile.userData.source},sharedForecourt:!!W.roadWalkTexture},stableStatic,towerCount:lots.filter(b=>b.zone==='tower').length,infillCount:lots.filter(b=>b.infill).length,roofCount:[...chunks.values()].reduce((n,c)=>n+c.roofs.length,0)-dormerCount};
 }
