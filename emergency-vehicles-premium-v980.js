@@ -15,7 +15,7 @@ function init(W,E){
   const P=(c,r=.20,m=.42,extra={})=>new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:.68,clearcoatRoughness:.14,...extra});
   const A=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;p.add(o);return o};
   const dark=P(0x171c20,.24,.56),metal=P(0xaeb5b9,.17,.70),rubber=M(0x101214,.84,.01),white=P(0xf0f1ef,.18,.28);
-  const blue=P(0x197dea,.10,.08,{emissive:0x1688ff,emissiveIntensity:.15});
+  const blue=P(0x197dea,.10,.08,{emissive:0x1688ff,emissiveIntensity:.10});
   const red=P(0xc32832,.15,.12,{emissive:0xff2430,emissiveIntensity:.08});
   const amber=P(0xe38a24,.16,.10,{emissive:0xff9b31,emissiveIntensity:.08});
   const glass=P(0x52798a,.07,.16,{transparent:true,opacity:mobile?.80:.69,transmission:mobile?0:.10});
@@ -73,6 +73,7 @@ function init(W,E){
     }
     plate(g,-2.36,'LC P112');plate(g,2.36,'LC P112');
     g.userData.blue=[...g.children].filter(o=>o.material===blue);
+    const dedicated=blue.clone();dedicated.emissive.setHex(0x0755ff);for(const lens of g.userData.blue)lens.material=dedicated;f.v.userData.blueLights117=g.userData.blue;
     active.push({f,g,type:'police',blue:g.userData.blue});
   }
 
@@ -102,6 +103,7 @@ function init(W,E){
     const rear=A(new T.PlaneGeometry(1.22,.50),new T.MeshBasicMaterial({map:labelTexture('112','#ffffff','#bd2430'),side:T.DoubleSide}),0,1.50,2.91,g);rear.rotation.y=Math.PI;
     plate(g,-2.70,'LC R112');plate(g,2.92,'LC R112');
     g.userData.blue=[...g.children].filter(o=>o.material===blue);
+    const dedicated=blue.clone();dedicated.emissive.setHex(0x0755ff);for(const lens of g.userData.blue)lens.material=dedicated;f.v.userData.blueLights117=g.userData.blue;
     active.push({f,g,type:'rescue',blue:g.userData.blue});
   }
 
@@ -133,13 +135,6 @@ function init(W,E){
   staticPolice(86.4,-203.0);
   staticAmbulance(-218.0,-72.5);
 
-  W.registerTick?.(()=>{
-    const blink=Math.floor(Date.now()/170)%2===0;
-    for(const a of active){
-      const out=a.f.state!=='base';
-      for(const b of a.blue){b.visible=true;b.material.emissiveIntensity=out?(blink?2.8:.18):.12}
-    }
-  });
 
   window.LuxEmergencyVehicles980={version:'9.8.0',root,active};
 }

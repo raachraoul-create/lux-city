@@ -1,7 +1,7 @@
 (()=>{let q=setInterval(()=>{if(!window.LuxWorld)return;clearInterval(q);init()},180);
 function init(){
  const W=window.LuxWorld,AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- let ctx,master,noise,unlocked=false,muted=false,opening=false,stepT=0,last={x:W.player.position.x,z:W.player.position.z},eng1,eng2,engG,roadSrc,roadFilter,roadG,ambSrc,ambFilter,ambG,rainFilter,rainG,revT=0,pageAway=false,nextMixAt=0;
+ let ctx,master,noise,unlocked=false,muted=false,opening=false,stepT=0,last={x:W.player.position.x,z:W.player.position.z},eng1,eng2,engG,roadSrc,roadFilter,roadG,ambSrc,ambFilter,ambG,rainFilter,rainG,revT=0,pageAway=false,nextMixAt=0,siren,sirenG,sirenJob=null,sirenTarget=0,sirenFrequency=0;
  const lastTargets=new WeakMap(),mixInterval=.08;
  const compactSound=matchMedia('(orientation:landscape) and (max-height:520px) and (any-pointer:coarse)');
  let btn=document.createElement('button');btn.id='sound840';btn.type='button';btn.style='padding:8px;border-radius:9px;min-height:44px;pointer-events:auto';(document.getElementById('hud')||document.body).appendChild(btn);
@@ -14,10 +14,13 @@ function init(){
    roadSrc=ctx.createBufferSource();roadSrc.buffer=noise;roadSrc.loop=true;roadFilter=ctx.createBiquadFilter();roadFilter.type='bandpass';roadFilter.frequency.value=850;roadG=ctx.createGain();roadG.gain.value=.0001;roadSrc.connect(roadFilter);roadFilter.connect(roadG);roadG.connect(master);roadSrc.start();
    ambSrc=ctx.createBufferSource();ambSrc.buffer=noise;ambSrc.loop=true;ambFilter=ctx.createBiquadFilter();ambFilter.type='lowpass';ambFilter.frequency.value=420;ambG=ctx.createGain();ambG.gain.value=.006;ambSrc.connect(ambFilter);ambFilter.connect(ambG);ambG.connect(master);ambSrc.start();
    // Reuse the precomputed buffer at a different offset; no new work per frame.
-   const rainSrc=ctx.createBufferSource();rainSrc.buffer=noise;rainSrc.loop=true;rainFilter=ctx.createBiquadFilter();rainFilter.type='bandpass';rainFilter.frequency.value=1850;rainFilter.Q.value=.55;rainG=ctx.createGain();rainG.gain.value=0;rainSrc.connect(rainFilter);rainFilter.connect(rainG);rainG.connect(master);rainSrc.start(0,.71)
+   const rainSrc=ctx.createBufferSource();rainSrc.buffer=noise;rainSrc.loop=true;rainFilter=ctx.createBiquadFilter();rainFilter.type='bandpass';rainFilter.frequency.value=1850;rainFilter.Q.value=.55;rainG=ctx.createGain();rainG.gain.value=0;rainSrc.connect(rainFilter);rainFilter.connect(rainG);rainG.connect(master);rainSrc.start(0,.71);
+   // Original non-musical synthetic vehicle warning sound, same user-unlocked context.
+   siren=ctx.createOscillator();siren.type='triangle';siren.frequency.value=570;sirenG=ctx.createGain();sirenG.gain.value=0;siren.connect(sirenG);sirenG.connect(master);siren.start()
  }try{await ctx.resume()}catch{}unlocked=ctx.state==='running';if(unlocked){muted=false;title();mix();tone(490,.12,.014,'sine',615)}}
  function title(){const on=unlocked&&!muted&&ctx?.state==='running';btn.textContent=compactSound.matches?(on?'Ton aus':'Ton an'):(on?'🔊 STADTTON AUS':'🔈 STADTTON STARTEN');btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',on?'Stadtton ausschalten':'Stadtton einschalten')}
  title();compactSound.addEventListener?.('change',title);
+ function silenceSiren(now){if(!sirenG)return;sirenG.gain.cancelScheduledValues?.(now);sirenG.gain.setValueAtTime(0,now);lastTargets.delete(sirenG.gain);sirenTarget=0;sirenJob=null;}
  function mix(){
    if(!master)return;
    const now=ctx.currentTime;
@@ -26,6 +29,7 @@ function init(){
      // A page may be frozen immediately after pagehide. Do not rely on a future frame.
      master.gain.setValueAtTime(0,now);
    }else master.gain.setTargetAtTime(muted?0:.32,now,.028);
+   if(quiet())silenceSiren(now);
    nextMixAt=0;
  }
  function target(param,value,now,transition){
@@ -49,7 +53,7 @@ function init(){
    const pc=window.LuxPlayerCar840||window.LuxPlayerCar750||window.LuxPlayerCar710,p=W.player.position;
    const d=Math.hypot(p.x-last.x,p.z-last.z),sp=d/Math.max(dt,.001);
    last.x=p.x;last.z=p.z;
-   if(quiet()||ctx.state!=='running'){stepT=revT=0;return;}
+   if(quiet()||ctx.state!=='running'){stepT=revT=0;if(sirenG&&sirenTarget)silenceSiren(ctx.currentTime);return;}
    const inside=!!(window.LuxHomes520?.inside||window.LuxInteriors530?.inside||window.LuxInteriors520?.inside);
    if(!pc?.driving&&sp>.45&&d<2){stepT+=dt;if(stepT>.34){stepT=0;foot(inside)}}else stepT=0;
    if(pc?.driving&&pc.speed<-.35&&pc.vehicleType==='van'){
@@ -62,6 +66,9 @@ function init(){
    const isRain=(window.LuxWeather770||window.LuxWeather560||window.LuxWeather470)?.state==='rain';
    const hour=window.LuxLife?.state?.hour??12,night=hour<6||hour>=22;
    const concert=!!window.LuxConcert11521?.playing;
+   let closest=null,closestDistance=Infinity;
+   for(const f of Object.values(window.LuxEmergency501?.fleet||{})){if(f.state!=='out'||!f.mission?.active||f.v.visible===false)continue;const d=Math.hypot(p.x-f.v.position.x,p.z-f.v.position.z);if(d<closestDistance){closest=f;closestDistance=d;}}
+   if(sirenG){if(closest&&closestDistance<75){sirenJob=closest.job;sirenTarget=.053*Math.pow(Math.max(0,1-closestDistance/75),1.6)*(inside?.24:1)*(concert?.35:1);sirenFrequency=620+110*Math.sin(now*Math.PI*1.6);target(siren.frequency,sirenFrequency,now,.08);target(sirenG.gain,sirenTarget,now,.08);}else if(sirenTarget||sirenJob)silenceSiren(now);}
    const driving=!!pc?.driving,s=driving?Math.min(70,Math.abs(Number(pc.speed)||0)):0;
    let engine=.0001,f1=70,f2=140;
    if(driving&&!concert){
@@ -82,5 +89,5 @@ function init(){
    target(rainFilter.frequency,inside?1040:1850,now,.18);
    target(rainG.gain,rain,now,concert?.035:.14);
  });
- window.LuxAudio520=window.LuxAudio530=window.LuxAudio540=window.LuxAudio550=window.LuxAudio560=window.LuxAudio570=window.LuxAudio680=window.LuxAudio710=window.LuxAudio840={unlock,horn,aiHorn,door,warningBeep,bell,impact,get active(){return unlocked&&!muted&&ctx?.state==='running'}}
+ window.LuxAudio520=window.LuxAudio530=window.LuxAudio540=window.LuxAudio550=window.LuxAudio560=window.LuxAudio570=window.LuxAudio680=window.LuxAudio710=window.LuxAudio840={unlock,horn,aiHorn,door,warningBeep,bell,impact,get emergencySiren117(){return{job:sirenJob,target:sirenTarget,gain:sirenG?.gain.value??0,frequency:sirenFrequency,context:ctx?.state||'not-created',quiet:quiet()}},get active(){return unlocked&&!muted&&ctx?.state==='running'}}
 }})();

@@ -20,7 +20,7 @@ function init(W){
   }
 
   const asphalt=new T.MeshStandardMaterial({map:asphaltTexture(),color:0xffffff,roughness:.88,metalness:.015});
-  const concrete=M(0xa4a39e,.92),curb=M(0xd0ccc2,.9),white=M(0xf0ede4,.72),yellow=M(0xe8c94f,.68),red=M(0xb51f2e,.45,.18),deep=M(0x741923,.48,.20),dark=M(0x1f2529,.34,.44),metal=M(0x60686c,.30,.58),glass=new T.MeshPhysicalMaterial({color:0x6f9bae,roughness:.08,metalness:.08,transparent:true,opacity:.74}),blue=M(0x197ae8,.18,.12,0x1786ff,2.2),warm=M(0xffe5b5,.28,.06,0xffc76a,1.2);
+  const concrete=M(0xa4a39e,.92),curb=M(0xd0ccc2,.9),white=M(0xf0ede4,.72),yellow=M(0xe8c94f,.68),red=M(0xb51f2e,.45,.18),deep=M(0x741923,.48,.20),dark=M(0x1f2529,.34,.44),metal=M(0x60686c,.30,.58),glass=new T.MeshPhysicalMaterial({color:0x6f9bae,roughness:.08,metalness:.08,transparent:true,opacity:.74}),blue=M(0x197ae8,.18,.12,0x1786ff,.10),warm=M(0xffe5b5,.28,.06,0xffc76a,1.2);
 
   // Rebuild the fire-station forecourt as a clean, connected emergency-vehicle route.
   const apron=A(new T.BoxGeometry(27,.11,14.5),concrete,F.x,.06,F.z+23.2);apron.userData.firePremiumApron=true;
@@ -110,8 +110,8 @@ function init(W){
     // mirrors
     for(const sx of[-1,1]){A(new T.BoxGeometry(.16,.16,.34),dark,sx*1.35,1.66,-2.15,g);A(new T.BoxGeometry(.11,.10,.28),glass,sx*1.43,1.66,-2.15,g)}
     // blue light bar and scene lights
-    A(new T.BoxGeometry(1.55,.16,.30),blue,0,2.33,-1.46,g);
-    for(const x of[-.78,.78])A(new T.BoxGeometry(.30,.18,.12),blue,x,2.23,1.62,g);
+    const vehicleBlue=blue.clone();vehicleBlue.emissive.setHex(0x0755ff);const lenses=[A(new T.BoxGeometry(1.55,.16,.30),vehicleBlue,0,2.33,-1.46,g)];
+    for(const x of[-.78,.78])lenses.push(A(new T.BoxGeometry(.30,.18,.12),vehicleBlue,x,2.23,1.62,g));parent.userData.fireLights117=lenses;
     for(const x of[-.72,.72])A(new T.BoxGeometry(.42,.17,.09),warm,x,1.38,-2.88,g);
     addLabel(g,'112',0,1.25,2.96,1.15,.44);
     addLabel(g,'FEUERWEHR',0,1.55,-2.91,1.75,.36);
