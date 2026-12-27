@@ -1,6 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {planStreetFurniture,nightFactor,localPoint} from './street-furniture-plan-v11569.js';
 import {shelterLineInfo,drawShelterPanel} from './shelter-details-v115108.js';
+import {mountShelterAtlas} from './shelter-sign-atlas-v115120.js';
 import {protectedResidentialDrives} from './district-layout-v11539.js?b=20261223v64';
 import {roadProjection} from './road-geometry-v1153.js';
 let n=0;
@@ -39,7 +40,7 @@ function mount(W,R,C,old,V){
   part(p,'led',0,4.735,-1.34,.24,.045,.58,0xffefd0);
   solid(p,0,0,.22,.22);
  }
- const signTextures=new Map(),shelterInfo=[];
+ const signTextures=new Map(),shelterInfo=[],signRows=[];let shelterAtlas120=null;
  function stopSign(p){
   let tex=signTextures.get(p.name);if(!tex){
    const c=document.createElement('canvas');c.width=512;c.height=128;
@@ -75,9 +76,16 @@ function mount(W,R,C,old,V){
   for(const u of [-1.77,1.77])for(const v of [-.77,.82])part(p,'body',u,.154,v,.15,.052,.15,steel);
   part(p,'body',0,2.422,.99,4.06,.062,.10,steel);part(p,'body',0,2.245,.886,3.55,.055,.065,steel);
   part(p,'body',0,.495,.89,3.62,.052,.06,steel);
-  const info=shelterLineInfo(R,p);if(drawShelterPanel(T,root,p,info))shelterInfo.push(info);
-  stopSign(p);
+  // Slim safety markings fitted within the existing glazing collision volume;
+  // they use the existing body instance batch, no new draw or walk obstruction.
+  for(const yy of[1.23,1.30]){for(let k=0;k<16;k++)part(p,'body',-1.68+k*.224,yy,.862,.105,.034,.009,0xc0cfd1);for(const u of[-1.755,1.755])for(let k=0;k<4;k++)part(p,'body',u,yy,.16+k*.18,.009,.034,.085,0xc0cfd1);}
+  // Real roof-edge trim seated on the existing canopy, no protruding hardware.
+  for(const u of[-1.89,1.89])part(p,'body',u,2.414,0,.065,.044,1.91,0x899da4);
+  const info=shelterLineInfo(R,p);if(info)signRows.push({p,info});else stopSign(p);
  }
+ try{shelterAtlas120=mountShelterAtlas(T,root,signRows);}catch(e){console.warn('Shelter atlas unavailable; original panel fallback',e);}
+ for(const row of signRows){if(shelterAtlas120)shelterInfo.push(row.info);else{if(drawShelterPanel(T,root,row.p,row.info))shelterInfo.push(row.info);stopSign(row.p);}}
+
  for(const [kind,entries] of Object.entries(parts)){
   if(!entries.length)continue;
   const mesh=new T.InstancedMesh(kind==='pole'?cylinder:box,kind==='glass'?glass:kind==='led'?led:body,entries.length);
@@ -103,7 +111,7 @@ function mount(W,R,C,old,V){
  const active=Array.from({length:mobile?1:2},()=>{const l=new T.PointLight(0xffe0b0,0,14,2);l.castShadow=false;root.add(l);return l});
  function update(){
   const time=window.LuxLife?.state||{},f=nightFactor((+time.hour||0)+(+time.minute||0)/60);
-  led.emissiveIntensity=.08+f*2.15;poolMat.opacity=.46*f;pools.visible=f>.015;
+  led.emissiveIntensity=.08+f*2.15;poolMat.opacity=.46*f;pools.visible=f>.015;shelterAtlas120?.update(f);
   const x=W.player.position.x,z=W.player.position.z;
   const closest=[...plan.lamps,...supplemental].map(p=>({p,d:(p.x-x)**2+(p.z-z)**2})).sort((a,b)=>a.d-b.d).slice(0,active.length);
   active.forEach((l,i)=>{const a=closest[i];if(!a||a.d>48**2){l.intensity=0;return}l.position.set(a.p.headX,4.66,a.p.headZ);l.intensity=24*f});
@@ -120,5 +128,5 @@ function mount(W,R,C,old,V){
  for(const g of old.shelters)suppress(g);
  W.streetFurnitureBoxes=boxes;C.invalidate();
  update();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.4){elapsed=0;update()}});
- window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,shelterInfo,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
+ window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,shelterInfo,shelterAtlas120,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
 }

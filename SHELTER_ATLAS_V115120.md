@@ -1,0 +1,9 @@
+# Lux City 11.5.120 – modernere, zusammengefasste Haltestelleninformation
+
+Die vier bereits tatsächlich vorhandenen Haltestellen der Spiel-Buslinie 1 behalten Standort, Zugangsrampe, Sitzbank, Glasflächen und sämtliche vorhandenen Kollisionsgrenzen. Die Linienpläne verwenden ausschließlich Haltestellennamen und weitere Halte aus der bestehenden Spielroute. Keine erfundenen Fahrpläne, Abfahrtszeiten, neuen Dienste oder Werbeassets.
+
+Ein originaler Canvas-Atlas ersetzt die acht einzelnen Linien-/Namensschildflächen der vier Haltestellen. Die Schildvorder- und Rückseiten orientieren sich korrekt zum Betrachter; die vier Planflächen behalten ihre bisherige Position. Das Hauptschild ist um wenige Zentimeter innerhalb seiner bereits geprüften Grundfläche platziert, damit die Dachkante nicht länger den Text verdeckt. Lesbarer gelber Linienindikator, dunkler Kontrast, neutrale Beschriftung sowie ein übersichtlicher vertikaler Plan mit Hinweis auf die Spiel-Buslinie. Eine sanft hellere Materialfarbe bei Nacht nutzt die vorhandene erschlossene Beleuchtung, keine zusätzlichen Lichtquellen oder blinkende Warnsignale. Bei Canvas-/Atlas-Fehler wird die vorhandene Einzelbeschilderung weiter gebraucht.
+
+Feine sichtbare Glas-Sicherheitsmarkierungen und Dachtrimms bleiben in vorhandener Glas-/Dachgeometrie; sie werden in der bereits vorhandenen Körper-Instanz zusammengefasst, erzeugen keine neuen Drawcalls oder Kollisionen. Die ursprünglichen Fußwege, Rampen, Straßen, Fahrzeuganzahl, Busfahrplanmechanik, Fahrzeug-/Spielerkollisionen, .118 Einsatzverkehr und .119 Fahrzeuge bleiben unverändert. Keine Speicherformatänderung.
+
+Tatsächliche Desktop-Chromium- und simulierte Touch-Prüfung mit synthetischen lokalen Testkonten. Identische Kamerapositionen bei Tag/Nacht, tatsächliche Schild-/Panel-Strahlen, jeder der vier begehbaren Zugänge, Original-Sitzbank-Sperre und Bus-Ein-/Ausstiege. Kein physisches iPhone-FPS- oder echter Multiplayer-Nachweis behauptet.
