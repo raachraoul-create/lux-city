@@ -1,0 +1,7 @@
+# Lux City 11.5.107: echte Auslagen
+
+64 vorhandene Podeste in 32 realen Fensternischen der 16 Mischwohnhäuser bekommen jeweils eine deterministische, original modellierte, neutrale Warenauslage. Fünf Motive: Bücher, gefaltete Textilien, Keramik, Schachteln, dekorative Pflanzen. Das Spiel behauptet keine neuen nutzbaren Geschäfte oder Marken, keine Kaufmechanik und keinen neuen Dienst. Die Produkte stehen auf den vorhandenen Podesten oder sind an tatsächlich vorhandenen Produktteilen befestigt. Scheiben erhalten ausschließlich etwas mehr Transparenz; die Wohnungen und Türen behalten ihr Glas. Ein kleiner warmer emissiver Streifen reagiert auf die bestehende Tageszeit, ohne neue Lichtquelle oder Schattenkosten.
+
+Die eigentlichen Produktfarben werden in vier statischen Materialtypen mit Vertex-Farben je Gebäudegruppe gebündelt. Die Geometrie liegt vollständig in der alten Nische. 64 Podeste, 800 Teile, 31 Produktgruppen, 18.264 Dreiecke und 705 vermiedene Einzelobjekt-Zeichenaufrufe. Kein neuer Kollisionskörper, Speicherfeld, Router oder neue Spielfigur.
+
+`tests/shop-display-v107.cjs` prüft alle deterministischen Varianten und Materialgrenzen. `tests/shop-display-browser.py` nutzt den echten Login mit isolierten Testdaten für .106/.107, exakte A/B-Kamera und geometrische Strahlen, Vergleich von Bewohnerbewegungen sowie Tag/Nacht und Renderzähler auf Desktop und simuliertem Touch. Kein physisches iPhone- oder öffentliches Multiplayer-Testergebnis.
