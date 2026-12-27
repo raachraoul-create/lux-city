@@ -233,7 +233,7 @@ function init(W){
 #include <colorspace_fragment>
 }`});
   const clearTop=new T.Color(0x3679b7),clearHorizon=new T.Color(0xb4d8ec);
-  const sky=new T.Mesh(skyGeo,skyMat);sky.frustumCulled=false;root.add(sky);
+  const sky=new T.Mesh(skyGeo,skyMat);sky.name='LuxLegacySky920';sky.frustumCulled=false;sky.visible=!window.LuxAtmosphere780?.proceduralSky;root.add(sky);
   const fill=new T.HemisphereLight(0xdcefff,0x445640,mobile?.15:.24);S.add(fill);elevations.build();
 
   W.registerTick?.((dt)=>{
@@ -242,6 +242,8 @@ function init(W){
     const lamp=night?1.55:dusk?.62:0;elevations.light(h);elevations.update();
     for(const l of nightLights){if(l?.isLight)l.intensity=lamp}
     windowGlow.color.setHex(night?0xead7b0:dusk?0xa4a8a1:0x8ca9bb);windowGlow.emissiveIntensity=night?.70:dusk?.27:.025;lampBulb.emissiveIntensity=night?1.35:dusk?.65:.16;
+    sky.visible=!window.LuxAtmosphere780?.proceduralSky;
+    if(!sky.visible)return;
     if(h>=20||h<5.5){skyMat.uniforms.top.value.setHex(0x142440);skyMat.uniforms.horizon.value.setHex(0x435f83);skyMat.uniforms.ground.value.setHex(0x243546)}
     else if(h>=18||h<7.5){skyMat.uniforms.top.value.setHex(0x4a6d9d);skyMat.uniforms.horizon.value.setHex(0xd89876);skyMat.uniforms.ground.value.setHex(0x8a8476)}
     else{skyMat.uniforms.top.value.setHex(0x4d8bc5);skyMat.uniforms.horizon.value.setHex(0xc3dce9);skyMat.uniforms.ground.value.setHex(0x93aeb3);
@@ -251,5 +253,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),residentialBank:residential,elevation91:elevations,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),residentialBank:residential,legacySky:sky,elevation91:elevations,version:'9.6.0'};
 }
