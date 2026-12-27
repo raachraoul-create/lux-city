@@ -213,6 +213,18 @@ def run(browser,mobile):
   assert not mixedResume['blocked'] and mixedResume['inside'] is None and .15<dist<=6.1 and abs(mixedResume['world'][2]-.74)<.05 and mixedResume['identity']==report['identity']['identity'],(oldMixed,mixedResume,dist)
   report['legacyMixed']={'old':oldMixed,'resume':mixedResume,'distance':dist}
   print(prefix,'old open-lawn pose under mixed-use building resumed safely',mixedResume,dist,flush=True)
+ if os.environ.get('LUX_SHOP_COURT_SAVES')=='1':
+  page.wait_for_function("!!window.LuxShopCourts105?.boxes?.length",timeout=65000)
+  oldBench=page.evaluate("""()=>{const W=LuxWorld,C=LuxCollision500,b=LuxShopCourts105.boxes.find(q=>q.kind==='bench');W.player.position.set(b.x,0,b.z);W.yaw=.71;const wrote=LuxCivicSession74.capture(true);return{b,pose:LuxCivicSession74.read(),wrote,blocked:C.blockedLocalStreet(b.x,b.z,.43)}}""")
+  assert oldBench['wrote'] and oldBench['blocked'],oldBench
+  page.locator('#luxMenuToggle').click(timeout=10000);page.locator('#logout').click(no_wait_after=True,timeout=30000)
+  page.wait_for_function("!document.body.classList.contains('game-ready') && !!window.LuxAccounts794",timeout=60000)
+  login('new-'+prefix)
+  benchResume=page.evaluate("""()=>{const W=LuxWorld,C=LuxCollision500,p=W.player.position;return{world:[p.x,p.z,W.yaw],blocked:W.hit(p.x,p.z)||C.blockedLocalStreet(p.x,p.z,.43),inside:LuxInteriors530.inside,identity:LuxOnboarding788.state.identity,pose:LuxCivicSession74.read(),courtReady:LuxShopCourts105?.ready,boxes:LuxShopCourts105?.boxes?.length}}""")
+  dist=((benchResume['world'][0]-oldBench['pose']['x'])**2+(benchResume['world'][1]-oldBench['pose']['z'])**2)**.5
+  assert benchResume['courtReady'] and benchResume['boxes']==16 and not benchResume['blocked'] and benchResume['inside'] is None and .15<dist<=6.1 and abs(benchResume['world'][2]-.71)<.05 and benchResume['identity']==report['identity']['identity'],(oldBench,benchResume,dist)
+  report['legacyShopBench']={'old':oldBench,'resume':benchResume,'distance':dist}
+  print(prefix,'old shop court bench position resumed safely',benchResume,dist,flush=True)
  if os.environ.get('LUX_ROAD_SURFACE_SAVES')=='1':
   page.wait_for_function("!!window.LuxRoadWear870?.features?.length",timeout=65000)
   coverPose=page.evaluate("""()=>{const W=LuxWorld,C=LuxCollision500,f=LuxRoadWear870.features.find(q=>q.local&&q.kind==='cover');W.player.position.set(f.x,0,f.z);W.yaw=.59;const written=LuxCivicSession74.capture(true);return{f:f.id,pose:LuxCivicSession74.read(),written,blocked:C.blockedStatic(f.x,f.z,.43)}}""")
