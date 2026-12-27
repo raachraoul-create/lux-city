@@ -1,0 +1,9 @@
+# Lux City 11.5.119 – originaler Polizeiwagen und Rettungswagen
+
+Rein visuelle Überarbeitung der bereits vorhandenen beiden Einsatzfahrzeugtypen und ihrer Reservefahrzeuge. Die neuen markenfreien, selbst erzeugten Low-Poly-Modelle bestehen aus geschlossenen abgerundeten Querschnitten, ausgesparten Radkästen, geneigter dunkler Verglasung, klar getrennten Front-/Heckleuchten, metallischen Felgen, Türfugen, neutraler Beschriftung sowie modellierten Front- und Heckdetails. Die bereits vorhandene originale statische Stadtreflexion wird wiederverwendet; keine externen neuen Bilder, Marken, zusätzlichen Lichtquellen oder dynamische Spiegelprobe.
+
+Die sichtbaren aktiven Modellausmaße bleiben innerhalb der bisherigen sichtbaren Fahrzeuggrenzen (kleine Bodentoleranz nur durch gerundete Reifen). Die statischen Reservefahrzeuge passen mit ihrer gesamten sichtbaren horizontalen Geometrie in die unveränderten ursprünglichen Kollisionskreise. Identische vorhandene Fahrzeug-Roots, Positionen, Fahrzeugdaten, Einsatzmissionen und Rückfahrten; keine Änderung an .118 Verkehr, .117 Signalzeit/Sirene, Fahrzeug- oder Spielerphysik, Straßen, Gebäuden, Wirtschaftssystem oder Spielständen.
+
+Vier Fahrzeugmodelle teilen die statischen Materialflächen/Geometrie der beiden Typen; die aktiven und Reserve-Blaulichter haben unabhängige Materialien, keine zusätzlichen Szenenlichter. Die tatsächlichen vorhandenen Warnleuchten behalten Anzahl und Verhalten. Front-/Heckleuchten sind modellierte visuelle Linsen, kein neuer Scheinwerferdienst.
+
+Automatisierte lokale Prüfung über tatsächlichen Spieleinstieg mit synthetischen Testkonten, Desktop-Chromium und simuliertes Touch. Vergleichsbilder zeigen tatsächlich die vorhandene Straße in einer reversiblen lokalen Testpose und die ursprünglichen Stationen. Eine reine Testpose wird nie in die produktive Bewegung übernommen. Keine Aussage zu physischer Handy-Bildrate, realem Multiplayer oder fotorealistischer AAA-Qualität.

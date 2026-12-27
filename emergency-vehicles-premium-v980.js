@@ -1,4 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {buildFleetBody} from './emergency-fleet-visual-v115119.js';
+import {cityCarReflection,paintFinish} from './vehicle-finish-v11575.js';
 
 let wait=setInterval(()=>{
   const W=window.LuxWorld,E=window.LuxEmergency501;
@@ -44,91 +46,29 @@ function init(W,E){
   }
 
   const active=[];
-
-  function policeVisual(f){
-    const v=f.v;hideLegacy(v);
-    const g=new T.Group();g.name='PolicePremium980';v.add(g);
-    const navy=P(0x234d79,.17,.36),silver=P(0xc7cbcc,.20,.35);
-    A(new T.BoxGeometry(2.06,.72,4.58),navy,0,.68,0,g);
-    A(new T.BoxGeometry(1.78,.66,2.05),silver,0,1.25,-.22,g);
-    A(new T.BoxGeometry(1.56,.46,.08),glass,0,1.40,-1.29,g);
-    A(new T.BoxGeometry(1.56,.43,.08),glass,0,1.36,.82,g);
-    for(const sx of[-1,1]){
-      A(new T.BoxGeometry(.07,.50,1.42),glass,sx*.89,1.34,-.20,g);
-      A(new T.BoxGeometry(.055,.18,3.62),silver,sx*1.04,.82,.03,g);
-      A(new T.BoxGeometry(.21,.12,.32),dark,sx*1.12,1.25,-.92,g);
-    }
-    for(const sx of[-1,1])for(const z of[-1.45,1.45])wheel(g,sx*1.05,z,.35);
-    A(new T.BoxGeometry(1.40,.15,.28),blue,0,1.75,-.05,g);
-    for(const x of[-.58,.58]){
-      A(new T.BoxGeometry(.42,.13,.08),head,x,.69,-2.32,g);
-      A(new T.BoxGeometry(.38,.13,.08),tail,x,.68,2.32,g);
-    }
-    A(new T.BoxGeometry(1.02,.22,.09),dark,0,.53,-2.34,g);
-    A(new T.BoxGeometry(1.05,.18,.09),dark,0,.52,2.34,g);
-    const sideTex=labelTexture('POLICE','#f3f4f1','#1d4e7a','#1d4e7a');
-    for(const sx of[-1,1]){
-      const p=A(new T.PlaneGeometry(1.42,.40),new T.MeshBasicMaterial({map:sideTex,side:T.DoubleSide}),sx*1.075,1.02,.15,g);
-      p.rotation.y=sx>0?-Math.PI/2:Math.PI/2;
-    }
-    plate(g,-2.36,'LC P112');plate(g,2.36,'LC P112');
-    g.userData.blue=[...g.children].filter(o=>o.material===blue);
-    const dedicated=blue.clone();dedicated.emissive.setHex(0x0755ff);for(const lens of g.userData.blue)lens.material=dedicated;f.v.userData.blueLights117=g.userData.blue;
-    active.push({f,g,type:'police',blue:g.userData.blue});
+  const navy=P(0x234d79,.18,.38),silver=P(0xc7cbcc,.22,.42),gunmetal=P(0x515e67,.27,.54),navyBlack=M(0x202c32,.48,.22);
+  const env=cityCarReflection();
+  for(const p of [navy,white,silver])paintFinish(p,100);
+  const tinted=P(0x243b49,.13,.16,{envMap:env,envMapIntensity:1.04,clearcoat:.65,clearcoatRoughness:.14});
+  for(const m of [metal,gunmetal,head,tail]){m.envMap=env;m.envMapIntensity=.66;}
+  const mats={navy,silver,gunmetal,navyBlack,white,red,amber,glass:tinted,head,tail,blue,metal,rubber};
+  // Shared original geometry/material batches; the four warning-light materials
+  // remain independent. Models retain the existing fleet roots and colliders.
+  const templates=new Map();
+  function model(kind,independent){
+    let record=templates.get(kind);if(!record){const source=buildFleetBody(T,kind,mats,labelTexture),ids=source.userData.blue.map(o=>source.children.indexOf(o));delete source.userData.blue;record={source,ids};templates.set(kind,record);}
+    const {source,ids}=record,mesh=source.clone(true);mesh.userData={fleet119:{...source.userData.fleet119}};const lenses=[];
+    for(const i of ids){const o=mesh.children[i];o.material=o.material.clone();o.material.emissiveIntensity=.10;lenses.push(o);}
+    mesh.userData.blue=lenses;return mesh;
   }
-
-  function ambulanceVisual(f){
-    const v=f.v;hideLegacy(v);
-    const g=new T.Group();g.name='AmbulancePremium980';v.add(g);
-    A(new T.BoxGeometry(2.28,1.38,2.28),white,0,1.10,-1.45,g);
-    A(new T.BoxGeometry(2.36,1.88,3.12),white,0,1.36,1.25,g);
-    A(new T.BoxGeometry(2.00,.64,.08),glass,0,1.68,-2.61,g);
-    for(const sx of[-1,1])A(new T.BoxGeometry(.08,.64,1.12),glass,sx*1.16,1.65,-1.45,g);
-    for(const sx of[-1,1])for(const z of[-1.60,1.60])wheel(g,sx*1.18,z,.39);
-    for(const sx of[-1,1])A(new T.BoxGeometry(.055,.20,4.80),red,sx*1.19,.95,.25,g);
-    A(new T.BoxGeometry(2.22,.20,.08),red,0,.95,2.86,g);
-    A(new T.BoxGeometry(1.54,.16,.30),blue,0,2.31,-1.42,g);
-    for(const x of[-.78,.78])A(new T.BoxGeometry(.28,.16,.10),blue,x,2.22,1.58,g);
-    for(const x of[-.66,.66]){
-      A(new T.BoxGeometry(.42,.14,.08),head,x,.72,-2.64,g);
-      A(new T.BoxGeometry(.38,.14,.08),tail,x,.78,2.86,g);
-    }
-    A(new T.BoxGeometry(1.15,.26,.09),dark,0,.53,-2.68,g);
-    A(new T.BoxGeometry(1.28,.22,.09),dark,0,.54,2.89,g);
-    const sideTex=labelTexture('RETTUNG','#f5f5f1','#bd2430','#bd2430');
-    for(const sx of[-1,1]){
-      const p=A(new T.PlaneGeometry(1.72,.48),new T.MeshBasicMaterial({map:sideTex,side:T.DoubleSide}),sx*1.215,1.42,.55,g);
-      p.rotation.y=sx>0?-Math.PI/2:Math.PI/2;
-    }
-    const rear=A(new T.PlaneGeometry(1.22,.50),new T.MeshBasicMaterial({map:labelTexture('112','#ffffff','#bd2430'),side:T.DoubleSide}),0,1.50,2.91,g);rear.rotation.y=Math.PI;
-    plate(g,-2.70,'LC R112');plate(g,2.92,'LC R112');
-    g.userData.blue=[...g.children].filter(o=>o.material===blue);
-    const dedicated=blue.clone();dedicated.emissive.setHex(0x0755ff);for(const lens of g.userData.blue)lens.material=dedicated;f.v.userData.blueLights117=g.userData.blue;
-    active.push({f,g,type:'rescue',blue:g.userData.blue});
+  function mountVehicle(f,kind,name){
+    const v=f.v,g=model(kind,true);g.name=name;hideLegacy(v);v.add(g);v.userData.blueLights117=g.userData.blue;active.push({f,g,type:kind,blue:g.userData.blue});
   }
-
-  function staticPolice(x,z){
-    const p=new T.Group();p.name='PoliceReserve980';p.position.set(x,0,z);p.rotation.y=Math.PI;root.add(p);
-    const navy=P(0x234d79,.18,.35),silver=P(0xc7cbcc,.20,.34);
-    A(new T.BoxGeometry(2.02,.70,4.46),navy,0,.66,0,p);A(new T.BoxGeometry(1.72,.62,1.98),silver,0,1.23,-.18,p);
-    A(new T.BoxGeometry(1.48,.43,.08),glass,0,1.37,-1.22,p);
-    for(const sx of[-1,1])for(const zz of[-1.42,1.42])wheel(p,sx*1.02,zz,.34);
-    A(new T.BoxGeometry(1.32,.14,.27),blue,0,1.70,-.02,p);
-    const s=labelTexture('POLICE','#f3f4f1','#1d4e7a','#1d4e7a');
-    for(const sx of[-1,1]){const q=A(new T.PlaneGeometry(1.34,.38),new T.MeshBasicMaterial({map:s,side:T.DoubleSide}),sx*1.045,1.0,.12,p);q.rotation.y=sx>0?-Math.PI/2:Math.PI/2}
-    W.obstacles.push({x,z,r:2.45});return p
-  }
-  function staticAmbulance(x,z){
-    const p=new T.Group();p.name='AmbulanceReserve980';p.position.set(x,0,z);p.rotation.y=Math.PI;root.add(p);
-    A(new T.BoxGeometry(2.22,1.34,2.22),white,0,1.06,-1.38,p);A(new T.BoxGeometry(2.30,1.82,3.02),white,0,1.33,1.20,p);
-    A(new T.BoxGeometry(1.94,.62,.08),glass,0,1.65,-2.55,p);
-    for(const sx of[-1,1])for(const zz of[-1.58,1.58])wheel(p,sx*1.15,zz,.38);
-    for(const sx of[-1,1])A(new T.BoxGeometry(.055,.20,4.66),red,sx*1.16,.94,.24,p);
-    A(new T.BoxGeometry(1.48,.15,.28),blue,0,2.26,-1.38,p);
-    const s=labelTexture('112','#ffffff','#bd2430');
-    const q=A(new T.PlaneGeometry(1.02,.42),new T.MeshBasicMaterial({map:s,side:T.DoubleSide}),0,1.48,2.80,p);q.rotation.y=Math.PI;
-    W.obstacles.push({x,z,r:2.95});return p
-  }
+  function policeVisual(f){mountVehicle(f,'police','PolicePremium980');}
+  function ambulanceVisual(f){mountVehicle(f,'rescue','AmbulancePremium980');}
+  function staticPolice(x,z){const p=model('police',false);p.name='PoliceReserve980';p.position.set(x,0,z);p.rotation.y=Math.PI;root.add(p);W.obstacles.push({x,z,r:2.45});return p;}
+  function staticAmbulance(x,z){const p=model('rescue',false);p.name='AmbulanceReserve980';p.scale.z=.97; // Entire static mesh stays inside its unchanged 2.95m circular collider.
+    p.position.set(x,0,z);p.rotation.y=Math.PI;root.add(p);W.obstacles.push({x,z,r:2.95});return p;}
 
   policeVisual(E.fleet.Polizist);
   ambulanceVisual(E.fleet.Rettungsdienst);
@@ -136,5 +76,5 @@ function init(W,E){
   staticAmbulance(-218.0,-72.5);
 
 
-  window.LuxEmergencyVehicles980={version:'9.8.0',root,active};
+  window.LuxEmergencyVehicles980={version:'11.5.119',root,active};
 }
