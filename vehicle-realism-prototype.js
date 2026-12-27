@@ -3,7 +3,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {cityCarReflection,applyHeroFinish,paintFinish} from './vehicle-finish-v11575.js';
 import {readDamage} from './vehicle-damage-v11571.js?b=parts71b';
-import {updateDamageVisual} from './vehicle-damage-visual-v11571.js?b=parts71b';
+import {updateDamageVisual} from './vehicle-damage-visual-v11571.js?b=20261227v95';
 const MODELS={
  sedan:{id:'sedan',name:'Executive Sedan',file:'executive-sedan-lod.glb'},
  suv:{id:'suv',name:'Luxury SUV',file:'luxury-suv-lod.glb'},

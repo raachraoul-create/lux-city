@@ -92,13 +92,18 @@ function mount(W,R,C,old,V){
  }
  pools.name='StreetLightPools';pools.computeBoundingSphere();pools.renderOrder=2;root.add(pools);
  // Retain at most two physical nearest lights (one in touch mode), not dozens of expensive shadows.
+ const supplemental=[];
  const active=Array.from({length:mobile?1:2},()=>{const l=new T.PointLight(0xffe0b0,0,14,2);l.castShadow=false;root.add(l);return l});
  function update(){
   const time=window.LuxLife?.state||{},f=nightFactor((+time.hour||0)+(+time.minute||0)/60);
   led.emissiveIntensity=.08+f*2.15;poolMat.opacity=.46*f;pools.visible=f>.015;
   const x=W.player.position.x,z=W.player.position.z;
-  const closest=plan.lamps.map(p=>({p,d:(p.x-x)**2+(p.z-z)**2})).sort((a,b)=>a.d-b.d).slice(0,active.length);
+  const closest=[...plan.lamps,...supplemental].map(p=>({p,d:(p.x-x)**2+(p.z-z)**2})).sort((a,b)=>a.d-b.d).slice(0,active.length);
   active.forEach((l,i)=>{const a=closest[i];if(!a||a.d>48**2){l.intensity=0;return}l.position.set(a.p.headX,4.66,a.p.headZ);l.intensity=24*f});
+ }
+ function registerSupplementalLamps(rows){
+  supplemental.length=0;for(const p of rows||[])if([p.x,p.z,p.headX,p.headZ].every(Number.isFinite))supplemental.push(p);
+  update();
  }
  // Only replace old fixtures after the complete, safe plan has mounted.
  const suppress=g=>{g.userData.luxStaticSuppressed=true;g.userData.luxSuppressionReason='modern-street-furniture';g.visible=false;};
@@ -108,5 +113,5 @@ function mount(W,R,C,old,V){
  for(const g of old.shelters)suppress(g);
  W.streetFurnitureBoxes=boxes;C.invalidate();
  update();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.4){elapsed=0;update()}});
- window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat};
+ window.LuxStreets11569={version:'11.5.69',root,plan,boxes,pools,active,update,led,poolMat,registerSupplementalLamps,get supplementalCount(){return supplemental.length}};
 }

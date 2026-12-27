@@ -94,7 +94,7 @@ export function createDamageDebris(T,W,car,opts={}){
   const mesh=new T.InstancedMesh(geoms[k],materials[k],k==='spark'?14:limit);mesh.name='CrashPartPool_'+k;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(mesh);groups[k]=mesh;bounds[k]=metricGeometry(geoms[k]);
  }
  const temp=new T.Object3D(),color=new T.Color(),origin=new T.Vector3(),forward=new T.Vector3(),side=new T.Vector3();
- const floorBase=(x,z)=>typeof W.onRoad!=='function'?.037:W.onRoad(x,z,-.20)?.117:W.onRoad(x,z,.35)?.173:W.onRoad(x,z,2.1)?.123:.037;
+ const floorBase=(x,z)=>{const base=typeof W.onRoad!=='function'?.037:W.onRoad(x,z,-.20)?.117:W.onRoad(x,z,.35)?.173:W.onRoad(x,z,2.1)?.123:.037,local=W.localAccessSurfaceHeight?.(x,z);return Number.isFinite(local)?Math.max(base,local+.026):base};
  let elapsed=0,seq=0,parts=[],sparks=[],spawnCount=0,emitted=new Map();
  const clear=()=>{parts=[];sparks=[];emitted.clear();draw()};
  function random(){seq=(Math.imul(seq+47281,1664525)+1013904223)>>>0;return seq/4294967296}

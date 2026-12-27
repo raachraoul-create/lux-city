@@ -17,6 +17,11 @@ export function insideShadowRect(b,x,z,pad=0){
 function segDist(p,x,z){const dx=p.bx-p.ax,dz=p.bz-p.az,d=dx*dx+dz*dz;if(d<.00001)return Math.hypot(x-p.ax,z-p.az);const t=clamp(((x-p.ax)*dx+(z-p.az)*dz)/d,0,1);return Math.hypot(x-p.ax-t*dx,z-p.az-t*dz)}
 export function outdoorShadowHeight(W,x,z){
  // Matches the established grounded debris/road surface convention.
+ const local=W.localAccessSurfaceHeight?.(x,z);
+ if(Number.isFinite(local)){
+  const old=W.onRoad?.(x,z,-.20)?.119:W.onRoad?.(x,z,.35)?.175:W.onRoad?.(x,z,2.1)?.125:.037;
+  return Math.max(old,local+.028);
+ }
  if(W.onRoad?.(x,z,-.20))return .119;
  if(W.onRoad?.(x,z,.35))return .175;
  if(W.onRoad?.(x,z,2.1))return .125;

@@ -1,4 +1,5 @@
 import {planNeighborhoodAccess,inwardEdge} from './neighborhood-access-plan-v11594.js';
+import {makeLocalSurfaceIndex} from './neighborhood-detail-plan-v11595.js';
 let attempts=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,G=window.LuxGraphics930,R=window.LuxRoadNetwork1200,C=window.LuxCollision500,S=window.LuxStreetscape11570;
@@ -12,7 +13,7 @@ function mount(W,G,R,C,S){
  const T=W.THREE,root=new T.Group();root.name='LuxNeighborhoodAccess94';
  const asphalt=W.roadSurfaceMaterials?.[0]||new T.MeshStandardMaterial({color:0x55595c,roughness:.94});
  const stone=new T.MeshStandardMaterial({color:0xb9b7b0,map:W.roadWalkTexture,roughness:.94}),kerb=new T.MeshStandardMaterial({color:0xbab5a8,roughness:.92,side:T.DoubleSide});
- let triangles=0;
+ let triangles=0;const surfaces=[];
  function geo(name,kind,v,uv,idx){
   if(!idx.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,kind);m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m);triangles+=idx.length/3;
  }
@@ -42,15 +43,16 @@ function mount(W,G,R,C,S){
    const inner=x+sign*(half+.07),za=edge(south,1,inner,3.15),zb=edge(north,-1,inner,3.15);
    quad(curb,[[inner,.091,za],[inner,.145,za],[inner,.145,zb],[inner,.091,zb]]);
   }
+  surfaces.push(road,walk,curb,cross);
   geo('NeighborhoodAsphalt94-'+lane.name,asphalt,road.v,road.uv,road.idx);
   geo('NeighborhoodWalk94-'+lane.name,stone,walk.v,walk.uv,walk.idx);
   geo('NeighborhoodKerb94-'+lane.name,kerb,curb.v,curb.uv,curb.idx);
   geo('NeighborhoodRaisedCrossing94-'+lane.name,stone,cross.v,cross.uv,cross.idx);
  }
- const kerbCuts=S.applyNeighborhoodCrossings(lanes);W.scene.add(root);
+ const surface=makeLocalSurfaceIndex(surfaces);const kerbCuts=S.applyNeighborhoodCrossings(lanes);W.scene.add(root);W.localAccessSurfaceHeight=(x,z)=>surface.height(x,z);
  // Deliberately separate: no change to W.roads or autonomous traffic routes,
  // parking or road generation. This is a genuine private local access road
  // for player-controlled driving and walking on already free geometry.
  W.localAccessRoads=lanes;
- window.LuxNeighborhoodAccess94={version:'11.5.94',lanes,root,triangles,kerbCuts,report:()=>({lanes:lanes.length,metres:lanes.reduce((n,r)=>n+r.length,0),homes:lanes.reduce((n,r)=>n+r.homes.length,0),samples:lanes.reduce((n,r)=>n+r.samples,0),kerbCuts,triangles,draws:root.children.length})};
+ window.LuxNeighborhoodAccess94={version:'11.5.94',lanes,root,triangles,kerbCuts,report:()=>({lanes:lanes.length,metres:lanes.reduce((n,r)=>n+r.length,0),homes:lanes.reduce((n,r)=>n+r.homes.length,0),samples:lanes.reduce((n,r)=>n+r.samples,0),kerbCuts,triangles,surfaceTriangles:surface.triangles,draws:root.children.length})};
 }

@@ -68,6 +68,9 @@
    running=true;attempts++;owner=a;try{
      // World landmarks have finished generating, so collision validation uses the actual scene.
      if(!window.LuxDistrict11539&&attempts<18)return;
+     // Wait briefly for the new deterministic verge colliders before resuming
+     // an old outdoor pose. Missing decorative data never blocks login forever.
+     if(!window.LuxNeighborhoodDetail95&&attempts<18)return;
      let p=read(),ok=false;target=null;
      if(!data.intro75&&(p?.place==='home'||!p&&legacyStart())&&!homeVisual()?.sync&&attempts<28)return;
      if(data.intro75&&!data.identity){ok=atTownHall();target='townhall';if(ok)openIntroLater(onboarding,a)}

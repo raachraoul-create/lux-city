@@ -1,4 +1,4 @@
-import {shadowAlphaPixels,outdoorShadowHeight,planOutdoorContactShadows,contactRingGeometry} from './outdoor-shadow-plan-v11586.js';
+import {shadowAlphaPixels,outdoorShadowHeight,planOutdoorContactShadows,contactRingGeometry} from './outdoor-shadow-plan-v11586.js?b=20261227v95';
 let wait=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,D=window.LuxDistrict11539,P=window.LuxPremium940,R=window.LuxRoadNetwork1200;

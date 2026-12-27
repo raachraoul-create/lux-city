@@ -1,5 +1,5 @@
 import {readDamage,deformBodyPoint} from './vehicle-damage-v11571.js?b=parts71b';
-import {triangleLost,installDamageDebris} from './vehicle-damage-parts-v11571b.js';
+import {triangleLost,installDamageDebris} from './vehicle-damage-parts-v11571b.js?b=20261227v95';
 const CACHE=new WeakMap();
 const external=/^(Paint_|Gap|Arch|Under|Trim|Chrome|Plastic|Grille|Mesh_|Lens|LED|Lamp_|Projector|Reflector|Plate|Seal|Carbon)/;
 function prep(T,car,root,hero){
