@@ -5,6 +5,7 @@ import {protectedResidentialDrives} from './district-layout-v11539.js?b=20261223
 import {roadProjection} from './road-geometry-v1153.js';
 import {canopyGeometry,canopyMaterial} from './street-canopy-v11577.js';
 import {cutNeighborhoodKerbs} from './neighborhood-access-plan-v11594.js';
+import {cutServiceKerbs} from './emergency-access-plan-v115115.js';
 let tries=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,D=window.LuxDistrict11539,F=window.LuxStreets11569,C=window.LuxCollision500;
@@ -138,6 +139,15 @@ function mount(W,R,D,F,C){
   chunkRibbon(margins.curbs.filter(p=>affected.has(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2))),stone,true);
   cutReport={changed:result.changed.length,affectedChunks:affected.size,remaining:margins.curbs.length};if(window.LuxStreetscape11570)window.LuxStreetscape11570.batches=root.children.length;updateVisibility();return cutReport;
  }
+ let emergencyCutReport=null;
+ function applyServiceCrossings115(crossings){
+  if(emergencyCutReport)return emergencyCutReport;
+  const result=cutServiceKerbs(margins.curbs,crossings),old=margins.curbs,affected=new Set(result.changed.map(p=>chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2)));
+  for(const p of result.entries)if(!old.includes(p))affected.add(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2));
+  for(const mesh of [...root.children])if(mesh.name==='StoneKerbs'&&affected.has(mesh.userData.streetChunk)){root.remove(mesh);mesh.geometry.dispose()}
+  margins.curbs=result.entries;chunkRibbon(margins.curbs.filter(p=>affected.has(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2))),stone,true);
+  emergencyCutReport={changed:result.changed.length,affectedChunks:affected.size,remaining:margins.curbs.length};if(window.LuxStreetscape11570)window.LuxStreetscape11570.batches=root.children.length;updateVisibility();return emergencyCutReport;
+ }
  updateVisibility();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.28){elapsed=0;updateVisibility()}});
- window.LuxStreetscape11570={version:'11.5.77',root,margins,plants,boxes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings};
+ window.LuxStreetscape11570={version:'11.5.77',root,margins,plants,boxes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings,applyServiceCrossings115};
 }
