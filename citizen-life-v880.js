@@ -46,6 +46,7 @@ function init(W,P,L,D){
    p.userData.lifeBag880=bag;p.userData.lifeCup880=cup
  }
  function assign(p,i,ph){
+   if(p.userData.neighborhoodResident100)return;
    accessory(p,i);p.userData.dailyActivity880=ph;p.userData.safePed860=true;
    let bag=p.userData.lifeBag880,cup=p.userData.lifeCup880;if(bag)bag.visible=ph==='shopping';if(cup)cup.visible=ph==='lunch'||ph==='leisure';
    if(ph==='home'){p.visible=false;p.userData.insideHome880=true;return}
@@ -63,9 +64,9 @@ function init(W,P,L,D){
  function update(force=false){
    let h=hour(),sig=Math.floor(h*4);
    if(!force&&String(sig)===signature)return;signature=String(sig);
-   managed.forEach((p,i)=>{let ph=phase(h,i);if(force||p.userData.dailyActivity880!==ph)assign(p,i,ph)});
+   managed.forEach((p,i)=>{if(p.userData.neighborhoodResident100)return;let ph=phase(h,i);if(force||p.userData.dailyActivity880!==ph)assign(p,i,ph)});
  }
  update(true);setInterval(()=>update(false),500);
- W.registerTick(()=>{let h=hour();for(let i=0;i<managed.length;i++){let p=managed[i],ph=phase(h,i);if(p.userData.dailyActivity880!==ph)assign(p,i,ph);if(ph==='home')p.visible=false}});
+ W.registerTick(()=>{let h=hour();for(let i=0;i<managed.length;i++){let p=managed[i];if(p.userData.neighborhoodResident100)continue;let ph=phase(h,i);if(p.userData.dailyActivity880!==ph)assign(p,i,ph);if(ph==='home')p.visible=false}});
  window.LuxCitizenLife880={version:'8.8.0',managed,phase,targetFor,update,get currentHour(){return hour()}}
 }
