@@ -46,6 +46,16 @@ function init(W){
     }
   }
 
+
+  // Cover actual small edge seams where the existing rectangular asphalt
+  // strips meet on bends. Three round paved joins, one static mesh, below
+  // painted line height, with the original weather-responsive asphalt.
+  const accessJoinVerts=[],accessJoinUV=[],accessJoinIndices=[];
+  for(const [x,z] of path.slice(1,-1)){const base=accessJoinVerts.length/3,segments=32,r=5.4;accessJoinVerts.push(x,.124,z);accessJoinUV.push(.5,.5);
+    for(let i=0;i<segments;i++){const a=i/segments*Math.PI*2;accessJoinVerts.push(x+Math.cos(a)*r,.124,z+Math.sin(a)*r);accessJoinUV.push(.5+Math.cos(a)*.5,.5+Math.sin(a)*.5)}
+    for(let i=0;i<segments;i++)accessJoinIndices.push(base,base+1+(i+1)%segments,base+1+i);
+  }
+  const accessJoinGeometry=new T.BufferGeometry();accessJoinGeometry.setAttribute('position',new T.Float32BufferAttribute(accessJoinVerts,3));accessJoinGeometry.setAttribute('uv',new T.Float32BufferAttribute(accessJoinUV,2));accessJoinGeometry.setIndex(accessJoinIndices);accessJoinGeometry.computeVertexNormals();const accessJoin=A(accessJoinGeometry,asphalt,0,0,0);accessJoin.userData.firePremiumAccessJoin114=true;
   // Proper junction flare to the public east-west road at z=135.
   const junction=A(new T.BoxGeometry(15.8,.105,12.2),asphalt,179.4,.062,134.9);junction.rotation.y=-.18;
   for(const z of[132.0,138.0]){const l=A(new T.BoxGeometry(12.5,.025,.15),white,179.4,.134,z);l.rotation.y=-.18}
@@ -215,5 +225,5 @@ function init(W){
     const wet=(window.LuxWeather560||window.LuxWeather470)?.state==='rain';asphalt.roughness+=( (wet?.48:.88)-asphalt.roughness)*Math.min(1,dt);
   });
 
-  window.LuxFirePremium950={root,roadSegs,staticBatch112,version:'9.5.2',get fireEngine(){return applied||fallback}};
+  window.LuxFirePremium950={root,roadSegs,staticBatch112,accessPath114:path.map(p=>[...p]),accessJoins114:[accessJoin],apron,junction,version:'9.5.3',get fireEngine(){return applied||fallback}};
 }
