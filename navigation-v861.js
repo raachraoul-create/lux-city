@@ -5,7 +5,9 @@ function ownHome(){let ha=window.LuxHomeAccess840?.resolve?.();if(ha)return{...h
 function businesses(){let eco=E(),ds=S()?.doors||{};if(!eco?.myBusinesses)return[];return(eco.myBusinesses()||[]).map(id=>{let p=ds[id];return p?{id,x:p.x,z:p.z,label:eco.ECON?.nodes?.[id]?.name||id,kind:'business'}:null}).filter(Boolean)}
 function services(){let ds=S()?.doors||{};return[['townhall','Rathaus','G'],['bank','Bank','B'],['jobs','Arbeitsamt','A'],['housing','Wohnungsamt','W'],['supermarket','Supermarkt','S'],['police','Polizei','P'],['fire','Feuerwehr','F'],['hospital','Krankenhaus','K'],['colosseum','Lux Colosseum · Konzert','♪']].map(([id,label,icon])=>ds[id]?{id,x:ds[id].x,z:ds[id].z,label,icon,kind:'service'}:null).filter(Boolean)}
 function outsidePlayer(){let w=W(),h=H(),home=ownHome();if(!w?.player)return{x:0,z:0};if(h?.inside&&home)return{x:home.x,z:home.z};let publicDoor=S()?.doors?.[window.LuxInteriors530?.inside];if(publicDoor)return{x:publicDoor.x,z:publicDoor.z};return{x:w.player.position.x,z:w.player.position.z}}
-function roadLines(g,fn,width){for(const r of W()?.roads||[]){let endpoints=roadEndpoints(r),a=fn(...endpoints[0]),b=fn(...endpoints[1]);g.appendChild(e('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#68737c','stroke-width':width,'stroke-linecap':'round',opacity:.72}))}}
+function mapRoads124(){return window.LuxDirectory124?.mapRoads?.()||W()?.roads||[]}
+function roadSegments124(r){return r.pts?.length>=2?r.pts.slice(1).map((b,i)=>[r.pts[i],b]):[roadEndpoints(r)]}
+function roadLines(g,fn,width){for(const r of mapRoads124())for(const endpoints of roadSegments124(r)){let a=fn(...endpoints[0]),b=fn(...endpoints[1]);g.appendChild(e('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:r.local?'#869697':'#68737c','stroke-width':r.local?width*.55:width,'stroke-linecap':'round',opacity:.72}))}}
 function housePoint(i,h){return{x:h.x,z:h.z,label:'Haus '+(i+1),kind:'house'}}
 function homeHouseIndex(home){let sh=(SA()?.serverHomes||[]).find(h=>String(h.id)===String(home?.serverId));if(sh?.kind==='haus'){let n=Number(sh.id);return Number.isFinite(n)?Math.max(0,n-41):0}return-1}
 function miniXY(x,z,p){let scale=.62;return{x:108+(x-p.x)*scale,y:108-(z-p.z)*scale}}
@@ -23,13 +25,12 @@ function syncMiniBase(p){
    miniRoadGroup=e('g',{'pointer-events':'none'});miniDynamic=e('g');
    ml.appendChild(miniRoadGroup);ml.appendChild(miniDynamic);
  }
- const roads=W()?.roads||[];
+ const roads=mapRoads124();
  if(roadSource!==roads||roadSize!==roads.length){
    roadSource=roads;roadSize=roads.length;
-   const d=roads.map(r=>{
-     const [[ax,az],[bx,bz]]=roadEndpoints(r);
+   const d=roads.flatMap(r=>roadSegments124(r).map(([[ax,az],[bx,bz]])=>{
      return 'M'+(ax*miniScale).toFixed(2)+' '+(-az*miniScale).toFixed(2)+'L'+(bx*miniScale).toFixed(2)+' '+(-bz*miniScale).toFixed(2);
-   }).join('');
+   })).join('');
    miniRoadGroup.replaceChildren(e('path',{d,fill:'none',stroke:'#68737c','stroke-width':5,'stroke-linecap':'round',opacity:.72}));
    lastMini=null;
  }
@@ -40,7 +41,7 @@ function drawMini(){
  mini.hidden=false;let p=outsidePlayer(),yaw=W().yaw||0,now=performance.now();
  if(lastMini&&Math.hypot(p.x-lastMini.x,p.z-lastMini.z)<.22&&
     Math.abs(Math.atan2(Math.sin(yaw-lastMini.yaw),Math.cos(yaw-lastMini.yaw)))<.02&&
-    way===lastMini.way&&now-lastMini.t<900&&W().roads===roadSource&&roadSource.length===roadSize)return;
+    way===lastMini.way&&now-lastMini.t<900&&mapRoads124()===roadSource&&roadSource.length===roadSize)return;
  syncMiniBase(p);
  lastMini={x:p.x,z:p.z,yaw,way,t:now};
  miniDynamic.replaceChildren();let g=miniDynamic;
@@ -49,14 +50,14 @@ function drawMini(){
  if(home&&hi<0){let m=clipped(miniXY(home.x,home.z,p));g.appendChild(e('circle',{cx:m.x,cy:m.y,r:5.2,fill:'#f2ad23',stroke:'#111','stroke-width':2}));g.appendChild(e('text',{x:m.x,y:m.y+3,'text-anchor':'middle','font-size':'7','font-weight':'900'},'H'))}
  for(const b of firms){let m=clipped(miniXY(b.x,b.z,p));g.appendChild(e('circle',{cx:m.x,cy:m.y,r:4.5,fill:'#65b8ff',stroke:'#111','stroke-width':2}))}
  let town=services().find(s=>s.id==='townhall');if(town){let m=clipped(miniXY(town.x,town.z,p));g.appendChild(e('circle',{cx:m.x,cy:m.y,r:4.7,fill:'#d4d9dd',stroke:'#111','stroke-width':2}));g.appendChild(e('text',{x:m.x,y:m.y+2.6,'text-anchor':'middle','font-size':'6','font-weight':'900',fill:'#172029'},'G'))}
- let guide=way||home;if(guide){let raw=miniXY(guide.x,guide.z,p),m=clipped(raw),dx=raw.x-108,dy=raw.y-108,ang=Math.atan2(dy,dx)*180/Math.PI;g.appendChild(e('line',{x1:108,y1:108,x2:m.x,y2:m.y,stroke:'#f0a51a','stroke-width':3,'stroke-dasharray':'6 4',opacity:1}));g.appendChild(e('circle',{cx:m.x,cy:m.y,r:7,fill:'#f0a51a',stroke:'#fff','stroke-width':2}));let ar=e('path',{d:'M0 -9 L7 7 L0 3 L-7 7 Z',fill:'#ffffff',stroke:'#111','stroke-width':1,transform:'translate('+m.x+' '+m.y+') rotate('+(ang+90)+')'});g.appendChild(ar)}
+ let guide=way||home;if(guide){let raw=miniXY(guide.x,guide.z,p),m=clipped(raw),dx=raw.x-108,dy=raw.y-108,ang=Math.atan2(dy,dx)*180/Math.PI;if(guide.owner!=='district124')g.appendChild(e('line',{x1:108,y1:108,x2:m.x,y2:m.y,stroke:'#f0a51a','stroke-width':3,'stroke-dasharray':'6 4',opacity:1}));g.appendChild(e('circle',{cx:m.x,cy:m.y,r:7,fill:'#f0a51a',stroke:'#fff','stroke-width':2}));let ar=e('path',{d:'M0 -9 L7 7 L0 3 L-7 7 Z',fill:'#ffffff',stroke:'#111','stroke-width':1,transform:'translate('+m.x+' '+m.y+') rotate('+(ang+90)+')'});g.appendChild(ar)}
  let arrow=e('path',{d:'M108 94 L114 112 L108 109 L102 112 Z',fill:'#61e493',stroke:'#07110d','stroke-width':2,transform:'rotate('+((yaw||0)*180/Math.PI)+' 108 108)'});g.appendChild(arrow);
  let pts=[...(home?[home]:[]),...firms].map(o=>({...o,d:Math.round(Math.hypot(o.x-p.x,o.z-p.z))})).sort((a,b)=>a.d-b.d),
  target=way||home||pts[0];
  if(target){let dx=target.x-p.x,dz=target.z-p.z,d=Math.round(Math.hypot(dx,dz)),ang=Math.atan2(dx,dz),rel=ang-(yaw||0);while(rel>Math.PI)rel-=Math.PI*2;while(rel<-Math.PI)rel+=Math.PI*2;let dirs=['↑','↗','→','↘','↓','↙','←','↖'],idx=Math.round((((rel*180/Math.PI)+360)%360)/45)%8;mf.textContent=(target===way?'ZIEL · ':'🏠 ')+(target.label||'Zuhause')+' · '+d+' m '+dirs[idx]}else mf.textContent='LUX CITY · NORDEN ↑'
  updateWay(p)
 }
-function bounds(){let xs=[],zs=[];for(const r of W()?.roads||[]){xs.push(r.x-r.l/2,r.x+r.l/2);zs.push(r.z-r.l/2,r.z+r.l/2)}for(const h of W()?.houseSites||[]){xs.push(h.x);zs.push(h.z)}return{minX:Math.min(-320,...xs)-15,maxX:Math.max(320,...xs)+15,minZ:Math.min(-320,...zs)-15,maxZ:Math.max(320,...zs)+15}}
+function bounds(){let xs=[],zs=[];for(const r of mapRoads124())for(const ends of roadSegments124(r))for(const p of ends){xs.push(p[0]);zs.push(p[1]);}for(const h of W()?.houseSites||[]){xs.push(h.x);zs.push(h.z)}return{minX:Math.min(-320,...xs)-15,maxX:Math.max(320,...xs)+15,minZ:Math.min(-320,...zs)-15,maxZ:Math.max(320,...zs)+15}}
 function bigXY(x,z,b){return{x:(x-b.minX)/(b.maxX-b.minX)*640,y:(b.maxZ-z)/(b.maxZ-b.minZ)*640}}
 function mark(g,o,b,col,label,r=6){let m=bigXY(o.x,o.z,b);g.appendChild(e('circle',{cx:m.x,cy:m.y,r,fill:col,stroke:'#071017','stroke-width':2}));if(label)g.appendChild(e('text',{x:m.x+9,y:m.y+3,fill:'#fff','font-size':'9','font-weight':'800'},label))}
 function renderBig(){
@@ -67,12 +68,13 @@ function renderBig(){
  for(const f of businesses())mark(bl,f,b,'#65b8ff','◆ '+f.label,6);
  for(const s of services())mark(bl,s,b,'#b8c0c6',s.icon+' '+s.label,4);
  mark(bl,outsidePlayer(),b,'#61e493','DU',7);
+ window.LuxDirectory124?.render?.(bl,(x,z)=>bigXY(x,z,b));
  let hb=document.getElementById('navHome840');if(home)hb.innerHTML='<b>🏠 '+home.label+'</b><small>'+home.kind+(home.serverId?' · Besitz/Miete':'')+'</small><button id="navHomeWp840">WEGPUNKT SETZEN</button>';else hb.innerHTML='<b>Kein Zuhause gefunden</b><small>Deine Gemeinde-Wohnung oder Immobilie erscheint automatisch.</small>';
  document.getElementById('navHomeWp840')?.addEventListener('click',()=>{way={x:home.x,z:home.z,label:home.label};closeBig();updateWay(outsidePlayer())});
  let fb=document.getElementById('navFirm840'),fs=businesses();fb.innerHTML=fs.length?'<b>Meine Firmen</b>'+fs.map((f,i)=>'<button data-fwp="'+i+'">'+f.label+'</button>').join(''):'<b>Meine Firmen</b><small>Noch keine eigene Firma.</small>';fb.querySelectorAll('[data-fwp]').forEach(x=>x.onclick=()=>{let f=fs[Number(x.dataset.fwp)];way={x:f.x,z:f.z,label:f.label};closeBig();updateWay(outsidePlayer())});
  let pb=document.getElementById('navPlaces840'),ps=services();pb.innerHTML='<b>Wichtige Orte</b>'+ps.map((s,i)=>'<button data-pwp="'+i+'">'+s.icon+' '+s.label+'</button>').join('');pb.querySelectorAll('[data-pwp]').forEach(x=>x.onclick=()=>{let s=ps[Number(x.dataset.pwp)];way={x:s.x,z:s.z,label:s.label};closeBig();updateWay(outsidePlayer())})
 }
-function updateWay(p){if(!way||!W()?.player){wayHud.hidden=true;return}let dx=way.x-p.x,dz=way.z-p.z,d=Math.hypot(dx,dz),rel=Math.atan2(dx,dz)-(W().yaw||0);wayHud.hidden=false;wayHud.querySelector('.arr').style.transform='rotate('+(rel*180/Math.PI)+'deg)';wayHud.querySelector('.txt').textContent=d<3?way.label+' erreicht':way.label+' · '+Math.round(d)+' m'}
+function updateWay(p){if(!way||!W()?.player){wayHud.hidden=true;return}let dx=way.x-p.x,dz=way.z-p.z,d=Math.hypot(dx,dz),rel=Math.atan2(dx,dz)-(W().yaw||0);wayHud.hidden=false;wayHud.querySelector('.arr').style.transform='rotate('+(rel*180/Math.PI)+'deg)';wayHud.querySelector('.txt').textContent=d<3?way.label+' erreicht':way.label+' · '+Math.round(d)+' m'+(way.owner==='district124'?' Luftlinie':'')}
 function openBig(){if(!ready())return;renderBig();const concert=services().find(p=>p.id==='colosseum'),shortcut=big.querySelector('#navConcert11522');
  shortcut.hidden=!concert;shortcut.onclick=()=>{if(!concert)return;way={x:concert.x,z:concert.z,label:concert.label};closeBig();updateWay(outsidePlayer());drawMini()};big.hidden=false}function closeBig(){big.hidden=true}
 function build(){
@@ -95,6 +97,7 @@ function setQuestWaypoint(owner, point){
  way={x:point.x,z:point.z,label:point.label||'Mini-Mission',owner};
  updateWay(outsidePlayer());drawMini();return true;
 }
+function setDirectoryWaypoint124(p){if(!p?.id||!Number.isFinite(p.x)||!Number.isFinite(p.z))return false;way={id:p.id,x:p.x,z:p.z,label:p.label,owner:'district124'};closeBig();updateWay(outsidePlayer());drawMini();return true;}
 function clearQuestWaypoint(owner){if(way?.owner!==owner)return false;way=null;updateWay(outsidePlayer());drawMini();return true;}
-build();setInterval(drawMini,140);window.LuxNavigation840=window.LuxNavigation850=window.LuxNavigation860=window.LuxNavigation861=window.LuxNavigation870={version:'8.7.0',open:openBig,close:closeBig,refresh:drawMini,ownHome,businesses,services,setQuestWaypoint,clearQuestWaypoint};window.LuxNavigation830=window.LuxNavigation840;window.LuxCityMap810={open:openBig,close:closeBig,toggle:()=>big.hidden?openBig():closeBig,currentHome:ownHome,setWaypointHome(){let h=ownHome();if(!h)return false;way={x:h.x,z:h.z,label:h.label};return true}}
+build();setInterval(drawMini,140);window.LuxNavigation840=window.LuxNavigation850=window.LuxNavigation860=window.LuxNavigation861=window.LuxNavigation870={version:'8.7.0',open:openBig,close:closeBig,refresh:drawMini,ownHome,businesses,services,setQuestWaypoint,clearQuestWaypoint,setDirectoryWaypoint124,currentWaypoint124:()=>way?{...way}:null};window.LuxNavigation830=window.LuxNavigation840;window.LuxCityMap810={open:openBig,close:closeBig,toggle:()=>big.hidden?openBig():closeBig,currentHome:ownHome,setWaypointHome(){let h=ownHome();if(!h)return false;way={x:h.x,z:h.z,label:h.label};return true}}
 })();

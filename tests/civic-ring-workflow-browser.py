@@ -35,10 +35,15 @@ def run(browser,mobile):
   page.wait_for_function('!!window.LuxAccounts794',timeout=30000)
   print(prefix,'account module ready',flush=True)
   page.wait_for_function("['portalLever1500','loginEmail'].some(id=>{const e=document.getElementById(id);return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'})",timeout=45000)
+  # The initial auth form can be briefly visible before the actual portal
+  # module mounts on reload. Wait for the real light lever, then open it once.
+  # This is a fixture timing correction, never a bypass of the game login.
   lever=page.locator('#portalLever1500')
-  if lever.is_visible():
+  lever.wait_for(state='visible',timeout=45000)
+  if not page.evaluate("document.getElementById('login').classList.contains('on')"):
    if mobile:lever.tap(timeout=30000)
    else:lever.click(timeout=30000)
+  page.locator('#loginPass').wait_for(state='visible',timeout=30000)
   page.locator('#loginEmail').fill(who+'@fixture.invalid');page.locator('#loginPass').fill('fixture-only-password')
   print(prefix,'login fields entered',flush=True)
   if mobile:page.locator('#loginBtn').tap(timeout=30000)
