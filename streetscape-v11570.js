@@ -6,6 +6,7 @@ import {roadProjection} from './road-geometry-v1153.js';
 import {canopyGeometry,canopyMaterial} from './street-canopy-v11577.js';
 import {cutNeighborhoodKerbs} from './neighborhood-access-plan-v11594.js';
 import {cutServiceKerbs} from './emergency-access-plan-v115115.js';
+import {roadArcCache126,kerbSpanUV126,kerbFoot126} from './street-finish-v115126.js';
 let tries=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,D=window.LuxDistrict11539,F=window.LuxStreets11569,C=window.LuxCollision500;
@@ -29,24 +30,25 @@ function mount(W,R,D,F,C){
  const margins=planStreetMargins(R,drives,F.plan.shelters,(x,z,r)=>C.blockedStatic(x,z,r));
  const plants=planStreetPlants(R,{shelters:F.plan.shelters,lamps:F.plan.lamps,blocked});
  if(!plants.length)return;
- const stone=new T.MeshStandardMaterial({color:0xbab5a8,roughness:.92});
+ const stone=new T.MeshStandardMaterial({color:0xe4ded2,map:W.roadKerbTexture||null,roughness:.92});
+ const arc=roadArcCache126(R.roadPaths);
  const stripMat=new T.MeshStandardMaterial({color:0x9a9689,map:W.roadWalkTexture||null,roughness:1});
  // A continuous stone retaining curb. Small, actual-world offsets are based
  // on the same road spline normals as the road/sidewalk ribbons, not the old grid.
  function ribbon(entries,mat,curb,key=null){
   const pos=[],uv=[],indices=[];
-  function quad(a,b,c,d,y1,y2){
+  function quad(a,b,c,d,y1,y2,tex=null,sideFace=false){
    const j=pos.length/3;
-   for(const [p,y] of [[a,y1],[b,y2],[c,y2],[d,y1]]){pos.push(p[0],y,p[1]);uv.push(p[0]/2.45,p[1]/2.45)}
+   let t=0;for(const [p,y] of [[a,y1],[b,y2],[c,y2],[d,y1]]){pos.push(p[0],y,p[1]);uv.push(...(tex?tex.slice(t,t+2):[p[0]/2.45,p[1]/2.45]));t+=2}
    // Winding is adjusted per road side to ensure the top is visible.
    const cross=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
-   if(cross>0)indices.push(j,j+2,j+1,j,j+3,j+2);else indices.push(j,j+1,j+2,j,j+2,j+3)
+   if(cross>0&&!sideFace)indices.push(j,j+2,j+1,j,j+3,j+2);else indices.push(j,j+1,j+2,j,j+2,j+3)
   }
   for(const p of entries){
-   quad(p.a,p.b,p.c,p.d,curb?.161:.111,curb?.161:.111);
+   quad(p.a,p.b,p.c,p.d,curb?.161:.111,curb?.161:.111,curb?kerbSpanUV126(arc,p):null);
    if(curb){
     // Visible vertical curb faces use dedicated quads; two-sided only on the tiny curb material.
-    quad(p.a,p.a,p.d,p.d,.095,.161);
+    quad(kerbFoot126(p.a,p.b),p.a,p.d,kerbFoot126(p.d,p.c),.091,.161,kerbSpanUV126(arc,p,true),true);
     // The outer face borders the raised paving, so omit the hidden face.
 
    }

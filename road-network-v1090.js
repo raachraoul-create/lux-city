@@ -1,5 +1,5 @@
 import {roadProjection} from './road-geometry-v1153.js';
-import {STREET_SURFACE_SIZE,streetSurfacePixels} from './street-surface-v11512.js';
+import {STREET_FINISH_SIZE,streetFinishPixels126,makeKerbTexture126} from './street-finish-v115126.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.roads||!window.LuxWorld?.cars)return;clearInterval(q);init(window.LuxWorld)},140);
 function init(W){
@@ -13,9 +13,9 @@ function init(W){
  const asphalt=M(0x303438,.94,.018),motorAsphalt=M(0x282d31,.91,.025),walk=M(0xb9b7b0,.94,.01),curb=M(0xbfc0bb,.88,.04),white=M(0xefede6,.68,.02),amber=M(0xdab54c,.68,.02),barrier=M(0x8f969a,.35,.54),grass=M(0x557348,.98,.01);
  // Shared texture sheets: the active curved roads do not have a legacy .mesh record.
  function pavement(kind){
-   const n=STREET_SURFACE_SIZE,c=document.createElement('canvas');c.width=c.height=n;
+   const n=STREET_FINISH_SIZE,c=document.createElement('canvas');c.width=c.height=n;
    const ctx=c.getContext('2d',{alpha:false});
-   ctx.putImageData(new ImageData(streetSurfacePixels(kind),n,n),0,0);
+   ctx.putImageData(new ImageData(streetFinishPixels126(kind),n,n),0,0);
    const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
    tex.anisotropy=Math.min(mobile?2:8,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
    return tex;
@@ -26,6 +26,7 @@ function init(W){
  walk.map=paving;curb.color.setHex(0xd0c8b9);
  W.roadSurfaceMaterials=[asphalt,motorAsphalt];
  W.roadWalkTexture=paving;
+ W.roadKerbTexture=makeKerbTexture126(T,mobile,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);
  const A=(g,m,x,y,z,p=root)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;p.add(o);return o};
  const roadPaths=[],trafficRoutes=[],junctions=[],signalCrossroads=[];
  function sample(ctrl,closed=false,step=5){
