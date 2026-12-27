@@ -3,11 +3,12 @@ let waits=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,G=window.LuxGraphics930,N=window.LuxRoadNetwork1200,C=window.LuxCollision500;
  if(!W?.scene||!G?.premiumLots||!N||!C||!window.LuxRingCourts85||!window.LuxLegacyCleanup83){if(++waits>220)clearInterval(timer);return}
+ if(!window.LuxNeighborhoodAccess94&&++waits<80)return;
  clearInterval(timer);if(window.LuxPremiumGardens93)return;
  mount(W,G,N,C);
 },250);
 function mount(W,G,N,C){
- const T=W.THREE,plan=planPremiumGardens({lots:G.premiumLots,roads:N.roadPaths,junctions:N.junctions,blocked:(x,z,r)=>C.blockedStatic(x,z,r)}),root=new T.Group();root.name='LuxPremiumGardens93';W.scene.add(root);
+ const T=W.THREE,plan=planPremiumGardens({lots:G.premiumLots,roads:[...N.roadPaths,...(window.LuxNeighborhoodAccess94?.lanes||[])],junctions:[...(N.junctions||[]),...(window.LuxNeighborhoodAccess94?.lanes||[]).flatMap(r=>r.pts)],blocked:(x,z,r)=>C.blockedStatic(x,z,r)}),root=new T.Group();root.name='LuxPremiumGardens93';W.scene.add(root);
  const materials={walk:new T.MeshStandardMaterial({color:0xbcb2a2,map:W.roadWalkTexture,roughness:.94}),drive:new T.MeshStandardMaterial({color:0x8d9394,map:W.roadWalkTexture,roughness:.93}),soil:new T.MeshStandardMaterial({color:0x4a392d,roughness:1}),edge:new T.MeshStandardMaterial({color:0xa69b8c,roughness:.92}),leaf:new T.MeshStandardMaterial({color:0xffffff,roughness:.93,side:T.DoubleSide}),flower:new T.MeshStandardMaterial({color:0xffffff,roughness:.82,side:T.DoubleSide})};
  // One low-cost paved/soil surface per material/quadrant; no per-tile mesh.
  const groups=new Map(),cell=110;

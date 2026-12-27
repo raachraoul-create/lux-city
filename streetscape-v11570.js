@@ -4,6 +4,7 @@ import {localPoint} from './street-furniture-plan-v11569.js';
 import {protectedResidentialDrives} from './district-layout-v11539.js?b=20261223v64';
 import {roadProjection} from './road-geometry-v1153.js';
 import {canopyGeometry,canopyMaterial} from './street-canopy-v11577.js';
+import {cutNeighborhoodKerbs} from './neighborhood-access-plan-v11594.js';
 let tries=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,D=window.LuxDistrict11539,F=window.LuxStreets11569,C=window.LuxCollision500;
@@ -31,7 +32,7 @@ function mount(W,R,D,F,C){
  const stripMat=new T.MeshStandardMaterial({color:0x9a9689,map:W.roadWalkTexture||null,roughness:1});
  // A continuous stone retaining curb. Small, actual-world offsets are based
  // on the same road spline normals as the road/sidewalk ribbons, not the old grid.
- function ribbon(entries,mat,curb){
+ function ribbon(entries,mat,curb,key=null){
   const pos=[],uv=[],indices=[];
   function quad(a,b,c,d,y1,y2){
    const j=pos.length/3;
@@ -51,10 +52,10 @@ function mount(W,R,D,F,C){
   }
   if(!indices.length)return;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
-  const mesh=new T.Mesh(geo,mat);mesh.name=curb?'StoneKerbs':'PavedVerge';mesh.receiveShadow=true;geo.computeBoundingSphere();mesh.userData.streetBounds=geo.boundingSphere;root.add(mesh);
+  const mesh=new T.Mesh(geo,mat);mesh.name=curb?'StoneKerbs':'PavedVerge';mesh.receiveShadow=true;geo.computeBoundingSphere();mesh.userData.streetBounds=geo.boundingSphere;mesh.userData.streetChunk=key;root.add(mesh);
  }
  stone.side=T.DoubleSide;
- function chunkRibbon(entries,mat,curb){const chunks=new Map();for(const p of entries){const key=chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2);if(!chunks.has(key))chunks.set(key,[]);chunks.get(key).push(p)}for(const entries of chunks.values())ribbon(entries,mat,curb)}
+ function chunkRibbon(entries,mat,curb){const chunks=new Map();for(const p of entries){const key=chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2);if(!chunks.has(key))chunks.set(key,[]);chunks.get(key).push(p)}for(const [key,entries] of chunks)ribbon(entries,mat,curb,key)}
  chunkRibbon(margins.curbs,stone,true);chunkRibbon(margins.strips,stripMat,false);
  const models={
   box:new T.BoxGeometry(1,1,1),trunk:new T.CylinderGeometry(.31,.50,1,8),
@@ -126,6 +127,17 @@ function mount(W,R,D,F,C){
   const {x,z}=W.camera.position,limit=mobile?92:152;
   for(const node of root.children){const b=node.userData.streetBounds;if(b)node.visible=Math.hypot(x-b.center.x,z-b.center.z)<b.radius+limit}
  }
+ let cutReport=null;
+ function applyNeighborhoodCrossings(lanes){
+  if(cutReport)return cutReport;
+  const result=cutNeighborhoodKerbs(margins.curbs,lanes),affected=new Set(result.changed.map(p=>chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2)));
+  // A clipped span can cross a cell boundary, so include its new chunk.
+  for(const p of result.entries)if(!margins.curbs.includes(p))affected.add(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2));
+  for(const mesh of [...root.children])if(mesh.name==='StoneKerbs'&&affected.has(mesh.userData.streetChunk)){root.remove(mesh);mesh.geometry.dispose()}
+  margins.curbs=result.entries;
+  chunkRibbon(margins.curbs.filter(p=>affected.has(chunkOf((p.a[0]+p.c[0])/2,(p.a[1]+p.c[1])/2))),stone,true);
+  cutReport={changed:result.changed.length,affectedChunks:affected.size,remaining:margins.curbs.length};if(window.LuxStreetscape11570)window.LuxStreetscape11570.batches=root.children.length;updateVisibility();return cutReport;
+ }
  updateVisibility();let elapsed=0;W.registerTick(dt=>{elapsed+=dt;if(elapsed>.28){elapsed=0;updateVisibility()}});
- window.LuxStreetscape11570={version:'11.5.77',root,margins,plants,boxes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility};
+ window.LuxStreetscape11570={version:'11.5.77',root,margins,plants,boxes,canopy:{cards:mobile?6:8,trianglesPerLobe:models.crown.index.count/3,atlasSize:canopyMat.map.image.width},batches:root.children.length,updateVisibility,applyNeighborhoodCrossings};
 }

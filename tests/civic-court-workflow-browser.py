@@ -36,18 +36,24 @@ def run(browser,mobile):
   print(prefix,'account module ready',flush=True)
   page.wait_for_function("['portalLever1500','loginEmail'].some(id=>{const e=document.getElementById(id);return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'})",timeout=45000)
   lever=page.locator('#portalLever1500')
-  email=page.locator('#loginEmail')
-  # Logout briefly rebuilds the portal. Wait for the visible form, and
-  # retry the actual lever only if it is still presented after transition.
-  for attempt in range(3):
-   if email.is_visible():break
-   lever.wait_for(state='visible',timeout=30000)
-   if mobile:lever.tap(timeout=30000)
-   else:lever.click(timeout=30000)
-   try:email.wait_for(state='visible',timeout=10000);break
+  email=page.locator('#loginEmail');password=page.locator('#loginPass')
+  # Logout can rebuild the portal between observing the old form and
+  # filling it. Re-acquire the real UI after any navigation/animation;
+  # never inject credentials or bypass the actual login action.
+  for attempt in range(4):
+   try:
+    page.wait_for_function("!!window.LuxAccounts794 && ['portalLever1500','loginEmail'].some(id=>{const e=document.getElementById(id);return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'})",timeout=30000)
+    if not email.is_visible():
+     lever.wait_for(state='visible',timeout=15000)
+     if mobile:lever.tap(timeout=15000)
+     else:lever.click(timeout=15000)
+    email.wait_for(state='visible',timeout=15000)
+    email.fill(who+'@fixture.invalid',timeout=12000);password.fill('fixture-only-password',timeout=12000)
+    if email.input_value(timeout=5000)!=who+'@fixture.invalid' or password.input_value(timeout=5000)!='fixture-only-password':raise RuntimeError('Portal rebuilt after fill')
+    break
    except Exception:
-    if attempt==2:raise
-  email.fill(who+'@fixture.invalid');page.locator('#loginPass').fill('fixture-only-password')
+    if attempt==3:raise
+    page.wait_for_timeout(500)
   print(prefix,'login fields entered',flush=True)
   if mobile:page.locator('#loginBtn').tap(timeout=30000)
   else:page.locator('#loginBtn').click(no_wait_after=True,timeout=30000)
