@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {civicFacadePlan116} from './civic-facade-plan-v115116.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxCityServices?.buildings||!window.LuxLife)return;clearInterval(q);init()},360);
 function init(){
  const W=LuxWorld,S=W.scene,L=LuxLife,defs=LuxCityServices.buildings,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
@@ -14,7 +15,7 @@ function init(){
  const police=defs.find(d=>d.id==='police');
  if(police){
    const g=new T.Group();g.position.set(police.x,0,police.z);root.add(g);const f=police.l/2+.16;
-   sign(g,'POLICE · LUX CITY','#214b73',0,police.h-1.20,f+.26,7.8);
+   sign(g,'POLIZEI · LUX CITY','#214b73',0,police.h-1.20,f+.26,7.8);
    A(new T.BoxGeometry(12.4,.18,2.8),blue,0,3.55,f+1.22,g);
    for(const x of[-5.2,-1.75,1.75,5.2])A(new T.CylinderGeometry(.075,.095,3.5,10),metal,x,1.75,f+2.35,g);
    for(const x of[-4.4,4.4]){A(new T.BoxGeometry(2.5,2.5,.08),glass,x,1.65,f+.26,g);lamp(g,x,2.95,f+.35,0xbcdfff)}
@@ -59,6 +60,49 @@ function init(){
    if(!mobile){A(new T.CylinderGeometry(.07,.10,4.3,10),metal,-9.2,2.15,f+8.9,g);A(new T.BoxGeometry(.52,.20,.32),M(0x23292c,.36,.44),-9.2,4.22,f+8.9,g)}
  }
 
- W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19||h<6.5,dusk=(h>=18&&h<19)||(h>=6.5&&h<7.4);for(const x of warm){if('emissiveIntensity'in x)x.emissiveIntensity+=( (night?1.15:dusk?.42:.04)-x.emissiveIntensity)*Math.min(1,dt*2.4)}});
- window.LuxEmergencyBuildings880={version:'8.8.0',root}
+
+ // Original, low-cost exterior architecture on the two existing shells.
+ // Existing doors/garages, entrance canopies, ground and roads stay intact.
+ const modern116={buildings:[],skipped:[],meshCount:0,triangles:0,windows:0},modernWarm=[];
+ function reflectionTexture116(){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');const grad=c.createLinearGradient(0,0,0,128);grad.addColorStop(0,'#a8c9dc');grad.addColorStop(.31,'#739ab0');grad.addColorStop(.66,'#466b82');grad.addColorStop(1,'#365162');c.fillStyle=grad;c.fillRect(0,0,128,128);
+   c.fillStyle='#d9e7ee30';c.beginPath();c.moveTo(0,13);c.lineTo(128,0);c.lineTo(128,13);c.lineTo(0,40);c.closePath();c.fill();
+   c.fillStyle='#b8d5e51d';c.beginPath();c.moveTo(0,46);c.lineTo(128,20);c.lineTo(128,32);c.lineTo(0,63);c.closePath();c.fill();
+   c.fillStyle='#203f5230';c.fillRect(0,102,128,26);let seed=71;for(let i=0;i<1500;i++){seed=(seed*1664525+1013904223)>>>0;let x=seed%128;seed=(seed*1664525+1013904223)>>>0;let y=seed%128;c.fillStyle=i%2?'#ffffff08':'#152b3608';c.fillRect(x,y,1,1)}
+   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,W.renderer?.capabilities?.getMaxAnisotropy?.()||1);return t}
+ const tex116=reflectionTexture116(),unit116=new T.BoxGeometry(1,1,1),dummy116=new T.Object3D(),col116=new T.Color();
+ function modernize116(def){
+  if(!def)return;const original=LuxCityServices.doorMeshes?.[def.id]?.hinge?.parent;const plan=civicFacadePlan116(def),close=(a,b)=>Math.abs(a-b)<.002;
+  if(!original||!plan){modern116.skipped.push({id:def.id,reason:'Original shell unavailable'});return}
+  const box=(o,w,h,l)=>o.isMesh&&o.geometry?.type==='BoxGeometry'&&close(o.geometry.parameters.width,w)&&close(o.geometry.parameters.height,h)&&close(o.geometry.parameters.depth,l);
+  const body=original.children.find(o=>box(o,def.w,def.h,def.l)&&close(o.position.y,def.h/2)&&close(o.position.x,0)&&close(o.position.z,0));
+  const roof=original.children.find(o=>box(o,def.w+.6,.48,def.l+.6)&&close(o.position.y,def.h+.24));
+  // Existing odd/expanded saves use the old look rather than attaching
+  // panels to an unknown surface. Do not change their dimensions or state.
+  if(!body||!roof){modern116.skipped.push({id:def.id,reason:'Existing size does not match'});return}
+  const legacy=original.children.filter(o=>{
+   if(box(o,.14,1.25,1.8)&&close(Math.abs(o.position.x),def.w/2+.1)&&close(Math.abs(o.position.z),def.l*.27)&&(close(o.position.y,def.h*.38)||close(o.position.y,def.h*.67)))return true;
+   if(box(o,1.9,1.25,.14)&&close(o.position.z,-def.l/2-.1)&&close(o.position.y,def.h*.56))return true;
+   if(box(o,1.6,1.35,.16)&&close(o.position.z,def.l/2+.1)&&close(o.position.y,def.h*.7))return true;
+   return o.isMesh&&o.geometry?.type==='PlaneGeometry'&&!!o.material?.map&&close(o.position.z,def.l/2+.14)&&close(o.position.y,def.h-.8)&&close(o.position.x,0);
+  });
+  if(legacy.length!==plan.originalSideWindows+plan.originalFrontWindows+plan.originalDuplicateSigns){modern116.skipped.push({id:def.id,reason:'Existing windows/signature changed',count:legacy.length});return}
+  const hospital=def.id==='hospital',materials={
+   frame:M(hospital?0x39464d:0x303f4b,.38,.38),trim:M(hospital?0xc0c7c6:0xaab8c5,.74,.05),accent:M(hospital?0x8eaaa8:0x4d7186,.56,.14),roofMetal:M(0x78838a,.48,.26),
+   windowCold:new T.MeshStandardMaterial({color:0xffffff,map:tex116,roughness:.25,metalness:.23}),
+   windowWarm:new T.MeshStandardMaterial({color:0xffffff,map:tex116,roughness:.29,metalness:.16,emissive:0xffe6c1,emissiveIntensity:0})
+  };
+  const group=new T.Group();group.name='LuxCivicFacade116-'+def.id;group.position.copy(original.position);const buckets=new Map();
+  for(const p of plan.parts){let arr=buckets.get(p.material)||[];arr.push(p);buckets.set(p.material,arr)}
+  for(const [key,items] of buckets){const mesh=new T.InstancedMesh(unit116,materials[key],items.length);mesh.name='CivicFacade116-'+def.id+'-'+key;mesh.castShadow=false;mesh.receiveShadow=true;
+   items.forEach((p,i)=>{dummy116.position.set(p.x,p.y,p.z);dummy116.rotation.set(0,p.yaw,0);dummy116.scale.set(p.sx,p.sy,p.sz);dummy116.updateMatrix();mesh.setMatrixAt(i,dummy116.matrix);if(key.startsWith('window')){col116.setHex(p.color||0xffffff);mesh.setColorAt(i,col116)}});
+   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);modern116.meshCount++;modern116.triangles+=items.length*12;
+  }
+  // Old shell windows and duplicate label stay in the original group as
+  // reversible references, but are replaced visually by the new facade.
+  legacy.forEach(o=>{o.visible=false});root.add(group);modernWarm.push(materials.windowWarm);modern116.windows+=plan.windows.length;
+  modern116.buildings.push({id:def.id,group,original,body,roof,legacy,plan,materials});
+ }
+ modernize116(police);modernize116(hospital);
+ W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=19||h<6.5,dusk=(h>=18&&h<19)||(h>=6.5&&h<7.4);for(const x of warm){if('emissiveIntensity'in x)x.emissiveIntensity+=( (night?1.15:dusk?.42:.04)-x.emissiveIntensity)*Math.min(1,dt*2.4)}for(const m of modernWarm)m.emissiveIntensity+=((night?.26:dusk?.095:.006)-m.emissiveIntensity)*Math.min(1,dt*2.4);for(const b of modern116.buildings)b.group.visible=b.original.visible!==false&&b.body.visible!==false});
+ window.LuxEmergencyBuildings880={version:'8.8.1',root,modern116}
 }
