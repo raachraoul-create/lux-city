@@ -1,0 +1,13 @@
+# Lux City 11.5.123 – Fußgängersignale an vorhandenen Übergängen
+
+16 neue Signalgehäuse an den acht tatsächlichen Zebrastreifen: an einer Seite am bestehenden Ampelmast montiert, an der jeweils gegenüberliegenden Seite an einem nachweislich gepflasterten äußeren Gehwegrand. Keine ausgedachten Straßen oder neuen Übergänge. Jede neue Position basiert auf vorhandener Straßenkurve, tatsächlich vorhandener Rampe, Mast-Sockelstrahlung, Abständen sowie vorhandenen Hindernis- und Fußwegdaten. Wenn einer der Standorte nicht sicher nachgewiesen werden kann, bleibt die neue Darstellung aus.
+
+Rote stehende und grüne gehende Figuren sind ursprüngliche prozedurale Geometrie in zwei echten Signalöffnungen. Die sichtbaren Zustände werden ausschließlich mit der bereits vorhandenen Funktion `pedestrianMayEnterCrosswalk` ermittelt; alle tatsächlichen Auto-/Fußgängerregeln und Signalphasen bleiben unverändert. Kein neuer Verkehrscontroller, kein zusätzliches Licht, keine neuen Kollisionen oder Änderungen an bestehenden Straßen, Spielständen oder Fahrzeugen. Zustandsprüfung nur bei einer Änderung der vier ursprünglichen Phasenflags, damit nicht jedes Bild alle Übergänge neu prüft.
+
+Vier gemeinsame InstancedMesh-Gruppen für 16 Gehäuse, 8 neue Masten und 32 Symbole. 5.696 zusätzliche Dreiecke für die gesamte Szene; tatsächlich gemessene identische Desktop-Ansicht (bestehender Mast): 470 → 474 Render-Aufrufe und 185.932 → 191.628 Dreiecke. Einige andere Aufnahmen können durch unabhängige LOD-Einstellungen abweichen; keine physische FPS-Aussage.
+
+## Prüfung
+
+- `node tests/pedestrian-signal-plan-v123.cjs` – 16 konkrete Standorte in einem bekannten Straßenfixture, nachprüfbare Ausrichtung, tatsächliche Regelproben, gezielte Fallbacks ohne Gehweg/bei Hindernissen, identischer SHA256 der ursprünglichen Ampel- und Verkehrslogik.
+- `tests/pedestrian-signal-v123-browser.py` – echter Spielstart mit synthetischem lokalem Profil; Desktop/simulierter Touch. 144 Bodenstrahlen, 32 Symbolstrahlen, acht echte Gehwegpassagen pro Modus mit unveränderten Kollisionsdaten. Alle ursprünglichen sechs Zustände, Fahrzeuglampen, Stoppregeln und tatsächliche Fußgängerregel im A/B identisch; sichtbare rote/grüne Symbole entsprechen genau der bestehenden Funktion. Tag/Abend, echte Originalmast- und Gegenmast-Aufnahmen.
+- `tests/emergency-traffic-v118-route-browser.py` und vorhandene Ringverkehr-/Bus-Tests prüfen die bisherigen Wege und Fahrzeugfunktionen; der zuvor vollständig getestete öffentliche 11.5.122-Basislauf erlaubt exakten Welt- und Routensignaturvergleich. Physisches iPhone, Live-Multiplayer und tatsächliche FPS auf Kundenhardware sind nicht geprüft.
