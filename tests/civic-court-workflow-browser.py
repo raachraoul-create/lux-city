@@ -36,10 +36,18 @@ def run(browser,mobile):
   print(prefix,'account module ready',flush=True)
   page.wait_for_function("['portalLever1500','loginEmail'].some(id=>{const e=document.getElementById(id);return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'})",timeout=45000)
   lever=page.locator('#portalLever1500')
-  if lever.is_visible():
+  email=page.locator('#loginEmail')
+  # Logout briefly rebuilds the portal. Wait for the visible form, and
+  # retry the actual lever only if it is still presented after transition.
+  for attempt in range(3):
+   if email.is_visible():break
+   lever.wait_for(state='visible',timeout=30000)
    if mobile:lever.tap(timeout=30000)
    else:lever.click(timeout=30000)
-  page.locator('#loginEmail').fill(who+'@fixture.invalid');page.locator('#loginPass').fill('fixture-only-password')
+   try:email.wait_for(state='visible',timeout=10000);break
+   except Exception:
+    if attempt==2:raise
+  email.fill(who+'@fixture.invalid');page.locator('#loginPass').fill('fixture-only-password')
   print(prefix,'login fields entered',flush=True)
   if mobile:page.locator('#loginBtn').tap(timeout=30000)
   else:page.locator('#loginBtn').click(no_wait_after=True,timeout=30000)
@@ -135,6 +143,34 @@ def run(browser,mobile):
  report['legacyBench']={'old':legacyBench,'resume':legacyResume,'distance':dist}
  print(prefix,'old bench position relocated safely',legacyResume,flush=True)
  shot('resumed-street')
+ if os.environ.get('LUX_PREMIUM_CORNERS')=='1':
+  oldPremium=page.evaluate("""()=>{
+   const W=LuxWorld,C=LuxCollision500;
+   let selected=null;
+   for(const b of W.premiumHouseFootprints||[]){
+    const c=Math.cos(b.rot),s=Math.sin(b.rot),circle=LuxGraphics930.newObstacles.find(o=>o.x===b.x&&o.z===b.z);
+    for(const su of[-1,1])for(const sv of[-1,1]){
+     const u=su*(b.hx+.15),v=sv*(b.hz+.15),x=b.x+u*c+v*s,z=b.z-u*s+v*c;
+     if(Math.hypot(u,v)<=circle.r+.65||!C.blockedPremium(x,z,.65))continue;
+     if(W.obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.65))continue;
+     const other=C.boxes().some(q=>{if(q===b)return false;const a=Math.cos(q.rot||0),t=Math.sin(q.rot||0),dx=x-q.x,dz=z-q.z;return Math.hypot(Math.max(0,Math.abs(dx*a-dz*t)-q.hx),Math.max(0,Math.abs(dx*t+dz*a)-q.hz))<.65});
+     if(!other){selected={x,z,b,circle};break}
+    }
+    if(selected)break
+   }
+   if(!selected)throw Error('Missing compatible old-radius street corner');
+   W.player.position.set(selected.x,0,selected.z);W.yaw=.61;LuxCivicSession74.capture(true);
+   return{...selected,pose:LuxCivicSession74.read(),newBlocked:W.hit(selected.x,selected.z)}
+  }""")
+  assert oldPremium['newBlocked'] and oldPremium['pose']['place']=='street',oldPremium
+  page.locator('#luxMenuToggle').click(timeout=10000);page.locator('#logout').click(no_wait_after=True,timeout=30000)
+  page.wait_for_function("!document.body.classList.contains('game-ready') && !!window.LuxAccounts794",timeout=60000)
+  login('new-'+prefix)
+  premiumResume=page.evaluate("""()=>{const W=LuxWorld,C=LuxCollision500,p=W.player.position;return{world:[p.x,p.z,W.yaw],blocked:W.hit(p.x,p.z)||C.blockedPremium(p.x,p.z,.43),inside:LuxInteriors530.inside,identity:LuxOnboarding788.state.identity,pose:LuxCivicSession74.read()}}""")
+  dist=((premiumResume['world'][0]-oldPremium['pose']['x'])**2+(premiumResume['world'][1]-oldPremium['pose']['z'])**2)**.5
+  assert not premiumResume['blocked'] and premiumResume['inside'] is None and .15<dist<=6.1 and abs(premiumResume['world'][2]-.61)<.05 and premiumResume['identity']==report['identity']['identity'],(oldPremium,premiumResume,dist)
+  report['legacyPremiumCorner']={'old':oldPremium,'resume':premiumResume,'distance':dist}
+  print(prefix,'old premium corner resumed safely',premiumResume,dist,flush=True)
  if os.environ.get('LUX_CIVIC_COMBINED')=='1':
   page.wait_for_function("!!window.LuxHomeInterior800&&!!window.LuxHomeMaster900&&!!window.LuxHomeAccess840",timeout=30000)
   homeDoor=page.evaluate("""()=>{let p=LuxHomeAccess840.resolve(),W=LuxWorld;if(!p)throw Error('Missing starter home portal');W.player.position.set(p.x,0,p.z);LuxHomeAccess840.enter();return p}""")

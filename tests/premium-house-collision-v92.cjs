@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const W={houseSites:[{x:100,z:100,w:10,d:8,rot:0}],ringBuildingFootprints:[{x:-90,z:-90,hx:8.15,hz:5.15,rot:0,house:true,ringBlock:true}],obstacles:[{x:-90,z:-90,r:8.32,ringBlockBox:true}]},win={LuxWorld:W};
+let tick;vm.runInNewContext(fs.readFileSync('collision-v500.js','utf8'),{window:win,LuxWorld:W,setInterval:f=>(tick=f,1),clearInterval:()=>{},performance:{now:()=>1},Math,Map,Number});tick();const C=win.LuxCollision500;
+const site={x:4,z:9,hx:7.7,hz:4.7,rot:Math.PI*.73,house:true,premiumHouse:true},circle={x:4,z:9,r:15.2*.58,premiumHouseBox:true};
+W.obstacles.push(circle);W.premiumHouseFootprints=[site];C.invalidate();
+const c=Math.cos(site.rot),s=Math.sin(site.rot),loc=(x,z)=>[site.x+x*c+z*s,site.z-x*s+z*c];
+for(const [x,z] of [[0,0],[site.hx-.03,site.hz-.03],[-site.hx+.03,site.hz-.03],[-site.hx+.03,-site.hz+.03],[site.hx-.03,-site.hz+.03]]){assert(C.blockedPremium(...loc(x,z),.01));assert(C.blockedHouse(...loc(x,z),.01));assert(C.blockedStatic(...loc(x,z),.01))}
+assert(!C.blockedPremium(...loc(0,site.hz+.8),.55));assert(!C.blockedStatic(...loc(0,site.hz+.8),.55),'exact facade approach not artificially blocked by old circle');
+assert(!C.blockedRing(...loc(0,0),.55));assert.equal(C.ringVehicleDepth(...loc(0,0),site.rot,1.1,2.4),0);
+assert(C.solidVehicleDepth(...loc(0,site.hz+2.2),site.rot,1.1,2.4)>.1);
+assert.equal(C.solidVehicleDepth(...loc(0,site.hz+2.5),site.rot,1.1,2.4),0);
+assert(C.solidVehicleDepth(...loc(site.hx+1,site.hz+.7),site.rot+Math.PI/4,1.1,2.4)>0);
+assert(C.blockedHouse(100,100,.5));assert(C.blockedRing(-90,-90,.5));assert(C.ringVehicleDepth(-90,-90,0,1.1,2.4)>0);
+const b=C.swept(...loc(0,site.hz+3),...loc(0,site.hz-.2),.55,{dynamic:false});assert(b.hit&&!C.blockedPremium(b.x,b.z,.55));
+const src=fs.readFileSync('game-core-v711.js','utf8'),section=src.slice(src.indexOf('function premiumCircleReplaced('),src.indexOf('let key={},yaw'));
+const hit=vm.runInNewContext(section+'\nhit',{window:win,obstacles:W.obstacles,npcs:[],cars:[],Math});
+assert(!hit(...loc(0,site.hz+.8)));assert(hit(...loc(site.hx-.01,site.hz-.01)));
+W.premiumHouseFootprints=[];C.invalidate();assert(C.blockedStatic(...loc(0,site.hz+.8),.55),'absent footprint keeps original circle');assert(hit(...loc(0,site.hz+.8)));assert.equal(C.solidVehicleDepth(...loc(0,0),site.rot,1.1,2.4),0);
+W.premiumHouseFootprints=[{...site,x:site.x+50}];C.invalidate();assert(C.blockedStatic(...loc(0,site.hz+.8),.55),'unmatched circle remains in index');
+console.log('PASS premium rotated corners, safe precise facade, ring API compatibility, oriented car envelope, swept player, missing/unmatched circle fallback');

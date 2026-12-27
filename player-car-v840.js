@@ -43,13 +43,13 @@ setInterval(()=>{let d=Math.hypot(W.player.position.x-car.position.x,W.player.po
 let impactAt=0,stuckFrames=0;
 function collision(){return window.LuxCollision500||window.LuxCollision471}
 function ringDepth(x,z,yaw=car.rotation.y){
- return collision()?.ringVehicleDepth?.(x,z,yaw,car.userData.halfW*Math.abs(car.scale.x)+.05,car.userData.halfL*Math.abs(car.scale.z)+.05)||0
+ const C=collision(),depth=C?.solidVehicleDepth||C?.ringVehicleDepth;return depth?.(x,z,yaw,car.userData.halfW*Math.abs(car.scale.x)+.05,car.userData.halfL*Math.abs(car.scale.z)+.05)||0
 }
 function ringMotionBlocked(x,z,yaw,startDepth=0){const d=ringDepth(x,z,yaw);return d>1e-6&&(startDepth<=1e-6||d>=startDepth-.00001)}
 function safeRingParking(x,z,rot){
  if(!ringDepth(x,z,rot))return{x,z};
  const C=collision();if(!C)return null;
- // Only an old pose overlapping a newly solid ring wall is relocated,
+ // Only an old pose overlapping a newly solid exterior wall is relocated,
  // locally, to nearest clear ground. It is not persisted during loading.
  for(let rad=.5;rad<=14;rad+=.5)for(let k=0;k<16;k++){
   const a=k*Math.PI/8,xx=x+Math.sin(a)*rad,zz=z+Math.cos(a)*rad;
@@ -137,13 +137,13 @@ W.registerTick(dt=>{
   for(let w of wheels){w.rotation.x-=speed*dt*2.45;if(w.userData.front)w.rotation.y+=(-steer*.46-w.rotation.y)*Math.min(1,dt*9)}
   W.player.position.copy(car.position)
 });
-let checkedRingFootprints=null,checkedRingCourts=null,ringParkingAttempts=0;
+let checkedRingFootprints=null,checkedRingCourts=null,checkedPremiumFootprints=null,ringParkingAttempts=0;
 const checkRingParking=setInterval(()=>{
- const list=W.ringBuildingFootprints,courts=W.ringCourtBoxes;
+ const list=W.ringBuildingFootprints,courts=W.ringCourtBoxes,premium=W.premiumHouseFootprints;
  if(++ringParkingAttempts>70){clearInterval(checkRingParking);return;}
- if(!list?.length||!collision()?.ringVehicleDepth||driving||checkedRingFootprints===list&&checkedRingCourts===courts)return;
- checkedRingFootprints=list;checkedRingCourts=courts;const p=car.position,heading=car.rotation.y;
+ if(!list?.length||!collision()?.ringVehicleDepth||driving||checkedRingFootprints===list&&checkedRingCourts===courts&&checkedPremiumFootprints===premium)return;
+ checkedRingFootprints=list;checkedRingCourts=courts;checkedPremiumFootprints=premium;const p=car.position,heading=car.rotation.y;
  const spot=safeRingParking(p.x,p.z,heading);if(spot&&(spot.x!==p.x||spot.z!==p.z))setPose(spot.x,spot.z,heading);
- if(courts)clearInterval(checkRingParking);
+ if(courts&&premium?.length)clearInterval(checkRingParking);
 },300);
 setTimeout(()=>{let v=activeVehicle();if(v){applyVehicle(v.type);restoreParked(v)}},700);window.LuxPlayerCar400=window.LuxPlayerCar450=window.LuxPlayerCar471=window.LuxPlayerCar600=window.LuxPlayerCar710=window.LuxPlayerCar720=window.LuxPlayerCar740=window.LuxPlayerCar750=window.LuxPlayerCar840=window.LuxPlayerCar850={car,visual,enter,applyVehicle,setPose,restoreParked,parkAt,get driving(){return driving},get vehicleType(){return currentType},get fuelType(){return fuelType()},get speed(){return speed}}},200);

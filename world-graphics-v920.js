@@ -136,7 +136,7 @@ function init(W){
   const premiumRoads=[]; // compatibility: the curved road module owns the active network
 
   // More detailed new houses around the expanded roads.
-  const newObstacles=[];
+  const newObstacles=[],premiumFootprints=[];W.premiumHouseFootprints=premiumFootprints;
   function premiumHouse(x,z,face,i){
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;root.add(g);
     const w=11.4+(i%4)*1.35,d=9.2+(i%3)*1.25,h=6.8+(i%4)*.72,front=d/2+.08;const elevationSite={x,z,w,d,h,rot:face,style:i%4,premium:true};elevations.add(elevationSite,g,i+51);
@@ -150,7 +150,8 @@ function init(W){
     if(i%2===0){add(new T.BoxGeometry(3.7,.17,1.12),mat(0xa9a69e,.84),0,3.72,front+.56,g);for(let q=-1.55;q<=1.55;q+=.52)add(new T.BoxGeometry(.04,.78,.04),metalM,q,4.10,front+1.08,g);add(new T.BoxGeometry(3.25,.05,.05),metalM,0,4.48,front+1.08,g)}
     add(new T.BoxGeometry(w+3,.72,.66),hedgeM,0,.38,-d/2-1.85,g);for(const sx of[-1,1])add(new T.BoxGeometry(2.2,.62,.62),hedgeM,sx*(w*.34),.34,front+1.7,g);
     if(i%3===0){add(new T.BoxGeometry(3.5,2.15,.11),mat(0x5e6466,.63,.2),w*.26,1.10,front+.15,g);for(let y=.38;y<1.95;y+=.38)add(new T.BoxGeometry(3.16,.04,.035),darkTrim,w*.26,y,front+.23,g)}
-    if(W.obstacles){const o={x,z,r:Math.max(w,d)*.58};W.obstacles.push(o);newObstacles.push(o)}
+    // Keep the original radius for layout reservation and pre-index fallback; the actual exterior wall is the rotated box.
+    premiumFootprints.push({x,z,hx:w/2+.10,hz:d/2+.10,rot:face,house:true,premiumHouse:true});if(W.obstacles){const o={x,z,r:Math.max(w,d)*.58,premiumHouseBox:true};W.obstacles.push(o);newObstacles.push(o)}
     batchedMeshes+=batchStaticDetails(T,g);
   }
   const spots=[];
@@ -247,5 +248,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),elevation91:elevations,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),elevation91:elevations,version:'9.6.0'};
 }
