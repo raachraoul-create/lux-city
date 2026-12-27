@@ -136,20 +136,23 @@ function init(W){
   const premiumRoads=[]; // compatibility: the curved road module owns the active network
 
   // More detailed new houses around the expanded roads.
-  const newObstacles=[],premiumFootprints=[];W.premiumHouseFootprints=premiumFootprints;
+  const newObstacles=[],premiumFootprints=[],premiumLots=[];W.premiumHouseFootprints=premiumFootprints;W.premiumHouseLots=premiumLots;
   function premiumHouse(x,z,face,i){
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;root.add(g);
-    const w=11.4+(i%4)*1.35,d=9.2+(i%3)*1.25,h=6.8+(i%4)*.72,front=d/2+.08;const elevationSite={x,z,w,d,h,rot:face,style:i%4,premium:true};elevations.add(elevationSite,g,i+51);
+    const w=11.4+(i%4)*1.35,d=9.2+(i%3)*1.25,h=6.8+(i%4)*.72,front=d/2+.08;premiumLots.push({x,z,w,d,h,rot:face,style:i%4,garage:i%3===0});const elevationSite={x,z,w,d,h,rot:face,style:i%4,premium:true};elevations.add(elevationSite,g,i+51);
     const finish=residential.assign(i%4,i),wm=finish.wallMaterial,wallUV=geo=>metreUV(T,geo,finish.wall.kind),roofUV=geo=>metreUV(T,geo,finish.roof.kind);
     add(wallUV(new T.BoxGeometry(w,h,d)),wm,0,h/2,0,g);add(new T.BoxGeometry(w+.30,.36,d+.30),mat(0x8e8b84,.9),0,.18,0,g);
     const rm=finish.roofMaterial;
     if(i%4===2){add(roofUV(new T.BoxGeometry(w+.55,.48,d+.55)),rm,0,h+.24,0,g)}else{const roof=hipRoof(w,d,2.95+(i%2)*.55,rm);roofUV(roof.geometry);roof.position.y=h;roof.castShadow=roof.receiveShadow=true;g.add(roof)}
     for(const sx of[-1,1])add(new T.BoxGeometry(.19,h,.19),trimM,sx*(w/2+.05),h/2,front-.05,g);
-    const ys=h>8.2?[2.1,4.45,6.75]:[2.1,4.45];for(const yy of ys){for(const xx of[-w*.30,0,w*.30]){if(yy<2.5&&Math.abs(xx)<.3)continue;add(new T.BoxGeometry(1.55,1.24,.08),trimM,xx,yy,front+.07,g);add(new T.BoxGeometry(1.38,1.08,.10),glass,xx,yy,front+.135,g);const gl=add(new T.BoxGeometry(1.18,.88,.02),windowGlow,xx,yy,front+.205,g);gl.castShadow=false;nightLights.push(gl);add(new T.BoxGeometry(.045,1.10,.12),darkTrim,xx,yy,front+.205,g);add(new T.BoxGeometry(1.40,.045,.12),darkTrim,xx,yy,front+.205,g)}}
-    add(new T.BoxGeometry(1.85,2.75,.15),woodM,0,1.38,front+.17,g);add(new T.BoxGeometry(2.6,.13,1.0),mat(0xb5afa5,.91),0,.07,front+.55,g);
+    const ys=h>8.2?[2.1,4.45,6.75]:[2.1,4.45];for(const yy of ys){for(const xx of[-w*.30,0,w*.30]){if(yy<2.5&&(Math.abs(xx)<.3||(i%3===0&&xx>0)))continue;add(new T.BoxGeometry(1.55,1.24,.08),trimM,xx,yy,front+.07,g);add(new T.BoxGeometry(1.69,.105,.23),trimM,xx,yy-.65,front+.13,g);add(new T.BoxGeometry(1.38,1.08,.10),glass,xx,yy,front+.135,g);const gl=add(new T.BoxGeometry(1.18,.88,.02),windowGlow,xx,yy,front+.205,g);gl.castShadow=false;nightLights.push(gl);add(new T.BoxGeometry(.045,1.10,.12),darkTrim,xx,yy,front+.205,g);add(new T.BoxGeometry(1.40,.045,.12),darkTrim,xx,yy,front+.205,g)}}
+    const modernDoor=i%4>=2,doorKind=modernDoor?'panel':'timber',doorFinish=residential.get({kind:doorKind,color:modernDoor?0x5d686f:0x8b674b});
+    add(new T.BoxGeometry(2.05,2.93,.12),trimM,0,1.47,front+.08,g);add(new T.BoxGeometry(1.86,2.79,.11),darkTrim,0,1.40,front+.15,g);add(metreUV(T,new T.BoxGeometry(1.75,2.71,.12),doorKind),doorFinish,0,1.36,front+.20,g);
+    add(new T.BoxGeometry(.52,.72,.035),darkTrim,0,2.14,front+.273,g);add(new T.BoxGeometry(.43,.63,.025),windowGlow,0,2.14,front+.297,g);add(new T.BoxGeometry(.12,.22,.025),metalM,.56,1.32,front+.285,g);add(new T.BoxGeometry(.22,.045,.07),metalM,.49,1.37,front+.331,g);
+    add(new T.BoxGeometry(2.6,.13,1.0),mat(0xb5afa5,.91),0,.07,front+.55,g);
     if(i%2===0){add(new T.BoxGeometry(3.7,.17,1.12),mat(0xa9a69e,.84),0,3.72,front+.56,g);for(let q=-1.55;q<=1.55;q+=.52)add(new T.BoxGeometry(.04,.78,.04),metalM,q,4.10,front+1.08,g);add(new T.BoxGeometry(3.25,.05,.05),metalM,0,4.48,front+1.08,g)}
-    add(new T.BoxGeometry(w+3,.72,.66),hedgeM,0,.38,-d/2-1.85,g);for(const sx of[-1,1])add(new T.BoxGeometry(2.2,.62,.62),hedgeM,sx*(w*.34),.34,front+1.7,g);
-    if(i%3===0){add(new T.BoxGeometry(3.5,2.15,.11),mat(0x5e6466,.63,.2),w*.26,1.10,front+.15,g);for(let y=.38;y<1.95;y+=.38)add(new T.BoxGeometry(3.16,.04,.035),darkTrim,w*.26,y,front+.23,g)}
+    add(new T.BoxGeometry(w+3,.72,.66),hedgeM,0,.38,-d/2-1.85,g);for(const sx of[-1,1])if(i%3!==0||sx<0)for(let q=-1;q<=1;q++){const shrub=add(new T.SphereGeometry(1,7,5),hedgeM,sx*(w*.34)+q*.61,.27,front+1.7,g);shrub.scale.set(.51,.28,.36);}
+    if(i%3===0){const garageFinish=residential.get({kind:'panel',color:0x747c80});add(new T.BoxGeometry(3.78,2.36,.10),trimM,w*.26,1.20,front+.09,g);add(new T.BoxGeometry(3.55,2.21,.12),darkTrim,w*.26,1.12,front+.16,g);add(metreUV(T,new T.BoxGeometry(3.37,2.12,.11),'panel'),garageFinish,w*.26,1.08,front+.23,g);for(let y=.38;y<1.95;y+=.38)add(new T.BoxGeometry(3.26,.025,.035),darkTrim,w*.26,y,front+.30,g);add(new T.BoxGeometry(.28,.055,.065),metalM,w*.26,.27,front+.32,g);}
     // Keep the original radius for layout reservation and pre-index fallback; the actual exterior wall is the rotated box.
     premiumFootprints.push({x,z,hx:w/2+.10,hz:d/2+.10,rot:face,house:true,premiumHouse:true});if(W.obstacles){const o={x,z,r:Math.max(w,d)*.58,premiumHouseBox:true};W.obstacles.push(o);newObstacles.push(o)}
     batchedMeshes+=batchStaticDetails(T,g);
@@ -248,5 +251,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),elevation91:elevations,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),elevation91:elevations,version:'9.6.0'};
 }
