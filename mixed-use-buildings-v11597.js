@@ -5,10 +5,10 @@ import {makeLocalSurfaceIndex} from './neighborhood-detail-plan-v11595.js';
 import {contactRingGeometry} from './outdoor-shadow-plan-v11586.js?b=20261227v95';
 import {nightFactor} from './street-furniture-plan-v11569.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
-import {allDisplayStands} from './shop-display-plan-v115107.js';
 import {makeDisplayRenderer} from './shop-display-render-v115107.js';
 import {allRoofPlans} from './mixed-roof-plan-v115109.js';
 import {makeRoofRenderer} from './mixed-roof-render-v115109.js';
+import {planStorefront125,storefrontGlassPixels125,glassGeometry125,apartmentEntryFinish125,storefrontDisplays125,storefrontBackingPixels125,storefrontPavingUV125} from './storefront-finish-v115125.js';
 let waited=0;
 const timer=setInterval(()=>{
  const W=window.LuxWorld,G=window.LuxGraphics930,N=window.LuxNeighborhoodAccess94,PG=window.LuxPremiumGardens93,C=window.LuxCollision500,R=window.LuxRoadNetwork1200,I=window.LuxNeighborhoodInfill96;
@@ -22,8 +22,11 @@ function mount(W,G,N,PG,C,R,I){
  const bank=G.residentialBank||residentialMaterialBank(T,mobile,Math.min(mobile?2:8,W.renderer.capabilities.getMaxAnisotropy?.()||1));
  const root=new T.Group();root.name='LuxMixedUse97';
  const mat=(color,roughness=.82,metalness=0,more={})=>new T.MeshStandardMaterial({color,roughness,metalness,...more});
- const stone=mat(0xc5c0b6),dark=mat(0x465059,.65,.1),trim=mat(0xe4ded3),frame=mat(0x333e43,.43,.33),rail=mat(0x515e61,.53,.27),interior=mat(0x6a6b63),wood=mat(0x8c7661),display=mat(0x959b97),darkInterior=mat(0x363b3e),paver=mat(0xb9b5af,.94,0,{map:W.roadWalkTexture});
- const shopGlass=mat(0x94b6c6,.18,.13,{map:bank.reflection,transparent:true,opacity:.23,depthWrite:false,side:T.FrontSide});
+ const stone=mat(0xc5c0b6),dark=mat(0x465059,.65,.1),trim=mat(0xe4ded3),frame=mat(0x333e43,.43,.33),rail=mat(0x515e61,.53,.27),interior=mat(0x6a6b63),wood=mat(0x8c7661),display=mat(0x959b97),darkInterior=mat(0x9b9586,.91,0,{emissive:0xf0dfbb,emissiveIntensity:.025}),paver=mat(0xb9b5af,.94,0,{map:W.roadWalkTexture});
+ const backTex=new T.DataTexture(storefrontBackingPixels125(64),64,64,T.RGBAFormat);backTex.colorSpace=T.SRGBColorSpace;backTex.magFilter=T.LinearFilter;backTex.minFilter=T.LinearMipmapLinearFilter;backTex.generateMipmaps=true;backTex.needsUpdate=true;darkInterior.map=backTex;darkInterior.color.setHex(0xb1a995);
+ const shopGlassTex=new T.DataTexture(storefrontGlassPixels125(64),64,64,T.RGBAFormat);shopGlassTex.colorSpace=T.SRGBColorSpace;shopGlassTex.magFilter=T.LinearFilter;shopGlassTex.minFilter=T.LinearMipmapLinearFilter;shopGlassTex.generateMipmaps=true;shopGlassTex.needsUpdate=true;
+ const shopGlass=new T.MeshBasicMaterial({color:0xffffff,map:shopGlassTex,transparent:true,opacity:.58,depthWrite:false,side:T.FrontSide});
+ const frosted=mat(0xbac7c7,.31,.05,{map:bank.reflection,emissive:0xf0dfbd,emissiveIntensity:.025});
  const upper=mat(0x8caab9,.22,.1,{map:bank.reflection,emissive:0xffe6bc,emissiveIntensity:.02});
  const lit=mat(0xa6b8bf,.25,.08,{map:bank.reflection,emissive:0xffc984,emissiveIntensity:.035});
  const ceiling=mat(0xe7d9bb,.7,0,{emissive:0xffd9a1,emissiveIntensity:.06});
@@ -36,14 +39,15 @@ function mount(W,G,N,PG,C,R,I){
  {wall:'panel',color:0xb4c0c6,base:'panel',trim:dark,roof:'membrane',arch:false,modern:true,pilasters:false},
  {wall:'plaster',color:0xe6d6bd,base:'limestone',trim:stone,roof:'membrane',arch:false,modern:false,pilasters:true}
  ];
- const chunks=new Map(),surfaceData={v:[],idx:[]},counts={stores:0,doors:0,windows:0,balconies:0},displayPlan=allDisplayStands(plan.homes),displayById=new Map(displayPlan.map(q=>[q.id,q])),displayRenderer=makeDisplayRenderer(T);const roofPlan=allRoofPlans(plan.homes),roofById=new Map(roofPlan.map(p=>[p.id,p])),roofRenderer=makeRoofRenderer(T);let displayBatches=0,displayTriangles=0,displayMerged=0,roofBatches=0,roofTriangles=0,roofMerged=0;
+ const chunks=new Map(),surfaceData={v:[],idx:[]},counts={stores:0,doors:0,windows:0,balconies:0,glazedStorefronts:0,glazingPanes:0,entryDetails:0,frenchDoors:0},displayPlan=storefrontDisplays125(plan.homes),displayById=new Map(displayPlan.map(q=>[q.id,q])),displayRenderer=makeDisplayRenderer(T);const roofPlan=allRoofPlans(plan.homes),roofById=new Map(roofPlan.map(p=>[p.id,p])),roofRenderer=makeRoofRenderer(T);let displayBatches=0,displayTriangles=0,displayMerged=0,roofBatches=0,roofTriangles=0,roofMerged=0;
  function chunk(h){const key=h.lane+':'+Math.floor((h.z+120)/64);if(!chunks.has(key)){const q=new T.Group();q.name='MixedUseChunk97-'+key;root.add(q);chunks.set(key,q)}return chunks.get(key)}
- function box(g,w,h,d,m,x,y,z,yaw=0,kind=null){const geo=new T.BoxGeometry(w,h,d);if(kind)metreUV(T,geo,kind);const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=false;o.receiveShadow=true;g.add(o);return o}
+ function box(g,w,h,d,m,x,y,z,yaw=0,kind=null){const geo=new T.BoxGeometry(w,h,d);if(kind)metreUV(T,geo,kind);if(m===paver)storefrontPavingUV125(T,geo,x,y,z);const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=false;o.receiveShadow=true;g.add(o);return o}
  function segment(g,A,B,thick,depth,m){const a=new T.Vector3(...A),b=new T.Vector3(...B),d=b.clone().sub(a);const m1=new T.Mesh(new T.BoxGeometry(d.length(),thick,depth),m);m1.position.copy(a.add(b).multiplyScalar(.5));m1.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),d.normalize());m1.receiveShadow=true;g.add(m1)}
  function plate(g,w,h,d,m,x,y,z,yaw=0,offset=.0){return box(g,w,h,d,m,x+Math.sin(yaw)*offset,y,z+Math.cos(yaw)*offset,yaw)}
- function win(g,x,y,z,yaw,w,h,light,onTrim=trim,shutters=false){
+ function win(g,x,y,z,yaw,w,h,light,onTrim=trim,shutters=false,doorLike=false){
   plate(g,w+.18,h+.18,.088,onTrim,x,y,z,yaw,.044);plate(g,w+.025,h+.025,.064,frame,x,y,z,yaw,.104);plate(g,w-.10,h-.11,.042,light?lit:upper,x,y,z,yaw,.160);
   plate(g,w+.29,.095,.23,onTrim,x,y-h/2-.095,z,yaw,.110);if(w>1.0)plate(g,.038,h-.08,.041,frame,x,y,z,yaw,.190);
+  if(doorLike){plate(g,w-.10,.043,.039,frame,x,y+h*.25,z,yaw,.191);const u=.10,xx=x+u*Math.cos(yaw),zz=z-u*Math.sin(yaw);plate(g,.032,.17,.041,rail,xx,y-h*.09,zz,yaw,.208);counts.frenchDoors++;}
   if(shutters){for(const sx of[-1,1]){const u=sx*(w/2+.18),xx=x+u*Math.cos(yaw),zz=z-u*Math.sin(yaw);plate(g,.27,h+.08,.06,rail,xx,y,zz,yaw,.082)}}counts.windows++;
  }
  function balcony(g,x,y,f,w){
@@ -67,7 +71,7 @@ function mount(W,G,N,PG,C,R,I){
   const entryW=1.86,entryX=0,doorFront=f-.32;
   box(g,entryW+.24,3.04,.10,c.trim,entryX,1.58,doorFront-.045);
   box(g,entryW+.03,2.88,.085,frame,entryX,1.50,doorFront+.038);
-  for(const s of[-1,1]){const q=s*.45;box(g,.83,2.55,.085,dark,entryX+q,1.40,doorFront+.093);box(g,.66,1.40,.035,upper,entryX+q,1.78,doorFront+.147);box(g,.065,.30,.055,rail,entryX+q-s*.28,1.20,doorFront+.18)}
+  for(const p of apartmentEntryFinish125(f)){const material=p.kind==='leaf'?dark:p.kind==='frosted'?frosted:p.kind==='glass-divider'||p.kind==='glass-rail'?frame:p.kind==='intercom'?dark:p.kind==='intercom-grille'?frame:rail;box(g,p.w,p.h,p.d,material,p.x,p.y,p.z);counts.entryDetails++;}
   box(g,entryW-.18,.20,.060,lit,entryX,2.84,doorFront+.103);counts.doors++;
   const shopW=(h.w-entryW-1.42)/2;
   for(const s of[-1,1]){
@@ -78,13 +82,17 @@ function mount(W,G,N,PG,C,R,I){
    box(g,shopW-.14,.10,.60,interior,x,.26,f-.35);
    box(g,shopW-.14,.12,.53,ceiling,x,2.84,f-.36);
    const span=shopW*.27;
-   for(const a of[-1,1]){box(g,span,.30,.38,wood,x+a*shopW*.24,.54,f-.33);const stock=displayById.get(`${h.id}-display-${s}-${a}`);if(stock)displayRenderer.build(g,stock);else box(g,span*.68,.40,.22,display,x+a*shopW*.24,.87,f-.40)}
-   box(g,shopW+.07,.11,.15,frame,x,windowBottom-.05,front);box(g,shopW+.07,.10,.15,frame,x,top+.05,front);
-   for(const a of[-1,0,1])box(g,.085,windowH+.15,.15,frame,x+a*shopW/2,(windowBottom+top)/2,front);
-   const pane=box(g,shopW-.10,windowH-.10,.026,shopGlass,x,(windowBottom+top)/2,front+.078);pane.renderOrder=2;
-   box(g,shopW-.11,.19,.085,stone,x,.23,front+.08);
-   // Recessed retail door in the central part of each display bay.
-   const doorX=x+s*shopW*.25;box(g,.83,2.35,.052,frame,doorX,1.30,front+.116);box(g,.69,1.73,.030,upper,doorX,1.49,front+.152);box(g,.09,.22,.055,rail,doorX-s*.29,1.12,front+.184);
+   for(const a of[-1,1]){const stock=displayById.get(`${h.id}-display-${s}-${a}`);if(stock){box(g,stock.span,.30,.38,wood,stock.x,.54,f-.33);displayRenderer.build(g,stock)}else box(g,span*.68,.40,.22,display,x+a*shopW*.24,.87,f-.40)}
+   const frontPlan=planStorefront125(h,s);if(!frontPlan)throw Error('Missing valid original storefront span '+h.id);
+   for(const p of frontPlan.frames)box(g,p.w,p.h,p.d,frame,p.x,p.y,p.z);
+   for(const p of frontPlan.sills)box(g,p.w,p.h,p.d,stone,p.x,p.y,p.z);
+   for(const p of frontPlan.metal)box(g,p.w,p.h,p.d,rail,p.x,p.y,p.z);
+   // Four real pane openings, one transparent mesh per existing bay, no
+   // duplicate glass behind the leaf. The interior display well remains visible.
+   const pane=new T.Mesh(glassGeometry125(T,frontPlan),shopGlass);pane.name='StorefrontGlazing125:'+h.id+':'+s;pane.userData.storefront125={home:h.id,side:s,panes:frontPlan.panes,doorX:frontPlan.doorX,glassZ:frontPlan.glassZ};pane.renderOrder=2;pane.castShadow=false;pane.receiveShadow=false;g.add(pane);
+   box(g,shopW*.66,.035,.043,frame,x,2.76,f-.37);
+   for(const u of[-.23,.23])box(g,.14,.075,.105,ceiling,x+u*shopW,2.70,f-.37);
+   counts.glazedStorefronts++;counts.glazingPanes+=frontPlan.panes.length;
    box(g,shopW+.08,.12,.34,c.trim,x,top+.28,front+.19);if(c.arch)arc(g,x,top+.07,f,shopW*.93,c.trim);
    counts.stores++;counts.doors++;
   }
@@ -92,7 +100,7 @@ function mount(W,G,N,PG,C,R,I){
   const step=(h.h-gf)/(h.floors-1),cols=h.w>12?4:3;
   for(let floor=0;floor<h.floors-1;floor++){
    const y=gf+step*(floor+.51),isLower=floor===0;
-   for(let j=0;j<cols;j++){const x=(j-(cols-1)/2)*(h.w/(cols+.25)),b=c.modern?1.86:1.28,hh=Math.min(step-.56,c.modern?2.12:1.61),light=(index+floor*3+j)%4===0;win(g,x,y,f,0,b,hh,light,c.trim,!c.modern&&h.styleIndex===4);if(isLower&&(j===(h.w>12?1:index%3===0?0:1)||h.w>12&&j===cols-2)){balcony(g,x,y-hh/2-.16,f,b+.52)}}
+   for(let j=0;j<cols;j++){const x=(j-(cols-1)/2)*(h.w/(cols+.25)),b=c.modern?1.86:1.28,hh=Math.min(step-.56,c.modern?2.12:1.61),light=(index+floor*3+j)%4===0,hasBalcony=isLower&&(j===(h.w>12?1:index%3===0?0:1)||h.w>12&&j===cols-2);win(g,x,y+(hasBalcony?.18:0),f,0,b,hh+(hasBalcony?.36:0),light,c.trim,!c.modern&&h.styleIndex===4&&!hasBalcony,hasBalcony);if(hasBalcony){balcony(g,x,y-hh/2-.16,f,b+.52)}}
    for(const s of[-1,1])for(const z of[-h.d*.27,h.d*.25])win(g,s*h.w/2,y,z,s*Math.PI/2,1.22,Math.min(step-.55,1.49),(index+floor+(s>0?1:0))%4===0,c.trim);
    for(let j=0;j<cols;j++){const x=(j-(cols-1)/2)*(h.w/(cols+.3));win(g,x,y,-f,Math.PI,1.24,Math.min(step-.55,1.50),(floor+j+index+2)%5===0,c.trim)}
    if(c.pilasters)box(g,h.w+.09,.12,h.d+.08,c.trim,0,gf+step*floor+.03,0);
@@ -125,9 +133,9 @@ function mount(W,G,N,PG,C,R,I){
  const records=plan.homes.map(h=>({x:h.x,z:h.z,hx:h.w/2+.07,hz:h.d/2+.07,rot:h.rot,spread:.75,alpha:.27,y:.056,kind:'mixed-use-home'})),sh=contactRingGeometry(records,mobile),oldShadowMat=window.LuxOutdoorShadows86.staticRoot?.children[0]?.material;
  if(oldShadowMat&&sh.indices.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(sh.positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(sh.colors,4));geo.setIndex(sh.indices);geo.computeBoundingSphere();const m=new T.Mesh(geo,oldShadowMat);m.name='MixedUseContact97';m.renderOrder=2;root.add(m);batches++;triangles+=sh.indices.length/3}
  const previousHeight=W.localAccessSurfaceHeight,surfaces=makeLocalSurfaceIndex([surfaceData]);const existing=W.localInfillBoxes||[],boxes=plan.homes.map(h=>h.box);
- function update(){const s=window.LuxLife?.state||{},f=nightFactor((+s.hour||0)+(+s.minute||0)/60);lit.emissiveIntensity=.035+.69*f;ceiling.emissiveIntensity=.06+.13*f;shopGlass.opacity=.23-.09*f;displayRenderer.update(f)}
+ function update(){const s=window.LuxLife?.state||{},f=nightFactor((+s.hour||0)+(+s.minute||0)/60);lit.emissiveIntensity=.035+.69*f;ceiling.emissiveIntensity=.06+.13*f;shopGlass.opacity=.58-.31*f;frosted.emissiveIntensity=.025+.21*f;darkInterior.emissiveIntensity=.025+.08*f;displayRenderer.update(f)}
  // Commit the new geometry/colliders only after all calculations succeed.
  W.scene.add(root);W.localInfillBoxes=[...existing,...boxes];C.invalidate();W.localAccessSurfaceHeight=(x,z)=>{const a=previousHeight?.(x,z),b=surfaces.height(x,z);return Number.isFinite(a)?Number.isFinite(b)?Math.max(a,b):a:b};
  let elapsed=0;update();W.registerTick(dt=>{elapsed+=dt;if(elapsed>.5){elapsed=0;update()}});
- window.LuxMixedUse97={version:'11.5.97',root,homes:plan.homes,rejected:plan.rejected,boxes,displayPlan,displayLight:displayRenderer.light,roofPlan,update,report:()=>({homes:plan.homes.length,paths:plan.homes.length,styles:[...new Set(plan.homes.map(h=>h.style))],batches,triangles,merged,rejected:plan.rejected.length,displayStands:displayPlan.length,displayItems:displayPlan.reduce((n,q)=>n+q.items.length,0),displayBatches,displayTriangles,displayMerged,roofHomes:roofPlan.length,roofItems:roofPlan.reduce((n,p)=>n+p.items.length,0),solarRoofs:roofPlan.filter(p=>p.solar).length,plantedRoofs:roofPlan.filter(p=>!p.solar).length,roofBatches,roofTriangles,roofMerged,...counts})};
+ window.LuxMixedUse97={version:'11.5.97',finishVersion:'11.5.125',root,homes:plan.homes,rejected:plan.rejected,boxes,displayPlan,displayLight:displayRenderer.light,roofPlan,update,report:()=>({homes:plan.homes.length,paths:plan.homes.length,styles:[...new Set(plan.homes.map(h=>h.style))],batches,triangles,merged,rejected:plan.rejected.length,displayStands:displayPlan.length,displayItems:displayPlan.reduce((n,q)=>n+q.items.length,0),displayBatches,displayTriangles,displayMerged,roofHomes:roofPlan.length,roofItems:roofPlan.reduce((n,p)=>n+p.items.length,0),solarRoofs:roofPlan.filter(p=>p.solar).length,plantedRoofs:roofPlan.filter(p=>!p.solar).length,roofBatches,roofTriangles,roofMerged,...counts})};
 }
