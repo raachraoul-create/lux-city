@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 
 let wait=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxCityServices?.buildings)return;clearInterval(wait);init(window.LuxWorld)},180);
 
@@ -157,8 +158,9 @@ function init(W){
     const dr=A(new T.BoxGeometry(.48,.025,.18),drainMat,204.7,.142,z);dr.rotation.y=-.42;
     const dr2=A(new T.BoxGeometry(.48,.025,.18),drainMat,215.3,.142,z);dr2.rotation.y=-.42;
   }
+  const staticArrows=[];
   function arrow(x,z,rot=0){
-    const g=new T.Group();g.position.set(x,.151,z);g.rotation.y=rot;root.add(g);
+    const g=new T.Group();g.position.set(x,.151,z);g.rotation.y=rot;root.add(g);staticArrows.push(g);
     A(new T.BoxGeometry(.28,.025,2.6),white,0,0,0,g);
     const l=A(new T.BoxGeometry(.24,.025,1.20),white,-.38,0,-1.05,g);l.rotation.y=-.62;
     const r=A(new T.BoxGeometry(.24,.025,1.20),white,.38,0,-1.05,g);r.rotation.y=.62;
@@ -189,6 +191,19 @@ function init(W){
   A(new T.BoxGeometry(1.25,.14,.24),blue,0,2.13,-.45,reserve);
   addLabel(reserve,'112',0,1.16,2.36,1.0,.40);
 
+  // Profiled, immutable station architecture only. Keep the actual exported
+  // road segments/apron/junction, weather asphalt, glass/labels, emergency
+  // engines, reserve vehicle, emissive materials and any tagged mesh intact.
+  const count=()=>{let meshes=0,triangles=0;root.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3}});return{meshes,triangles}};
+  const before=count(),protectedMeshes=new Set([apron,junction,...roadSegs]),staticGroups=new Map();let moved=0,merged=0;
+  function batchGroup(key){if(!staticGroups.has(key)){const g=new T.Group();g.name='LuxFireStaticBatch112-'+key;g.position.set(F.x,0,F.z);root.add(g);staticGroups.set(key,g)}return staticGroups.get(key)}
+  for(const n of [...root.children]){const m=n.material;if(!n.isMesh||protectedMeshes.has(n)||Object.keys(n.userData||{}).length||!m||Array.isArray(m)||m===asphalt||m.type!=='MeshStandardMaterial'||m.transparent||m.emissive?.getHex()||m.map||n.name)continue;const kind=n.position.y<.30?(n.position.x<F.x-12?'access':'apron'):'facade',ix=Math.floor((n.position.x-F.x+9)/18),iz=Math.floor((n.position.z-F.z+9)/18),key=kind+':'+ix+':'+iz;const g=batchGroup(key);n.position.x-=F.x;n.position.z-=F.z;g.add(n);moved++}
+  for(const g of staticGroups.values())merged+=batchStaticDetails(T,g,{preserveTagged:true});
+  for(const g of staticArrows)merged+=batchStaticDetails(T,g,{preserveTagged:true});
+  merged+=batchStaticDetails(T,yard,{preserveTagged:true});
+  const after=count();
+  const staticBatch112={before,after,merged,moved,groups:staticGroups.size,arrows:staticArrows.length,roadSegments:roadSegs.length,roadReferencesKept:roadSegs.every(n=>n.parent===root),apronKept:apron.parent===root,junctionKept:junction.parent===root};
+
   // Night response: make station and engine readable without over-lighting mobile.
   const stationLights=[];
   if(!mobile)for(const [x,z] of[[F.x-9.5,F.z+17.8],[F.x,F.z+17.8],[F.x+9.5,F.z+17.8],[190,130]]){
@@ -200,5 +215,5 @@ function init(W){
     const wet=(window.LuxWeather560||window.LuxWeather470)?.state==='rain';asphalt.roughness+=( (wet?.48:.88)-asphalt.roughness)*Math.min(1,dt);
   });
 
-  window.LuxFirePremium950={root,roadSegs,version:'9.5.2',get fireEngine(){return applied||fallback}};
+  window.LuxFirePremium950={root,roadSegs,staticBatch112,version:'9.5.2',get fireEngine(){return applied||fallback}};
 }
