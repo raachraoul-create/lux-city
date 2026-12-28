@@ -1,3 +1,4 @@
+import {planPremiumPlacement} from './premium-placement-v115132.js';
 import {elevationManager} from './residential-elevations-v11591.js';
 import {residentialMaterialBank,metreUV} from './residential-materials-v11589.js';
 import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
@@ -9,7 +10,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.modul
 
 let boot=setInterval(()=>{
   const W=window.LuxWorld;
-  if(!W?.scene||!W?.renderer||!W?.THREE||!W?.ground)return;
+  if(!W?.scene||!W?.renderer||!W?.THREE||!W?.ground||!window.LuxCityServices?.buildings||!window.LuxRoadNetwork1200?.roadPaths)return;
   clearInterval(boot);
   init(W);
 },120);
@@ -160,7 +161,7 @@ function init(W){
   const spots=[];
   for(let z=-205,i=0;z<=205;z+=52,i++){spots.push([-222,z,-Math.PI/2,i],[-268,z,Math.PI/2,i+1],[222,z,Math.PI/2,i+2],[268,z,-Math.PI/2,i+3])}
   for(let x=-205,i=0;x<=205;x+=58,i++){spots.push([x,-222,0,i+30],[x,-268,Math.PI,i+31],[x,222,Math.PI,i+32],[x,268,0,i+33])}
-  const limit=mobile?22:38;spots.slice(0,limit).forEach(a=>premiumHouse(...a));
+  const limit=mobile?22:38,placement=planPremiumPlacement(spots,limit,W.houseSites||[],LuxCityServices.buildings,LuxRoadNetwork1200.roadPaths,LuxCityServices.state?.levels);placement.chosen.forEach(a=>premiumHouse(...a));
 
   // Distant green ridges: preserve the horizon without burying existing
   // houses, trees or roads. The previous visual-only hills overlapped the
@@ -253,5 +254,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),residentialBank:residential,legacySky:sky,elevation91:elevations,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,placement132:placement.report,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),residentialBank:residential,legacySky:sky,elevation91:elevations,version:'9.6.0'};
 }
