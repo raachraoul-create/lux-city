@@ -1,3 +1,4 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{let W=window.LuxWorld,PC=window.LuxPlayerCar840||window.LuxPlayerCar750;if(!W?.cars||!PC?.car||!window.LuxVehiclePremium960)return;clearInterval(q);init(W,PC)},360);
 function init(W,PC){
@@ -34,8 +35,11 @@ function init(W,PC){
   if(!['van','pickup'].includes(style))for(const x of[-w*.20,w*.20])seat(g,x,.57,mat,.89);
   B(g,w*.72,.15,.40,black,0,1.04,-l*.24);
   B(g,.19,.17,.56,['suv','wagon'].includes(style)?wood:metal,0,.83,.08);
-  wheel(g,-w*.19,1.16,-l*.20);
+  const steering=wheel(g,-w*.19,1.16,-l*.20);
   let screen=A(g,new T.PlaneGeometry(.37,.18),sharedScreen,.03,1.21,-l*.25);screen.rotation.x=-.12;
+  // Only immutable pieces of AI traffic, within each rigid anchor. Player
+  // cockpit mesh references and its separately animated wheel are untouched.
+  g.userData.batchedMeshCount135=batchStaticDetails(T,g)+batchStaticDetails(T,steering);
   g.visible=Math.hypot(car.position.x-W.player.position.x,car.position.z-W.player.position.z)<(mobile?28:50)
  }
  function createPlayer(){
