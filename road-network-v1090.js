@@ -1,3 +1,4 @@
+import {addMotorwayBarriers} from './motorway-barrier-batch-v115136.js';
 import {roadProjection} from './road-geometry-v1153.js';
 import {STREET_FINISH_SIZE,streetFinishPixels126,makeKerbTexture126} from './street-finish-v115126.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
@@ -130,7 +131,7 @@ function init(W){
  roadPaths.push({name:'autobahn',pts:mw,width:carriage*2+sep*2,closed:true,kind:'motorway'});
  // Mittelgrün + Leitplanke, sparsam auf Mobilgeräten.
  const median=offsetPath(mw,0,true);ribbon(median,2.6,grass,.075,true);
- const barrierPts=offsetPath(mw,0,true);for(let i=0;i<barrierPts.length;i+=(mobile?5:3)){let p=barrierPts[i],n=normalAt(barrierPts,i),g=A(new T.BoxGeometry(.15,.45,2.1),barrier,p[0],.32,p[1]);let j=barrierPts[(i+1)%barrierPts.length];g.rotation.y=Math.atan2(j[0]-p[0],j[1]-p[1])}
+ const barrierPts=offsetPath(mw,0,true),barrierBatch136=addMotorwayBarriers(T,root,barrierPts,barrier,mobile);
 
  // Nur echte Kreuzungsflächen; keine zufälligen Zebrastreifen.
  for(const [x,z] of junctions){
@@ -219,5 +220,5 @@ function init(W){
  }
  sign('A-LUX 1','WEST · ZENTRUM',-300,-392,Math.PI*.08);sign('A-LUX 1','OST · TANKEN/LADEN',315,-382,-Math.PI*.10);
 
- window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:350,z:-350,drive:stationDrive},motorway:mw,addedCars:addCount}
+ window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:350,z:-350,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount}
 }
