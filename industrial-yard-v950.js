@@ -1,13 +1,16 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{let C=window.LuxCityServices;if(!window.LuxWorld?.scene||!C?.buildings||!window.LuxLife)return;clearInterval(q);init(C)},360);
 function init(C){
  const W=LuxWorld,S=W.scene,L=LuxLife,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  const old=S.getObjectByName('LuxIndustrial950');if(old)S.remove(old);
  const root=new T.Group();root.name='LuxIndustrial950';S.add(root);
- const M=(c,r=.70,m=.08,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
+ const materials=new Map();
+ // Only these locally authored immutable material parameters are shared.
+ const M=(c,r=.70,m=.08,e=0,ei=0)=>{const k=[c,r,m,e,ei].join(':');if(!materials.has(k))materials.set(k,new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei}));return materials.get(k)};
  const A=(g,m,x,y,z,p)=>{let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;p.add(o);return o};
- const metal=M(0x777f83,.34,.58),dark=M(0x343a3e,.46,.38),concrete=M(0x85847f,.90),rust=M(0x85563f,.76,.14),warm=[];
- function lamp(p,x,y,z){let lm=M(0xffe2af,.28,.02,0xffbb55,0);warm.push(lm);A(new T.BoxGeometry(.42,.18,.26),lm,x,y,z,p)}
+ const metal=M(0x777f83,.34,.58),dark=M(0x343a3e,.46,.38),concrete=M(0x85847f,.90),rust=M(0x85563f,.76,.14),warm=new Set();let batched=0;
+ function lamp(p,x,y,z){let lm=M(0xffe2af,.28,.02,0xffbb55,0);warm.add(lm);A(new T.BoxGeometry(.42,.18,.26),lm,x,y,z,p)}
  function pipe(p,x,y,z,len=5,rot=0,c=0x8d9497){let m=A(new T.CylinderGeometry(.13,.13,len,12),M(c,.32,.54),x,y,z,p);m.rotation.z=Math.PI/2;m.rotation.y=rot;return m}
  function silo(p,x,z,r=1.5,h=6,c=0xaeb3b5){
    A(new T.CylinderGeometry(r,r,h,20),M(c,.42,.45),x,h/2,z,p);
@@ -57,7 +60,8 @@ function init(C){
      // safety rails and stair silhouette
      for(const x of[-d.w*.44,d.w*.44])for(let z=front+.7;z<=front+6;z+=1.5){A(new T.BoxGeometry(.06,1.0,.06),M(0xd8b442,.50,.34),x,.5,z,g);A(new T.BoxGeometry(.06,.06,1.5),M(0xd8b442,.50,.34),x,1.0,z+.7,g)}
    }
+   batched+=batchStaticDetails(T,g);
  }
  W.registerTick?.((dt)=>{let h=(+L.state.hour||0)+(+L.state.minute||0)/60,night=h>=18.7||h<6.5,dusk=(h>=17.8&&h<18.7)||(h>=6.5&&h<7.3);for(const m of warm)m.emissiveIntensity+=( (night?1.0:dusk?.42:.04)-m.emissiveIntensity)*Math.min(1,dt*2.4)});
- window.LuxIndustrial950={version:'9.5.0',root}
+ window.LuxIndustrial950={version:'9.5.1',root,batched,materialCount:materials.size}
 }
