@@ -37,9 +37,9 @@ with sync_playwright() as pw:
     page.locator("#x").click(no_wait_after=True,timeout=16000)
     page.evaluate("""() => {
       const r=LuxWorld.renderer;
-      window.count47={ratio:0,size:0,render:0,lost:false};
+      window.count47={ratio:0,size:0,buffer:0,render:0,lost:false};
       r.domElement.addEventListener('webglcontextlost',()=>count47.lost=true);
-      for(const [method,key] of [['setPixelRatio','ratio'],['setSize','size'],['render','render']]){
+      for(const [method,key] of [['setPixelRatio','ratio'],['setSize','size'],['setDrawingBufferSize','buffer'],['render','render']]){
         const original=r[method].bind(r);
         r[method]=(...args)=>{count47[key]++;return original(...args)};
       }
@@ -62,16 +62,20 @@ with sync_playwright() as pw:
     if baseline:
         assert after['ratio']>before['ratio'] and after['size']>before['size']
     else:
-        assert before['ratio']==after['ratio'] and before['size']==after['size']
+        assert before['ratio']==after['ratio'] and before['size']==after['size'] and before['buffer']==after['buffer']
     page.evaluate("lose47.restoreContext()")
     page.get_by_role('button',name='Spiel neu laden').wait_for(state='hidden',timeout=15000)
     page.evaluate("frame47(performance.now()+100);frame47(performance.now()+300)")
     assert page.evaluate("count47.render")>after['render']
-    resumed=page.evaluate("({ratio:count47.ratio, size:count47.size, scale:LuxWorld.renderer.getPixelRatio()})")
+    resumed=page.evaluate("({ratio:count47.ratio, size:count47.size, buffer:count47.buffer, scale:LuxWorld.renderer.getPixelRatio()})")
     print("renderer resumed",resumed,flush=True)
     if not baseline:
-        assert resumed['ratio']==after['ratio']+1,resumed
-    page.locator('#mapTouch850').tap(timeout=10000)
+        if page.evaluate('!!LuxWorld.resizeRenderer'):
+            assert resumed['ratio']==after['ratio'] and resumed['size']==after['size'] and resumed['buffer']==after['buffer']+1,resumed
+        else:
+            assert resumed['ratio']==after['ratio']+1,resumed
+    # The current landscape UI hides the redundant map button; tap the radar.
+    page.locator('#navMini840 .radar840').tap(timeout=10000)
     assert page.get_by_text('Die verschwundene Frühstückstüte',exact=False).is_visible()
     print("map usable after native graphics restoration",flush=True)
     browser.close()

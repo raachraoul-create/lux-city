@@ -34,7 +34,7 @@ async function run(){
  const game=fs.readFileSync('game-core-v711.js','utf8');
  assert.match(game,/if\(graphicsRecovery\.paused\|\|document\.hidden/);
  assert.match(game,/LuxMobileUI851\?\.reset/);
- assert.match(game,/requestAnimationFrame\(resizeGame\)/);
+ assert.match(game,/requestAnimationFrame\(\(\)=>resizeGame\(true\)\)/, "WebGL restoration must force one drawing-buffer rebuild even at identical dimensions");
  console.log('Graphics context loss cancels simulation and exposes manual recovery; resume, repeated events, and failed startup verified.');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

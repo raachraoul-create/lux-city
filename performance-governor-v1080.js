@@ -31,18 +31,23 @@ function init(W){
  function apply(level){
    if(W.graphicsPaused){pending=level;return}
    pending=null;
+   const nextRatio=Math.min(devicePixelRatio||1,ratio(level));
    quality=level;
-   R.setPixelRatio(Math.min(devicePixelRatio||1,ratio(level)));
-   R.setSize(innerWidth,innerHeight,false);
+   if(W.resizeRenderer)W.resizeRenderer(innerWidth,innerHeight,nextRatio);
+   else{R.setPixelRatio(nextRatio);R.setSize(innerWidth,innerHeight,false)}
    if(R.shadowMap){
-     R.shadowMap.enabled=mobile&&level!=='low';
+     const enable=mobile&&level!=='low';
+     if(R.shadowMap.enabled!==enable||R.shadowMap.autoUpdate!==false)R.shadowMap.needsUpdate=true;
+     R.shadowMap.enabled=enable;
      R.shadowMap.autoUpdate=false;
-     R.shadowMap.needsUpdate=true;
    }
    if(W.sun)W.sun.castShadow=mobile&&level!=='low';
    if(W.sun?.shadow?.mapSize){
-     const n=shadowSize(level);W.sun.shadow.mapSize.set(n,n);
-     if(W.sun.shadow.map){W.sun.shadow.map.dispose?.();W.sun.shadow.map=null}
+     const n=shadowSize(level),size=W.sun.shadow.mapSize;
+     if((size.x??size.width)!==n||(size.y??size.height??size.width)!==n){
+       size.set(n,n);if(W.sun.shadow.map){W.sun.shadow.map.dispose?.();W.sun.shadow.map=null}
+       if(R.shadowMap)R.shadowMap.needsUpdate=true;
+     }
    }
    const shadowRoots=roots(shadowless);for(const name of shadowless){
      const root=shadowRoots.get(name);if(!root)continue;
@@ -77,6 +82,6 @@ function init(W){
  });
  addEventListener('resize',()=>apply(pending??quality));
  apply(quality);
- window.LuxSmooth1080={version:'10.8.4',get quality(){return quality},lastFps:0,apply}
+ window.LuxSmooth1080={version:'10.8.5',get quality(){return quality},lastFps:0,apply}
 }
 })();

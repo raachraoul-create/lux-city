@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+(async()=>{
+ const T=await import('three'),{rendererSizer}=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync('renderer-size-v115137.js')).toString('base64'));
+ let w=300,h=150,p=1,writes=0;
+ const r={domElement:{style:{}},getSize(v){return v.set(w,h)},getPixelRatio(){return p},setDrawingBufferSize(a,b,c){writes++;w=a;h=b;p=c;this.domElement.width=Math.floor(w*p);this.domElement.height=Math.floor(h*p)}};
+ const size=rendererSizer(r,T);
+ assert(size(1050,640,.84,true));assert.equal(writes,1);assert.equal(r.domElement.width,882);assert.equal(r.domElement.style.width,'1050px');
+ for(let i=0;i<30;i++)assert.equal(size(1050,640,.84),false);assert.equal(writes,1);
+ assert(size(1050,640,.72));assert.equal(writes,2);
+ assert(size(844,390,.88));assert.equal(writes,3);assert.equal(r.domElement.width,742);
+ assert.equal(size(844,390,.88,true),false);assert.equal(r.domElement.style.height,'390px');assert.equal(writes,3);
+ assert(size(844,390,.88,true,true));assert.equal(writes,4);
+ assert.equal(size(0,390,.88),false);assert.equal(writes,4);
+ let scheduler=null,loop=null,keyHandler=null,button=null,style=null;
+ const head={appendChild(o){style=o}},body={appendChild(o){button=o}},modal={style:{},hidden:true},modalBody={innerHTML:''};
+ const document={head,body,createElement(el){return {style:{},attrs:{},setAttribute(n,v){this.attrs[n]=v}}},getElementById(id){return id==='modal'?modal:modalBody}};
+ const first={userData:{},position:{x:50,z:50},rotation:{}},newCitizen={userData:{},position:{x:1,z:0},rotation:{}};
+ const W={npcs:[first],player:{position:{x:0,z:0}}};
+ const Window={LuxWorld:W,LuxLife:{state:{hour:12}}};
+ const context={window:Window,LuxWorld:W,LuxLife:Window.LuxLife,document,Math,Date,setInterval(f,delay){if(delay===420)scheduler=f;else if(delay===140)loop=f;return 0},clearInterval(){},addEventListener(e,fn){keyHandler=fn}};
+ vm.runInNewContext(fs.readFileSync('social-life-v630.js','utf8'),context);scheduler();
+ W.npcs.push(newCitizen);loop();assert.match(button.textContent,/Tom H\./);assert.match(button.attrs['aria-label'],/ansprechen/);
+ assert.equal(style.textContent.includes('right:72px'),true);
+ keyHandler({key:'f',target:{matches:()=>true}});assert.equal(modal.hidden,true,'F while typing may not open a dialog');
+ keyHandler({key:'f',target:{matches:()=>false}});assert.equal(modal.hidden,false);assert(!modalBody.innerHTML.includes('undefined'));assert.equal(newCitizen.userData.citizenJob,'Mechaniker');
+ console.log('PASS single atomic framebuffer resize, no duplicate resizing, forced context restoration, late NPC name/dialog, input focus and touch separation');
+})().catch(err=>{console.error(err);process.exit(1)});
