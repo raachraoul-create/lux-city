@@ -1,0 +1,44 @@
+[
+  {
+    "type": "car",
+    "id": "sedan",
+    "before": 37970,
+    "after": 10245,
+    "bytes": 450712
+  },
+  {
+    "type": "car",
+    "id": "hatch",
+    "before": 31785,
+    "after": 8340,
+    "bytes": 349460
+  },
+  {
+    "type": "car",
+    "id": "suv",
+    "before": 44039,
+    "after": 11714,
+    "bytes": 526804
+  },
+  {
+    "type": "car",
+    "id": "sport",
+    "before": 35516,
+    "after": 9756,
+    "bytes": 415516
+  },
+  {
+    "type": "car",
+    "id": "electric",
+    "before": 28625,
+    "after": 7403,
+    "bytes": 321980
+  },
+  {
+    "type": "human",
+    "before": 32154,
+    "after": 12651,
+    "bytes": 1671464,
+    "bones": 53
+  }
+]

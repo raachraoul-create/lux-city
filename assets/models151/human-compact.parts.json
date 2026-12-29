@@ -1,0 +1,31 @@
+{
+  "bytes": 1671464,
+  "sha256": "2875845e02a7914939ec5765529de2d942dd4cccf460187736bc0211210f92d6",
+  "parts": [
+    {
+      "file": "human-compact.part01.bin",
+      "bytes": 400000,
+      "sha256": "5bd6d8138fd7e4c5a5334b6079d6d11a615bb15a24e699fc8346d1cf59413110"
+    },
+    {
+      "file": "human-compact.part02.bin",
+      "bytes": 400000,
+      "sha256": "4215732ebf0f28bfe3c9abfc714251173eaa0de03535b83cb004411df02576a1"
+    },
+    {
+      "file": "human-compact.part03.bin",
+      "bytes": 400000,
+      "sha256": "7ae058c177c5867e09caa298a47392a2521581a21752a45bcd800230ceb1c249"
+    },
+    {
+      "file": "human-compact.part04.bin",
+      "bytes": 400000,
+      "sha256": "f42e50d247540027d0200e0e869e312e830cd67e7605f34af3dc54e529d049cb"
+    },
+    {
+      "file": "human-compact.part05.bin",
+      "bytes": 71464,
+      "sha256": "5475fe021ea97bf8fea6832d569bcdaebb889e84df7e9adc1932762693e97e6f"
+    }
+  ]
+}
