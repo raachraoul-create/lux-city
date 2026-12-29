@@ -1,5 +1,6 @@
 import {addMotorwayBarriers} from './motorway-barrier-batch-v115136.js';
-import {roadProjection} from './road-geometry-v1153.js';
+import * as RoadGeometry from './road-geometry-v1153.js';
+const {roadProjection}=RoadGeometry; // Older cached helpers safely use their exact scalar path.
 import {STREET_FINISH_SIZE,streetFinishPixels126,makeKerbTexture126} from './street-finish-v115126.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxWorld?.roads||!window.LuxWorld?.cars)return;clearInterval(q);init(window.LuxWorld)},140);
@@ -77,7 +78,7 @@ function init(W){
    for(let i=0;i<segs;i++){let a=pts[i],b=pts[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);W.roads.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,w:width,l:len,rot:Math.atan2(dx,dz),curve:true,kind,highway:kind==='motorway',a,b})}
  }
  function cityRoad(name,ctrl,width=9.2,sidewalk=true,closed=false){
-   const pts=sample(ctrl,closed,4.5);ribbon(pts,width,asphalt,.09,closed);
+   const pts=Object.freeze(sample(ctrl,closed,4.5).map(Object.freeze));RoadGeometry.registerStaticRoadProjection?.(pts);ribbon(pts,width,asphalt,.09,closed);
    pushRoadRecords(pts,width,name,closed);roadPaths.push({name,pts,width,closed,sidewalk,kind:'city'});return pts
  }
  // Innenstadt: immer genau eine Spur pro Richtung, mit leichten natürlichen Kurven.
@@ -120,7 +121,7 @@ function init(W){
  }
  // Autobahn: klarer geteilter Außenring, 2 Spuren pro Richtung, Mittelstreifen.
  const mwCtrl=[[-330,-397],[-425,-310],[-475,-120],[-466,90],[-390,290],[-210,410],[20,438],[235,404],[405,275],[472,70],[456,-155],[365,-340],[170,-430],[-75,-438]];
- const mw=sample(mwCtrl,true,6.0),carriage=7.4,sep=4.8;
+ const mw=Object.freeze(sample(mwCtrl,true,6.0).map(Object.freeze)),carriage=7.4,sep=4.8;RoadGeometry.registerStaticRoadProjection?.(mw);
  for(const side of[-1,1]){
    const cp=offsetPath(mw,side*sep,true);ribbon(cp,carriage,motorAsphalt,.105,true);markSegments(cp,0,true,true,white,.11);
    markSegments(cp,side*(carriage/2-.35),false,true,white,.10);
