@@ -1,0 +1,12 @@
+# Lux City 11.5.144 – Bodenoberflächen
+
+Die Stadt nutzt bestehende Straßen- und Terrain-Geometrie. Drei bereits vorhandene Canvas-Texturen (512 × 512 Asphalt/Pflaster, 320 × 320 Rasen) erhalten lokal gespeicherte Materialbilder; die bisherigen prozeduralen Leinwände bleiben Reserve, falls eine Bilddatei nicht lädt. Keine neuen Gebäude, Kollisionen, Wegpunkte, UV-Koordinaten der Straßen oder zusätzliche Meshes. Rasen-Wiederholung 85 → 250; dies ist eine visuelle Skalierung, keine Vermessung einer echten Wiese. Ein gemeinsam genutztes Normalbild ist nur im hohen Desktop-Grafikprofil aktiv (256 × 256); Standard und Handy laden/verwenden keine zusätzliche Normalmap. Beim Wechsel auf niedrigere Auflösung wird die GPU-Textur freigegeben. Bei amtlich beobachtetem Regen/Schnee bleiben die bisherigen Rauigkeits-, Nässe- und Schneeregeln erhalten; die Stärke der Normalmap wird reduziert. Keine zusätzlichen Partikel.
+
+## Material-Herkunft (CC0, lokale Weiterverwendung)
+- Asphalt: **Clean Asphalt**, Dimitrios Savva, Poly Haven, https://polyhaven.com/a/clean_asphalt ; Lizenz https://polyhaven.com/license . Diffuse und OpenGL-Normal. Originaldateien anhand API-Prüfsummen kontrolliert. Diffuse lokal tonal angepasst, gekachelt und verkleinert; Normalbild lokal gekachelt/verkleinert.
+- Gehweg: **Concrete Pavement**, Charlotte Baglioni, Poly Haven, https://polyhaven.com/a/concrete_pavement ; CC0, tonale Anpassung und Wiederholungsmaß wie oben. Originaldatei anhand API-Prüfsumme kontrolliert.
+- Rasen: **Grass005**, ambientCG, https://ambientcg.com/view?id=Grass005 ; Lizenz https://docs.ambientcg.com/license/ . Hochwertiger prozeduraler Werkstoff mit Bitmap-Elementen (nicht als fotografischer Vollscan ausgegeben); verarbeitet aus dem offiziellen 1K Color-Bild, lokal tonal angepasst und verkleinert.
+
+Dateien: asphalt-diffuse-v144.jpg (58 469 B), paving-diffuse-v144.jpg (83 404 B), grass-color-v144.jpg (63 179 B), asphalt-normal-v144.png (21 061 B). Drei Standardbilder zusammen 205 052 B; inklusive optionaler Normalmap 226 113 B. Standard benutzt bereits vorhandene Texturen und Material-Sampler. Die vier Dateien sind eigene abgeleitete CC0-Dateien, kein externer Laufzeitdienst.
+
+Nutzerreferenz @herr_tech (TikTok) https://www.tiktok.com/@herr_tech/video/7724744264462142742 : nur Teile der Folien (PBR-Materialien, Wasser) waren sichtbar. Keine vollständige Analyse, keine Nachbildung militärischer Inhalte; hier nur zivile Bodenmaterialien. Ein Wasser-Shader ist nicht Teil dieser Veröffentlichung.

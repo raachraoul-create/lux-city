@@ -33,6 +33,7 @@ function init(W){
    pending=null;
    const nextRatio=Math.min(devicePixelRatio||1,ratio(level));
    quality=level;
+   window.LuxGroundFinish144?.setQuality?.(level);
    if(W.resizeRenderer)W.resizeRenderer(innerWidth,innerHeight,nextRatio);
    else{R.setPixelRatio(nextRatio);R.setSize(innerWidth,innerHeight,false)}
    if(R.shadowMap){

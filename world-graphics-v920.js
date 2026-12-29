@@ -70,7 +70,7 @@ function init(W){
   // Keep the old plaster RNG sequence for unrelated placement. New shared, independent finish maps replace both old texture arrays.
   for(let i=0;i<6*(6000*5+14);i++)rnd();
   const residential=residentialMaterialBank(T,mobile,Math.min(mobile?2:6,maxAniso)),elevations=elevationManager(T,root,W.player,mobile);
-  W.ground.material.map=cloneTex(grassTex,85,85);W.ground.material.color.setHex(0xffffff);W.ground.material.roughness=.97;W.ground.material.needsUpdate=true;
+  W.ground.material.map=cloneTex(grassTex,85,85);W.terrainGrassTexture=W.ground.material.map;W.ground.material.color.setHex(0xffffff);W.ground.material.roughness=.97;W.ground.material.needsUpdate=true;
   for(const rd of legacyRoads){const gp=rd.mesh.geometry?.parameters||{},rx=Math.max(1,(gp.width||10)/8),ry=Math.max(1,(gp.depth||40)/8);rd.mesh.material.map=cloneTex(asphaltTex,rx,ry);rd.mesh.material.color.setHex(0xffffff);rd.mesh.material.roughness=.89;rd.mesh.material.metalness=.015;rd.mesh.material.needsUpdate=true}
 
   const mat=(color,rough=.72,metal=.02,extra={})=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
