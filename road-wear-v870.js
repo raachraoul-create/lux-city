@@ -28,13 +28,13 @@ function mount(W,R,N,C,ST,WE){
  for(let i=0;i<9;i++){const yy=34+i*21;x.fillStyle='#20262b';x.fillRect(285,yy,198,13);x.fillStyle='#919798';x.fillRect(285,yy-2,198,3);x.fillStyle='#666e72';x.fillRect(287,yy+13,194,3)}
  x.fillStyle='#737c80';x.fillRect(380,30,7,198);x.fillStyle='#989e9f';x.fillRect(380,30,2,198);
  const utilityTex=new T.CanvasTexture(c);utilityTex.colorSpace=T.SRGBColorSpace;utilityTex.anisotropy=Math.min(mobile?2:4,W.renderer.capabilities.getMaxAnisotropy?.()||1);
- const patchMat=new T.MeshStandardMaterial({map:source.map,color:source.color.clone().multiplyScalar(.86),roughness:source.roughness,metalness:source.metalness,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+ const patchMat=new T.MeshStandardMaterial({map:source.map,color:source.color.clone(),normalMap:source.normalMap,roughness:source.roughness,metalness:source.metalness,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const metalMat=new T.MeshStandardMaterial({map:utilityTex,color:0xffffff,roughness:.49,metalness:.36,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const data=()=>({v:[],uv:[],col:[],idx:[]}),chunks=new Map();const cell=64;
  function chunk(f){const ix=Math.floor(f.x/cell),iz=Math.floor(f.z/cell),key=ix+':'+iz;if(!chunks.has(key)){const gx=(ix+.5)*cell,gz=(iz+.5)*cell,group=new T.Group();group.position.set(gx,0,gz);group.name='RoadSurfaceChunk99-'+key;root.add(group);chunks.set(key,{x:gx,z:gz,group,patch:data(),metal:data()})}return chunks.get(key)}
  function vertex(d,ch,x,y,z,u,v,col){const i=d.v.length/3;d.v.push(x-ch.x,y,z-ch.z);d.uv.push(u,v);if(col!==undefined)d.col.push(col,col,col);return i}
  function patch(f,ch){const d=ch.patch,a=f.w/2,b=f.d/2,p=.13+f.variant*.025,q=.20+f.variant*.04,ring=[[-a+p,-b], [a-p*.8,-b], [a,-b+q], [a,b-q*.7], [a-p,b], [-a+p*.65,b], [-a,b-q], [-a,-b+q*.72]];
-  const i=vertex(d,ch,f.x,f.overlayY,f.z,f.x/5.2,f.z/5.2,1.0-f.variant*.026),v=[];for(const [u,w] of ring){const [x,z]=surfacePoint(f,u,w);v.push(vertex(d,ch,x,f.overlayY,z,x/5.2,z/5.2,.83-f.variant*.015))}for(let j=0;j<v.length;j++)d.idx.push(i,v[(j+1)%v.length],v[j]);
+  const i=vertex(d,ch,f.x,f.overlayY,f.z,f.x/5.2,f.z/5.2,1.006-f.variant*.002),v=[];for(const [u,w] of ring){const [x,z]=surfacePoint(f,u,w);v.push(vertex(d,ch,x,f.overlayY,z,x/5.2,z/5.2,.986-f.variant*.0025))}for(let j=0;j<v.length;j++)d.idx.push(i,v[(j+1)%v.length],v[j]);
  }
  function cover(f,ch){const d=ch.metal,i=vertex(d,ch,f.x,f.overlayY,f.z,.25,.5),v=[],n=mobile?18:24;for(let j=0;j<n;j++){const a=j*Math.PI*2/n,[x,z]=surfacePoint(f,Math.cos(a)*f.w/2,Math.sin(a)*f.d/2),rot=a+f.variant*Math.PI/2;v.push(vertex(d,ch,x,f.overlayY,z,.25+.234*Math.cos(rot),.5+.468*Math.sin(rot)))}for(let j=0;j<n;j++)d.idx.push(i,v[(j+1)%n],v[j]);}
  function drain(f,ch){const d=ch.metal,a=f.w/2,b=f.d/2,v=[];for(const [u,w,tu,tv]of[[-a,-b,.523,.065],[a,-b,.977,.065],[a,b,.977,.935],[-a,b,.523,.935]]){const [x,z]=surfacePoint(f,u,w);v.push(vertex(d,ch,x,f.overlayY,z,tu,tv))}d.idx.push(v[0],v[2],v[1],v[0],v[3],v[2]);}
@@ -43,7 +43,7 @@ function mount(W,R,N,C,ST,WE){
  function makeMesh(ch,d,material,name){if(!d.idx.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(d.v,3));g.setAttribute('uv',new T.Float32BufferAttribute(d.uv,2));if(d.col.length)g.setAttribute('color',new T.Float32BufferAttribute(d.col,3));g.setIndex(d.idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,material);m.name=name;m.castShadow=false;m.receiveShadow=true;ch.group.add(m);draws++;triangles+=d.idx.length/3;}
  for(const ch of chunks.values()){makeMesh(ch,ch.patch,patchMat,'LuxRoadPatch99');makeMesh(ch,ch.metal,metalMat,'LuxRoadUtility99')}
  const counts={patch:0,cover:0,drain:0};for(const f of features)counts[f.kind]++;
- function update(){patchMat.color.copy(source.color).multiplyScalar(.86);patchMat.roughness=source.roughness;patchMat.metalness=source.metalness;metalMat.roughness=WE.state==='rain'?.32:WE.state==='snow'?.70:.49;}
+ function update(){patchMat.color.copy(source.color);if(patchMat.normalMap!==source.normalMap){patchMat.normalMap=source.normalMap;patchMat.needsUpdate=true;}patchMat.roughness=source.roughness;patchMat.metalness=source.metalness;metalMat.roughness=WE.state==='rain'?.32:WE.state==='snow'?.70:.49;}
  S.add(root);update();let age=0;W.registerTick(dt=>{age+=dt;if(age>.55){age=0;update()}});
  window.LuxRoadWear870={version:'11.5.99',root,features,roadCount:new Set(features.map(f=>f.road)).size,rejected:proposal.rejected,runtimeRejected,update,report:()=>({features:features.length,counts,roads:new Set(features.map(f=>f.road)).size,local:features.filter(f=>f.local).length,draws,triangles,chunks:chunks.size,rejected:proposal.rejected.length,runtimeRejected:runtimeRejected.length,textureSize:[512,256],overlay:.003,patchRoughness:patchMat.roughness,metalRoughness:metalMat.roughness})};
 }
