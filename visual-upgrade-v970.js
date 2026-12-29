@@ -110,15 +110,11 @@ function init(W){
 
   // Crossings and curb ramps are generated once by city-life from the actual road curves.
 
-  // Manholes and subtle road patching break up large flat asphalt areas.
-  const patchM=M(0x282d30,.92,.02);
+  // The actual curved-road surface module (LuxRoadWear870) places validated,
+  // textured flush patches. Retire the eight old flat 2.8 × 7.2 m rectangles
+  // that were painted onto stale straight-road coordinates. Keep the existing
+  // round covers, architecture, traffic and contact-shadow field untouched.
   const manholeM=M(0x4a4d4c,.56,.46);
-  const roadMarks=[
-    [0,72,0],[0,-74,0],[-125,62,0],[-125,-64,0],[125,60,0],[125,-68,0],[-72,135,Math.PI/2],[74,-135,Math.PI/2]
-  ];
-  for(const [x,z,rot] of roadMarks){
-    const p=A(new T.BoxGeometry(2.8,.025,7.2),patchM,x,.104,z);p.rotation.y=rot;p.castShadow=false;
-  }
   for(const [x,z] of [[-2,42],[2,-47],[-123,92],[127,-98],[-64,136],[70,-134]]){
     const mh=A(new T.CylinderGeometry(.48,.48,.035,28),manholeM,x,.126,z);mh.castShadow=false;
     A(new T.TorusGeometry(.31,.025,7,28),black,x,.151,z).rotation.x=Math.PI/2;
