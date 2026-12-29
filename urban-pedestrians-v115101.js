@@ -1,3 +1,4 @@
+import {cityPopulationCapacity146,urbanPopulation146} from './traffic-population-v115146.js';
 import {stepNeighborhoodWalker} from './neighborhood-walk-plan-v115100.js';
 import {verifiedUrbanWalks} from './urban-walk-plan-v115101.js';
 import {roadProjection} from './road-geometry-v1153.js';
@@ -9,7 +10,7 @@ const timer=setInterval(()=>{
 },250);
 function mount(W,R,C){
  if(window.LuxUrbanPedestrians101)return;const T=W.THREE,roadClear=(r,x,z)=>!R.roadPaths.some(q=>q!==r&&q.kind==='city'&&(roadProjection(q.pts,x,z)?.d2??Infinity)<(q.width/2+1.6)**2),plan=verifiedUrbanWalks({roads:R.roadPaths,blocked:(x,z,r)=>C.blockedStatic(x,z,r),roadClear});
- const actors=[],countBefore=W.npcs.length,spawns=[],pending=plan.routes.slice(0,8);let attempts=0,assignTimer=null,ready=false;
+ const busyCity=cityPopulationCapacity146(matchMedia('(pointer:coarse)').matches||innerWidth<900,navigator.hardwareConcurrency,navigator.deviceMemory),actors=[],countBefore=W.npcs.length,spawns=[],pending=urbanPopulation146(plan.routes,busyCity);let attempts=0,assignTimer=null,ready=false;
  const frustum=new T.Frustum(),matrix=new T.Matrix4(),point=new T.Vector3();
  function visibleFromCamera(x,z){W.camera.updateMatrixWorld(true);matrix.multiplyMatrices(W.camera.projectionMatrix,W.camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix);return frustum.containsPoint(point.set(x,1.05,z))}
  function spawnClear(x,z){return (window.LuxEmergencyTraffic118?.npcMayAppear(W,x,z)??true)&&!C.blockedStatic(x,z,.46)&&!C.blocked(x,z,.46,{dynamic:false})&&!W.npcs.some(p=>p.visible!==false&&Math.hypot(p.position.x-x,p.position.z-z)<1.1)}
@@ -46,6 +47,6 @@ function mount(W,R,C){
    a.index=r.index;u.routeIndex=r.index;if(r.advanced){a.steps++;if(r.index===0||r.index===a.route.points.length/2)a.pause=.55;else if(a.steps%7===0)a.pause=.38;}
   }
  }
- window.LuxUrbanPedestrians101={version:'11.5.101',routes:plan.routes,rejected:plan.rejected,actors,spawns,get ready(){return ready},report:()=>({actors:actors.length,routeCount:plan.routes.length,metres:plan.routes.reduce((a,r)=>a+r.metres,0),countBefore,countNow:W.npcs.length,rejected:plan.rejected.length,spawns,walks:actors.map(a=>({route:a.route.id,index:a.index,moved:a.moved,waiting:a.waiting,x:a.person.position.x,y:a.person.position.y,z:a.person.position.z}))})};
+ window.LuxUrbanPedestrians101={version:'11.5.101',routes:plan.routes,rejected:plan.rejected,actors,spawns,get ready(){return ready},report:()=>({actors:actors.length,busyCity,extraActors:actors.filter(a=>a.route.id.includes(':mehr-')).length,routeCount:plan.routes.length,metres:plan.routes.reduce((a,r)=>a+r.metres,0),countBefore,countNow:W.npcs.length,rejected:plan.rejected.length,spawns,walks:actors.map(a=>({route:a.route.id,index:a.index,moved:a.moved,waiting:a.waiting,x:a.person.position.x,y:a.person.position.y,z:a.person.position.z}))})};
  assign();if(!ready)assignTimer=setInterval(assign,250);W.registerTick(tick);
 }
