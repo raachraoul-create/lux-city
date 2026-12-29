@@ -1,3 +1,5 @@
+import {extraTraffic149} from './population-expansion-v115149.js';
+import {cityPopulationCapacity146} from './traffic-population-v115146.js';
 import {addMotorwayBarriers} from './motorway-barrier-batch-v115136.js';
 import * as RoadGeometry from './road-geometry-v1153.js';
 const {roadProjection}=RoadGeometry; // Older cached helpers safely use their exact scalar path.
@@ -182,6 +184,7 @@ function init(W){
  const extraColors=[0x244f78,0xa23d3b,0xe8e6df,0x262b30,0x50724d,0xc28b37,0x6c4f83,0xb9b5ab,0x1f6b68,0xcf6a34,0x6f1f36,0x8da2b0];
  function trafficSeed(i){const g=new T.Group();g.userData={speed:5.0+(i%5)*.5,r:2.35,halfW:1.0,halfL:2.2,roadNetwork1090:true,seedColor:extraColors[i%extraColors.length]};g.visible=true;S.add(g);W.cars.push(g);return g}
  const addCount=mobile?12:24;for(let i=0;i<addCount;i++)trafficSeed(i);
+ const expansion149=extraTraffic149(cityPopulationCapacity146(mobile,navigator.hardwareConcurrency,navigator.deviceMemory));for(let i=0;i<expansion149.length;i++){const v=trafficSeed(addCount+i);v.userData.extraTraffic149=true;v.userData.preferredRoute149=expansion149[i];v.visible=false;}
 
  // Kurvenbasierte Fahrbahnprüfung, damit Bäume/Gebäude/Deko nicht auf die neue Straße gesetzt werden.
  const allSurfaces=[...roadPaths.map(r=>({pts:r.pts,width:r.width,closed:r.closed})),{pts:offsetPath(mw,sep,true),width:carriage,closed:true},{pts:offsetPath(mw,-sep,true),width:carriage,closed:true}];
@@ -221,5 +224,5 @@ function init(W){
  }
  sign('A-LUX 1','WEST · ZENTRUM',-300,-392,Math.PI*.08);sign('A-LUX 1','OST · TANKEN/LADEN',315,-382,-Math.PI*.10);
 
- window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:350,z:-350,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount}
+ window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:350,z:-350,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount,extraCars149:expansion149.length}
 }

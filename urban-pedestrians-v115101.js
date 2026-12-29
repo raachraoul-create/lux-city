@@ -1,3 +1,4 @@
+import {extraUrbanRoutes149,sharedActor149} from './population-expansion-v115149.js';
 import {cityPopulationCapacity146,urbanPopulation146} from './traffic-population-v115146.js';
 import {stepNeighborhoodWalker} from './neighborhood-walk-plan-v115100.js';
 import {verifiedUrbanWalks} from './urban-walk-plan-v115101.js';
@@ -10,7 +11,7 @@ const timer=setInterval(()=>{
 },250);
 function mount(W,R,C){
  if(window.LuxUrbanPedestrians101)return;const T=W.THREE,roadClear=(r,x,z)=>!R.roadPaths.some(q=>q!==r&&q.kind==='city'&&(roadProjection(q.pts,x,z)?.d2??Infinity)<(q.width/2+1.6)**2),plan=verifiedUrbanWalks({roads:R.roadPaths,blocked:(x,z,r)=>C.blockedStatic(x,z,r),roadClear});
- const busyCity=cityPopulationCapacity146(matchMedia('(pointer:coarse)').matches||innerWidth<900,navigator.hardwareConcurrency,navigator.deviceMemory),actors=[],countBefore=W.npcs.length,spawns=[],pending=urbanPopulation146(plan.routes,busyCity);let attempts=0,assignTimer=null,ready=false;
+ const busyCity=cityPopulationCapacity146(matchMedia('(pointer:coarse)').matches||innerWidth<900,navigator.hardwareConcurrency,navigator.deviceMemory),actors=[],countBefore=W.npcs.length,spawns=[],pending=extraUrbanRoutes149(urbanPopulation146(plan.routes,busyCity),busyCity);let attempts=0,assignTimer=null,ready=false;
  const frustum=new T.Frustum(),matrix=new T.Matrix4(),point=new T.Vector3();
  function visibleFromCamera(x,z){W.camera.updateMatrixWorld(true);matrix.multiplyMatrices(W.camera.projectionMatrix,W.camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix);return frustum.containsPoint(point.set(x,1.05,z))}
  function spawnClear(x,z){return (window.LuxEmergencyTraffic118?.npcMayAppear(W,x,z)??true)&&!C.blockedStatic(x,z,.46)&&!C.blocked(x,z,.46,{dynamic:false})&&!W.npcs.some(p=>p.visible!==false&&Math.hypot(p.position.x-x,p.position.z-z)<1.1)}
@@ -20,13 +21,13 @@ function mount(W,R,C){
  }
  function assign(){
   if(ready)return;const gameReady=document.body.classList.contains('game-ready');attempts++;
-  for(let i=0;i<pending.length;){const route=pending[i],dst=safeInitialDestination(route,gameReady),chosen=selectExisting(gameReady);if(!dst||!chosen){i++;continue}const p=chosen.a,u=p.userData,old={x:p.position.x,z:p.position.z,visible:p.visible!==false,playerDistance:chosen.d,cameraVisible:visibleFromCamera(p.position.x,p.position.z)};
+  for(let i=0;i<pending.length;){const route=pending[i],dst=safeInitialDestination(route,gameReady);if(!dst){i++;continue;}const fresh=route.newActor149,chosen=fresh?null:selectExisting(gameReady);let p,old;if(fresh){const models=W.npcs.filter(a=>a.userData.aiHuman720&&a.userData.limbs&&a.userData.headRoot720&&a.userData.lowerArms720&&!a.userData.extraPed149&&!a.userData.customer740&&!a.userData.emergencyCrew147);const source=models[(actors.length*5+2)%models.length];if(!source){i++;continue;}const {root,refs,sharedMeshes}=sharedActor149(T,source),u=source.userData;p=root;p.userData={aiHuman720:true,extraPed149:true,city440:true,city450:true,limbs:{arms:u.limbs.arms.map(n=>refs.get(n)),legs:u.limbs.legs.map(n=>refs.get(n))},headRoot720:refs.get(u.headRoot720),lowerArms720:u.lowerArms720.map(n=>refs.get(n)),lowerLegs720:u.lowerLegs720.map(n=>refs.get(n)),baseHeadY720:u.baseHeadY720,humanHeight:u.humanHeight,idlePhase720:actors.length*.8,citizenName:['Lina M.','Noah S.','Emma K.','Leo B.'][actors.filter(a=>a.route.newActor149).length%4],citizenJob:'Passant',sharedGeometry149:sharedMeshes,routineExcluded:true,neighborhoodResident100:true};if(u.phone720)p.userData.phone720=refs.get(u.phone720);p.visible=false;W.scene.add(p);W.npcs.push(p);old={newActor:true,visible:false,playerDistance:null,cameraVisible:false};}else{if(!chosen){i++;continue;}p=chosen.a;old={x:p.position.x,z:p.position.z,visible:p.visible!==false,playerDistance:chosen.d,cameraVisible:visibleFromCamera(p.position.x,p.position.z)};}const u=p.userData;
    // One initial off-screen spawn assignment only. Runtime movement is always
    // a short physical step, never a jump on a schedule or blocked waypoint.
    p.visible=false;u.neighborhoodResident100=true;u.urbanResident101=true;u.safePed860=true;u.safeDerived880=true;u.routineExcluded=true;u.dailyActivity880='leisure';u.insideHome880=false;u.route=route.points;u.routeIndex=dst.index;u.walkSpeed=.96+(actors.length%4)*.075;u.pause=0;
    if(u.lifeBag880)u.lifeBag880.visible=actors.length%2===1;if(u.lifeCup880)u.lifeCup880.visible=false;
    p.position.set(dst.x,.105,dst.z);const next=route.points[(dst.index+1)%route.points.length];p.rotation.y=Math.atan2(next[0]-dst.x,next[1]-dst.z);p.visible=true;
-   const actor={person:p,route,index:dst.index,speed:u.walkSpeed,pause:.4+actors.length*.15,phase:actors.length*1.35,moved:0,waiting:false,steps:0};actors.push(actor);spawns.push({route:route.id,actorIndex:W.npcs.indexOf(p),old,spawn:[dst.x,dst.z],spawnIndex:dst.index,initialBeforeReady:!gameReady,destinationOffscreen:dst.offscreen,countBefore:W.npcs.length,countAfter:W.npcs.length});pending.splice(i,1);
+   const actor={person:p,route,index:dst.index,speed:u.walkSpeed,pause:.4+actors.length*.15,phase:actors.length*1.35,moved:0,waiting:false,steps:0};actors.push(actor);spawns.push({route:route.id,actorIndex:W.npcs.indexOf(p),old,spawn:[dst.x,dst.z],spawnIndex:dst.index,initialBeforeReady:!gameReady,destinationOffscreen:dst.offscreen,countBefore:W.npcs.length-(fresh?1:0),countAfter:W.npcs.length});pending.splice(i,1);
   }
   if(!pending.length||attempts>=80){ready=true;if(assignTimer!==null)clearInterval(assignTimer)}
  }
