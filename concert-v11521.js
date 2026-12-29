@@ -104,7 +104,7 @@ function init(W,I){
   }
   playing=false;present();
  }
- function volume(){if(bus){const amount=Math.max(0,Math.min(1,Number(slider.value)/100));bus.gain.setTargetAtTime(2.3*amount,context.currentTime,.025)}}
+ function volume(){if(bus){const amount=Math.max(0,Math.min(1,Number(slider.value)/100));const mix=window.LuxAudio840?.settings,city=mix?.enabled===false?0:(mix?.music??100)/100;bus.gain.setTargetAtTime(2.3*amount*city,context.currentTime,.025)}}
  function saveVolume(){try{localStorage.setItem(volumeKey,slider.value)}catch{}}
  async function start(){
   if(!inside())return;
@@ -144,6 +144,7 @@ function init(W,I){
   if(!show&&!more.hidden){more.hidden=true;list.setAttribute('aria-expanded','false')}
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();check()});
+ addEventListener('luxcity:audio-change',volume);
  setInterval(check,110);
  W.registerTick?.(dt=>{
   if(!inside())return;clock+=dt;

@@ -14,6 +14,7 @@ style.textContent=`
 #luxMenu.open{display:block}
 #luxMenu button{display:block!important;width:100%!important;margin:5px 0!important;padding:10px 8px!important;font-size:13px!important;text-align:left}
 #luxMenu button#logout{margin-top:14px!important}
+@media (min-width:901px){#hud #sound840{position:fixed!important;left:10px;top:57px;z-index:72;pointer-events:auto!important;font:700 14px/20px Arial!important;min-height:44px!important;padding:8px 11px!important;white-space:nowrap}body:has(#luxMenu.open) #hud #sound840{left:230px}}
 @media (orientation:landscape) and (max-height:520px) and (any-pointer:coarse){
  #hud #sound840{min-width:52px!important;min-height:44px!important;width:auto!important;box-sizing:border-box;font:700 13px/20px Arial!important;pointer-events:auto!important;padding:7px 8px!important;white-space:nowrap}
 }
@@ -32,10 +33,9 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target)&&e.target!==to
 
 function organize(){
  const sound=document.getElementById('sound840');
- if(sound&&compactSound.matches&&(sound.parentElement!==hud||sound.previousElementSibling!==toggle))hud.insertBefore(sound,toggle.nextSibling);
- if(sound&&!compactSound.matches&&sound.parentElement!==menu)menu.appendChild(sound);
+ if(sound&&(sound.parentElement!==hud||sound.previousElementSibling!==toggle))hud.insertBefore(sound,toggle.nextSibling);
  [...hud.querySelectorAll('button')].forEach(b=>{
-   if(b===toggle||(b===sound&&compactSound.matches))return;
+   if(b===toggle||b===sound)return;
    menu.appendChild(b);
  });
  const personal=[...menu.querySelectorAll('button')].find(b=>b.textContent.trim().toUpperCase()==='PERSONAL');

@@ -24,7 +24,7 @@ begin();
  await button.onclick({stopPropagation(){}});assert.equal(contextCount,1);assert(window.LuxAudio840.active);
  assert.equal(button.textContent,'Ton aus');assert.equal(button.attrs['aria-pressed'],'true');
  await button.onclick({stopPropagation(){}});assert(!window.LuxAudio840.active);assert.equal(contextCount,1);
- orientation.matches=false;listener();assert.match(button.textContent,/STADTTON STARTEN/);
+ orientation.matches=false;listener();assert.match(button.textContent,/TON AN/);
  orientation.matches=true;listener();assert.equal(button.textContent,'Ton an');
  assert(!window.LuxAudio840.active);assert.equal(contextCount,1);
  console.log('PASS city audio creates no context at startup, one explicit toggle, no auto-unmute when layout changes');
