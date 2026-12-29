@@ -13,7 +13,7 @@ export function cloudPixels(size=256){
 }
 export function skyState(hour,state='clear',cloudCover){
  const h=mod(Number.isFinite(+hour)?+hour:12,24),light=Math.min(smooth(5.4,8.1,h),1-smooth(17.5,20.6,h)),twilight=Math.max(smooth(4.8,6.1,h)*(1-smooth(7.5,8.5,h)),smooth(17,18.3,h)*(1-smooth(19.3,20.9,h)));
- const cover=clamp(Number.isFinite(+cloudCover)?+cloudCover/100:state==='rain'||state==='fog'?.94:state==='cloudy'||state==='snow'?.80:.12),bad=state==='rain'||state==='fog'||state==='snow',overcast=clamp(cover*.55+(bad?.38:state==='cloudy'?.17:0));
+ const cover=clamp(Number.isFinite(+cloudCover)?+cloudCover/100:state==='rain'||state==='fog'?.94:state==='cloudy'||state==='snow'?.80:state==='unknown'?.50:.12),bad=state==='rain'||state==='fog'||state==='snow',overcast=clamp(cover*.55+(bad?.38:state==='cloudy'?.17:0));
  const stars=state==='clear'?(1-light)*(1-cover)*smooth(.50,.96,1-light):0;
  return{daylight:light,twilight,night:1-light,cover,overcast,stars,halo:smooth(.38,.95,1-light),cloudTint:state==='rain'?0x777f8d:state==='fog'?0xa2adb7:state==='snow'?0xc9d2dc:0xf0f0ee};
 }

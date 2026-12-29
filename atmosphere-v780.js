@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import {cloudPixels,skyState,lampSources,closestLampSources} from './atmosphere-plan-v11598.js';
+import {cloudPixels,skyState,lampSources,closestLampSources} from './atmosphere-plan-v11598.js?b=20261229v143';
 let q=setInterval(()=>{if(!window.LuxWorld?.scene||!window.LuxLife||!(window.LuxWeather770||window.LuxWeather560))return;clearInterval(q);try{init()}catch(e){console.warn('Lux atmospheric sky unavailable',e)}},260);
 function init(){
  const W=LuxWorld,S=W.scene,L=LuxLife,weather=window.LuxWeather770||window.LuxWeather560,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
