@@ -29,7 +29,7 @@ export function installCurtainWall(T,material,anisotropy=1){
  const tile=new T.DataTexture(curtainWallPixels(),TOWER_TILE_SIZE,TOWER_TILE_SIZE,T.RGBAFormat);
  tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.magFilter=T.LinearFilter;tile.minFilter=T.LinearMipmapLinearFilter;tile.generateMipmaps=true;tile.anisotropy=anisotropy;tile.needsUpdate=true;
  const night={value:0};material.userData.luxCurtainNight=night;
- material.customProgramCacheKey=()=> 'lux-district-curtain-wall-v110';
+ material.customProgramCacheKey=()=> 'lux-district-curtain-wall-v142';
  material.onBeforeCompile=shader=>{
   shader.uniforms.luxCurtainTile={value:tile};shader.uniforms.luxCurtainNight=night;
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
@@ -53,9 +53,16 @@ if(luxCurtainSide>.5){
  vec3 curtain=texture2D(luxCurtainTile,luxCurtainUV).rgb;
  vec2 cell=floor(luxCurtainUV);
  vec2 pane=fract(luxCurtainUV);
- // One stable per-window hash replaces the previous hash -- no second texture.
- float tone=fract(sin(dot(cell+vec2(luxCurtainSeed*.371,luxCurtainSeed*.719),vec2(12.9898,78.233)))*43758.5453);
- float style=fract(luxCurtainSeed*.173+0.57);
+ // The face seed is an integer at each vertex, but perspective interpolation
+ // introduces tiny fractional noise. A high-gain sine hash magnified that
+ // noise into bright, speckled pixels, particularly in emissive night panes.
+ // Recover the exact integer and keep all arithmetic below 2^24, so every
+ // pixel of the same pane receives a stable tone across GPU implementations.
+ float seed=floor(luxCurtainSeed+0.5);
+ vec2 canonicalCell=mod(cell,251.0);
+ float h=mod(canonicalCell.x*37.0+canonicalCell.y*71.0+mod(seed,251.0)*13.0,251.0);
+ float tone=mod(h*h*13.0+h*17.0+19.0,251.0)/251.0;
+ float style=fract(seed*.173+0.57);
  vec3 tint=mix(vec3(.91,1.015,1.12),vec3(1.12,1.035,.91),smoothstep(.15,.85,style));
  // Keep actual frame/mullion and darker horizontal spandrel outside the lit area.
  float glass=smoothstep(.030,.065,pane.x)*(1.0-smoothstep(.935,.970,pane.x))*smoothstep(.115,.145,pane.y)*(1.0-smoothstep(.945,.977,pane.y))*smoothstep(.008,.018,abs(pane.x-.5));
