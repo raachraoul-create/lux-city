@@ -1,13 +1,15 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{let B=window.LuxVehicleBusiness760||window.LuxVehicleBusiness750,W=window.LuxWorld;if(!B?.groups?.[1]||!W?.scene||!window.LuxLife)return;clearInterval(q);init(B,W)},360);
 function init(B,W){
  const g=B.groups[1],mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  if(g.getObjectByName('LuxWorkshopVisual1050'))return;
  const root=new T.Group();root.name='LuxWorkshopVisual1050';g.add(root);
- const M=(c,r=.62,m=.06,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
+ // Local immutable materials and identical, synchronized emissive families.
+ const materialBank=new Map();const M=(c,r=.62,m=.06,e=0,ei=0)=>{const k=[c,r,m,e,ei].join('|');let mat=materialBank.get(k);if(!mat){mat=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});materialBank.set(k,mat)}return mat};
  const A=(geo,mat,x,y,z,p=root)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;p.add(o);return o};
- const metal=M(0x70787c,.30,.58),dark=M(0x252b2f,.42,.38),yellow=M(0xd5ad42,.56,.12),red=M(0xa23b36,.54,.16),blue=M(0x365c78,.54,.18),rubber=M(0x111416,.82),wood=M(0x755640,.80),warm=[],screens=[];
- function screen(x,y,z,w=.72,h=.40,c=0x66c5ed){let m=M(0x10181e,.16,.34,c,.24);screens.push(m);A(new T.BoxGeometry(w,h,.035),m,x,y,z);A(new T.BoxGeometry(w+.07,h+.07,.025),dark,x,y,z+.025)}
+ const metal=M(0x70787c,.30,.58),dark=M(0x252b2f,.42,.38),yellow=M(0xd5ad42,.56,.12),red=M(0xa23b36,.54,.16),blue=M(0x365c78,.54,.18),rubber=M(0x111416,.82),wood=M(0x755640,.80),warm=new Set(),screens=new Set();
+ function screen(x,y,z,w=.72,h=.40,c=0x66c5ed){let m=M(0x10181e,.16,.34,c,.24);screens.add(m);A(new T.BoxGeometry(w,h,.035),m,x,y,z);A(new T.BoxGeometry(w+.07,h+.07,.025),dark,x,y,z+.025)}
  function lift(x,z){
    for(const sx of[-1,1]){
      A(new T.BoxGeometry(.22,2.55,.28),yellow,x+sx*.95,1.28,z);
@@ -62,7 +64,8 @@ function init(B,W){
  for(const x of[-4,0,4]){Y(new T.BoxGeometry(.10,.02,6.4),yellow,x,.065,10.8);Y(new T.BoxGeometry(2.7,.02,.10),yellow,x,.066,13.5)}
  // parts pallets, oil and service sign
  if(!mobile)for(const x of[-5.0,5.0]){Y(new T.BoxGeometry(1.8,.14,1.2),wood,x,.08,13.9);for(let k=0;k<3;k++)Y(new T.BoxGeometry(1.5,.34,1.0),M(0x9a7650,.88),x,.34+k*.34,13.9)}
- for(const x of[-5.5,5.5]){Y(new T.CylinderGeometry(.055,.075,4.3,8),dark,x,2.15,13.0);let lm=M(0xffdfa9,.26,.02,0xffbb58,0);warm.push(lm);Y(new T.BoxGeometry(.40,.18,.25),lm,x,4.18,13.0)}
+ for(const x of[-5.5,5.5]){Y(new T.CylinderGeometry(.055,.075,4.3,8),dark,x,2.15,13.0);let lm=M(0xffdfa9,.26,.02,0xffbb58,0);warm.add(lm);Y(new T.BoxGeometry(.40,.18,.25),lm,x,4.18,13.0)}
+ const staticMerged=batchStaticDetails(T,root,{preserveTagged:true})+batchStaticDetails(T,yard,{preserveTagged:true});
  W.registerTick?.((dt)=>{let h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60,night=h>=19||h<6.5;for(const m of screens)m.emissiveIntensity+=( (.30-m.emissiveIntensity)*Math.min(1,dt*3));for(const m of warm)m.emissiveIntensity+=( (night?.9:.12)-m.emissiveIntensity)*Math.min(1,dt*2.4)});
- window.LuxWorkshopVisual1050={version:'10.5.0',root,yard}
+ window.LuxWorkshopVisual1050={version:'11.5.153',root,yard,staticMerged,materialCount:materialBank.size}
 }

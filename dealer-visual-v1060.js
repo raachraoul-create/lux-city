@@ -1,17 +1,19 @@
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let q=setInterval(()=>{let B=window.LuxVehicleBusiness760||window.LuxVehicleBusiness750,W=window.LuxWorld;if(!B?.groups?.[0]||!W?.scene||!window.LuxLife)return;clearInterval(q);init(B,W)},360);
 function init(B,W){
  const g=B.groups[0],mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
  if(g.getObjectByName('LuxDealerVisual1060'))return;
  const root=new T.Group();root.name='LuxDealerVisual1060';g.add(root);
- const M=(c,r=.58,m=.06,e=0,ei=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});
+ // Local immutable materials and identical, synchronized emissive families.
+ const materialBank=new Map();const M=(c,r=.58,m=.06,e=0,ei=0)=>{const k=[c,r,m,e,ei].join('|');let mat=materialBank.get(k);if(!mat){mat=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei});materialBank.set(k,mat)}return mat};
  const A=(geo,mat,x,y,z,p=root)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;p.add(o);return o};
- const dark=M(0x20272b,.34,.38),metal=M(0x8a9296,.26,.62),wood=M(0x755b44,.76),white=M(0xe8e7e2,.60,.08),gold=M(0xc8a24d,.42,.24),warm=[];
+ const dark=M(0x20272b,.34,.38),metal=M(0x8a9296,.26,.62),wood=M(0x755b44,.76),white=M(0xe8e7e2,.60,.08),gold=M(0xc8a24d,.42,.24),warm=new Set();
  function carPod(x,z,c){
    A(new T.CylinderGeometry(2.15,2.15,.16,40),M(0x5e6365,.44,.34),x,.08,z);
    A(new T.CylinderGeometry(1.92,1.92,.04,40),M(0xb8b8b4,.30,.24),x,.19,z);
    // highlight ring
-   let m=M(0xffe1a6,.22,.03,0xffc45e,0);warm.push(m);let r=A(new T.TorusGeometry(1.82,.045,8,32),m,x,.24,z);r.rotation.x=Math.PI/2;
+   let m=M(0xffe1a6,.22,.03,0xffc45e,0);warm.add(m);let r=A(new T.TorusGeometry(1.82,.045,8,32),m,x,.24,z);r.rotation.x=Math.PI/2;
  }
  function desk(x,z){
    A(new T.BoxGeometry(2.5,.14,1.2),wood,x,.78,z);
@@ -28,7 +30,7 @@ function init(B,W){
  carPod(-5,0,0xffffff);carPod(0,-.4,0x4b6b8c);carPod(5,.3,0x8a4e49);
  // ceiling lighting grid
  for(const z of[-4.2,-1.4,1.4,4.2])for(const x of[-7,-3.5,0,3.5,7]){
-   let m=M(0xffe9c4,.22,.02,0xffd083,0);warm.push(m);A(new T.BoxGeometry(1.7,.08,.26),m,x,5.70,z);
+   let m=M(0xffe9c4,.22,.02,0xffd083,0);warm.add(m);A(new T.BoxGeometry(1.7,.08,.26),m,x,5.70,z);
  }
  // sales consultation corner
  desk(-5.7,-4.8);desk(0,-4.8);desk(5.7,-4.8);
@@ -60,6 +62,7 @@ function init(B,W){
  function signTex(){let c=document.createElement('canvas');c.width=700;c.height=190;let x=c.getContext('2d');x.fillStyle='#17212a';x.fillRect(0,0,700,190);x.fillStyle='#e6bb55';x.font='900 60px Arial';x.textAlign='center';x.fillText('LUX CITY AUTO',350,88);x.fillStyle='#d9e2e7';x.font='700 28px Arial';x.fillText('NEUWAGEN · GEBRAUCHT · SERVICE',350,135);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
  Y(new T.BoxGeometry(7.8,2.0,.20),dark,0,1.95,15.2);
  Y(new T.PlaneGeometry(7.3,1.55),new T.MeshBasicMaterial({map:signTex(),toneMapped:false}),0,2.0,15.32);
+ const staticMerged=batchStaticDetails(T,root,{preserveTagged:true})+batchStaticDetails(T,yard,{preserveTagged:true});
  W.registerTick?.((dt)=>{let h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60,night=h>=19||h<6.5;for(const m of warm)m.emissiveIntensity+=( (night?1.0:.42)-m.emissiveIntensity)*Math.min(1,dt*2.4)});
- window.LuxDealerVisual1060={version:'10.6.0',root,yard}
+ window.LuxDealerVisual1060={version:'11.5.153',root,yard,staticMerged,materialCount:materialBank.size}
 }
