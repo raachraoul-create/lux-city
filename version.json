@@ -1,1 +1,1 @@
-{"version":"11.5.157","released_at":"2026-12-31","title":"Parkplätze und Garagen optimiert","notes":["Markierungen, Radstopper, Garagenwände und Schilder werden effizienter gerendert.","Alle Stellplätze, Nutzung, Beleuchtung und Geometrie bleiben erhalten."]}
+{"version": "11.5.158", "released_at": "2026-12-31", "title": "Türgeräusche korrigiert", "notes": ["Entfernte KI-Türen sind nicht mehr hörbar.", "Beim eigenen Betreten oder Verlassen erklingt jeweils ein einzelnes Türgeräusch."]}

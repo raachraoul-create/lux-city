@@ -4,7 +4,7 @@ function init(){
  let ctx,master,noise,unlocked=false,muted=false,opening=false,stepT=0,last={x:W.player.position.x,z:W.player.position.z},eng1,eng2,engG,roadSrc,roadFilter,roadG,ambSrc,ambFilter,ambG,rainFilter,rainG,revT=0,pageAway=false,nextMixAt=0,siren,sirenG,sirenJob=null,sirenTarget=0,sirenFrequency=0,musicBus,musicSrc,musicBuffer,musicTask,musicStatus="bereit",trafficOsc,trafficG,fieldBuffer,fieldTask,engineSample,engineKind,citySample,voiceSample,voiceUntil=0,trafficSample,lastTraffic=null,nextTraffic=0,stepIndex=0,fieldStatus="bereit",fieldCounts={steps:0,motors:0,traffic:0,dialogue:0};
  const fieldIndex={"stepStreet0":[0.0,0.31],"stepStreet1":[0.43,0.31],"stepStreet2":[0.86,0.31],"stepStreet3":[1.29,0.31],"stepStreet4":[1.72,0.31],"stepStreet5":[2.15,0.31],"stepStreet6":[2.58,0.31],"stepStreet7":[3.01,0.31],"stepTile0":[3.44,0.275],"stepTile1":[3.835,0.275],"stepTile2":[4.23,0.275],"stepTile3":[4.625,0.275],"stepTile4":[5.02,0.275],"stepTile5":[5.415,0.275],"petrol":[5.81,3.69],"diesel":[9.62,4.89],"electric":[14.63,4.89],"traffic0":[19.64,10.0],"traffic1":[29.76,14.0],"cityBed":[43.88,4.09],"voice0":[48.09,2.310417],"voice1":[50.520417,3.239208],"voice2":[53.879625,1.637042],"voice3":[55.636667,3.157917],"voice4":[58.914583,1.404833],"voice5":[60.439417,1.393208],"voice6":[61.952625,2.449708],"voice7":[64.522333,2.32075],"voice8":[66.963083,2.159458],"voice9":[69.242542,2.287167],"voice10":[71.649708,1.126208],"voice11":[72.895917,2.03175],"voice12":[75.047667,1.76475],"voice13":[76.932417,1.857625]}, dialogueLines=["Ich muss noch schnell im Lux Markt einkaufen.","Ich bin gerade auf dem Weg zur Arbeit oder mitten in der Schicht.","Ich hole mir gerade etwas zu essen.","Feierabend – ich bin noch ein bisschen in der Stadt unterwegs.","Ich bin auf dem Heimweg.","Ganz schön nass heute.","Bei dem Regen ist weniger los auf der Straße.","Guten Morgen. Ich bin gerade auf dem Weg.","Feierabend wäre jetzt nicht schlecht.","Abends wird es hier endlich etwas ruhiger.","Schönen Tag noch.","Heute ist einiges los in der Stadt.","Ich muss gleich weiter zur Arbeit.","Man kennt hier langsam seine Leute."];
  const detailIndex={"horn0":[0.0,1.25],"horn1":[1.37,1.0],"horn2":[2.49,1.15],"police":[3.76,1.9],"ambulance":[5.78,2.55],"fire":[8.45,2.5],"rain":[11.07,9.9],"impact0":[21.09,1.35],"impact1":[22.56,1.5],"door":[24.18,0.73]};
- let detailBuffer,detailTask,detailStatus="bereit",sirenSample,rainSample,hornSample,impactSample,doorSample,lastHorn=-Infinity,lastImpact=-Infinity,lastDoor=-Infinity;const detailCounts={horns:0,impacts:0,doors:0,sirens:0,rain:0};
+ let detailBuffer,detailTask,detailStatus="bereit",sirenSample,rainSample,hornSample,impactSample,doorSample,lastHorn=-Infinity,lastImpact=-Infinity,lastDoor=-Infinity,lastNpcDoor=-Infinity;const detailCounts={horns:0,impacts:0,doors:0,sirens:0,rain:0};
  const serviceIndex={"medHelp":[0.0,4.055792],"medReturn":[4.175792,2.368458],"policeHelp":[6.66425,3.579792],"policeReturn":[10.364042,2.697417]};let serviceBuffer,serviceTask,serviceSpoken=0;
  const npcIndex150={"npc150_00":[0,0.0,4.348844],"npc150_01":[0,4.488844,4.358413],"npc150_02":[0,8.987256,3.768073],"npc150_03":[0,12.895329,3.584717],"npc150_04":[0,16.620045,3.931701],"npc150_05":[0,20.691746,3.999909],"npc150_06":[0,24.831655,4.312154],"npc150_07":[0,29.28381,4.776327],"npc150_08":[0,34.200136,5.263764],"npc150_09":[0,39.6039,3.841179],"npc150_10":[0,43.585079,4.176327],"npc150_11":[0,47.901406,4.23288],"npc150_12":[0,52.274286,3.257778],"npc150_13":[0,55.672063,4.750975],"npc150_14":[0,60.563039,3.81941],"npc150_15":[1,0.0,2.225442],"npc150_16":[1,2.365442,3.418549],"npc150_17":[1,5.923991,4.440998],"npc150_18":[1,10.504989,3.015147],"npc150_19":[1,13.660136,3.713288],"npc150_20":[1,17.513424,3.992381],"npc150_21":[1,21.645805,3.691429],"npc150_22":[1,25.477234,3.742177],"npc150_23":[1,29.35941,3.784082],"npc150_24":[1,33.283492,3.673968],"npc150_25":[1,37.09746,4.589932],"npc150_26":[1,41.827392,4.126757],"npc150_27":[1,46.09415,3.042721],"npc150_28":[1,49.276871,3.274649],"npc150_29":[1,52.691519,4.276871]};let npcBuffer150,npcBank150=-1,npcTask150=null,npcRequest150=null,npcSpoken150=0,npcLast150=null;
  const storageKey="luxcity_audio_v140",clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
@@ -93,7 +93,29 @@ function init(){
  function recordedHorn(ai=false){if(!unlocked||quiet()||settings.sfx<=0)return;const now=ctx.currentTime;if(now-lastHorn<(ai?1.8:.45))return;lastHorn=now;stopClip(hornSample);hornSample=useClip('horn'+(detailCounts.horns%3),{volume:ai?.28:.65,rate:.98+(detailCounts.horns%3)*.035});if(hornSample){detailCounts.horns++;return}if(ai)tone(330,.16,.022,'triangle');else{tone(370,.22,.048,'triangle');setTimeout(()=>tone(465,.20,.032,'triangle'),22)}}
  function horn(){recordedHorn(false)}
  function aiHorn(){recordedHorn(true)}
- function door(){if(!unlocked||quiet()||settings.sfx<=0)return;const now=ctx.currentTime;if(now-lastDoor<.25)return;lastDoor=now;stopClip(doorSample);doorSample=useClip('door',{volume:.55});if(doorSample){detailCounts.doors++;return}tone(115,.08,.026,'sine',82);burst(.018,.10,250,900)}
+ // The same car-door recording used to play at full volume for every NPC
+ // business visit anywhere in the city. NPCs now produce at most a quiet
+ // nearby closing cue; actual player passages have a separate, single cue.
+ function door(event){
+   if(!unlocked||quiet()||settings.sfx<=0)return;
+   const now=ctx.currentTime,npc=event?.source==='npc';
+   if(npc){
+     const distance=Number(event.distance),pc=window.LuxPlayerCar840||window.LuxPlayerCar750||window.LuxPlayerCar710;
+     if(!Number.isFinite(distance)||distance<0||distance>=6||pc?.driving||window.LuxHomes520?.inside||window.LuxInteriors530?.inside||window.LuxConcert11521?.playing)return;
+     if(now-lastNpcDoor<2.8||now-lastDoor<1.0||!detailBuffer)return;
+     const volume=.10*(1-distance/6);
+     if(volume<.015)return;
+     lastNpcDoor=now;
+     stopClip(doorSample);doorSample=useClip('door',{volume});
+     if(doorSample)detailCounts.doors++;
+     return;
+   }
+   if(now-lastDoor<.25)return;
+   lastDoor=now;stopClip(doorSample);doorSample=useClip('door',{volume:.36});
+   if(doorSample){detailCounts.doors++;return}
+   // A quiet fallback is reserved for a real player action.
+   burst(.012,.065,250,900);
+ }
  function warningBeep(){tone(720,.10,.025,'sine')}
  function bell(){tone(920,.13,.022,'sine',1100)}
  function foot(indoor){const k=(indoor?'stepTile':'stepStreet')+(stepIndex++%(indoor?6:8));const c=useClip(k,{volume:indoor?.62:.80,rate:.94+(stepIndex%5)*.026});if(c){fieldCounts.steps++;return}burst(indoor?.020:.028,indoor?.088:.068,indoor?275:430,indoor?820:1330);tone(indoor?108:119,.057,indoor?.012:.011,'sine',indoor?76:86)}
