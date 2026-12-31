@@ -79,8 +79,9 @@ function loop(t){
  // A slow frame should not slow down steering or discard half of the walking step.
  // Keep the original individual step cap; bound catch-up to two steps and render only once.
  const budget=Math.min(.08,elapsed/1000),steps=budget>.04001?2:1,dt=budget/steps;
- for(let i=1;i<=steps;i++)stepWorld(dt,t-(steps-i)*dt*1000,i===steps);
- r.render(s,cam)
+ const renderNow=globalThis.LuxPortal1500?.shouldRender!==false;
+ for(let i=1;i<=steps;i++)stepWorld(dt,t-(steps-i)*dt*1000,renderNow&&i===steps);
+ if(renderNow)r.render(s,cam)
 }
 function rebaseFrameClock(){last=null}
 function usesLegacyTraffic(data,roadNetwork){

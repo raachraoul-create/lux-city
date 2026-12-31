@@ -27,9 +27,9 @@ function init(){
 
  function rack(x,z,rot=0,count=4){
    let g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
-   for(let i=0;i<count;i++){let xx=(i-(count-1)/2)*.72;let r=A(new T.TorusGeometry(.34,.035,7,18,Math.PI),metal,xx,.34,0,g);r.rotation.x=Math.PI/2}
+   for(let i=0;i<count;i++){let xx=(i-(count-1)/2)*.72;A(new T.TorusGeometry(.34,.035,7,18,Math.PI),metal,xx,.34,0,g);for(const side of[-1,1])A(new T.CylinderGeometry(.036,.036,.34,7),metal,xx+side*.34,.17,0,g)}
  }
- rack(-148,66,Math.PI/2,5);rack(-84,41,Math.PI/2,4);rack(-151,32,0,5);
+ rack(-148,66,Math.PI/2,5);rack(-84,41,Math.PI/2,4);rack(-157.3,31.2,0,5);
 
  function bollard(x,z){A(new T.CylinderGeometry(.09,.11,.78,10),dark,x,.39,z);A(new T.CylinderGeometry(.10,.10,.05,10),yellow,x,.73,z)}
  for(const [x,z] of [[-145,34],[-141,34],[-137,34],[-112,-10],[-108,-10],[-104,-10],[-92,47],[-88,47],[-84,47]])bollard(x,z);
@@ -44,7 +44,7 @@ function init(){
  function bin(x,z){
    A(new T.CylinderGeometry(.25,.30,.72,12),dark,x,.36,z);A(new T.CylinderGeometry(.32,.32,.08,12),metal,x,.77,z);
  }
- for(const p of[[-16,-108],[16,108],[-96,-82],[96,-82],[-96,100],[-148,38]])bin(...p);
+ for(const p of[[-16,-108],[16,108],[-96,-82],[96,-82],[-96,100],[-140.3,35.6]])bin(...p);
 
  if(!mobile){
    function planter(x,z){A(new T.BoxGeometry(1.65,.42,.62),M(0x77736b,.90),x,.21,z);for(let k=-3;k<=3;k++){let f=A(new T.SphereGeometry(.13,8,6),M(k%2?0xc75763:0xd9a649,.74),x+k*.20,.54,z);f.scale.y=.72}}

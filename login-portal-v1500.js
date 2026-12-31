@@ -60,13 +60,13 @@ style.textContent=[
 '#login.luxPortal1500 .authTabs{background:#102536}#login.luxPortal1500 .authTab.active{background:linear-gradient(100deg,#a3fbf1,#69cde9)!important;color:#08212b!important}',
 '#login.luxPortal1500 .authPane input{background:#0a1b2a;border-color:#789faa67;color:#f3f9fc}#login.luxPortal1500 .authPane input:focus{border-color:#89eafa;box-shadow:0 0 0 3px #8df3fa2e}',
 '#login.luxPortal1500 .primaryBtn{background:linear-gradient(105deg,#8cefeb,#69c4e9)!important;color:#08232e!important}',
-'#luxLaunch1500{position:fixed;inset:0;z-index:1000;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;background:radial-gradient(ellipse at 50% 35%,#1f4554,#030811 71%);font-weight:900;color:#d6faff;letter-spacing:.23em;animation:portalExit1500 1.22s forwards}',
-'#luxLaunch1500 strong{font-size:clamp(30px,6vw,68px);letter-spacing:-.045em}#luxLaunch1500 .bar{display:block;width:170px;height:3px;background:#7bf7e7;box-shadow:0 0 19px #64e5ed;animation:portalLoad1500 1s}',
-'@keyframes portalLoad1500{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes portalExit1500{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}',
+'#luxLaunch1500{position:fixed;inset:0;z-index:1000;pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;background:radial-gradient(ellipse at 50% 35%,#1f4554,#030811 71%);font-weight:900;color:#d6faff;letter-spacing:.08em;text-align:center;padding:20px;box-sizing:border-box;opacity:1}', 
+'#luxLaunch1500 strong{font-size:clamp(30px,6vw,68px);letter-spacing:-.045em}#luxLaunch1500 .bar{position:relative;display:block;width:min(230px,70vw);height:4px;background:#41606a;border-radius:4px;overflow:hidden}#luxLaunch1500 .bar i{display:block;height:100%;width:35%;background:#7bf7e7;animation:portalLoad1500 1.4s ease-in-out infinite alternate}#luxLaunch1500 .status{font-size:clamp(12px,2vw,15px);max-width:480px;line-height:1.55}#luxLaunch1500 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#luxLaunch1500 button{font:700 13px Arial;color:#142632;background:#b9f4ed;padding:9px 13px;border-radius:8px;border:0}#luxLaunch1500 button[data-fallback]{background:#e4e9ec}', 
+'@keyframes portalLoad1500{from{transform:translateX(0)}to{transform:translateX(186%)}}',
 '@media(max-width:960px){#login.luxPortal1500 .authShell{grid-template-columns:minmax(0,1fr) minmax(305px,405px);padding:20px 16px;gap:17px}#login.luxPortal1500 .portalTitle1500{font-size:clamp(35px,5vw,60px)}#login.luxPortal1500 .portalArt1500{height:clamp(155px,29vh,260px)}#login.luxPortal1500 .authCard{padding:16px;min-height:285px}}',
 '@media(max-height:450px) and (orientation:landscape){#login.luxPortal1500 .authShell{padding:13px 17px;gap:13px}#login.luxPortal1500 .portalTitle1500{font-size:clamp(33px,5vw,53px);margin:6px 0 4px}#login.luxPortal1500 .portalSubtitle1500{font-size:10px;margin-bottom:7px}#login.luxPortal1500 .portalArt1500{height:clamp(145px,27vh,184px)}#login.luxPortal1500 .portalLeverPanel1500{padding:6px 11px;margin-top:7px}#login.luxPortal1500 .portalLeverInfo1500 strong{font-size:10px}#login.luxPortal1500 .portalLeverInfo1500 span{font-size:9px}#login.luxPortal1500 .authCard{min-height:280px;padding:12px}#login.luxPortal1500 .authCard:before{margin-bottom:6px}#login.luxPortal1500 .authTabs{margin-bottom:8px}#login.luxPortal1500 .authTab{padding:7px}#login.luxPortal1500 .authPane h2{font-size:19px}#login.luxPortal1500 .authPane .muted{font-size:10px;margin-bottom:6px}#login.luxPortal1500 .authPane label{margin:7px 0;font-size:11px}#login.luxPortal1500 .authPane input{padding:8px 10px}#login.luxPortal1500 .primaryBtn{padding:8px!important}}',
 '@media(max-width:700px) and (orientation:portrait){#login.luxPortal1500 .authShell{grid-template-columns:1fr;gap:18px;padding:22px 16px 35px}#login.luxPortal1500 .portalArt1500{height:210px}#login.luxPortal1500 .authCard{max-width:none}}',
-'@media(prefers-reduced-motion:reduce){#login.luxPortal1500 *,#login.luxPortal1500:after{transition:none!important;animation:none!important}#luxLaunch1500{animation-duration:.18s}}'
+'@media(prefers-reduced-motion:reduce){#login.luxPortal1500 *,#login.luxPortal1500:after{transition:none!important;animation:none!important}#luxLaunch1500 .bar i{animation:none}}'
 ].join('\n');document.head.appendChild(style);
 brand.innerHTML=[
 '<div class="portalEyebrow1500">LUXEMBURG · DEINE WELT</div>',
@@ -94,18 +94,80 @@ function power(value){
  card.inert=!on;
 }
 lever.onclick=()=>power(!on);power(false);
+// game-ready starts the base world and every async enhancement. It does NOT mean
+// the city is visually complete. Keep the opaque launch screen until actual
+// terrain, skyline, street details and nearby model loading settle, and the
+// renderer has painted a new frame. Incremental peripheral path repair and
+// distant LOD remain background jobs. Never expose a timer-driven legacy flash.
+let launch=null,start=0,lastFrame=null,frameWorld=null,raf=0,blocking=false,allowRender=false,showFallback=false,lastPending=[];
+const staticStages=[
+ ['Straßen und Landschaft',()=>!!window.LuxRoadNetwork1200?.root&&!!window.LuxGraphics950?.root&&!!window.LuxPremium940?.root&&!!window.LuxNature830?.root&&!!window.LuxVisual970?.root],
+ ['Stadtzentrum',()=>!!window.LuxDistrict11539?.node&&!!window.LuxStreets11569?.root&&!!window.LuxStreetscape11570?.root&&!!window.LuxLegacyCleanup83&&!!window.LuxRingApproach84?.mesh&&!!window.LuxRingCourts85?.root],
+ ['Wohngebiete und Häuser',()=>!!window.LuxResidentialYards1040?.root&&!!window.LuxPropertyRealism720&&!!window.LuxPremiumGardens93?.root&&!!window.LuxNeighborhoodAccess94&&!!window.LuxNeighborhoodDetail95&&!!window.LuxNeighborhoodInfill96&&!!window.LuxMixedUse97?.root],
+ ['Geschäfte und Einfahrten',()=>window.LuxFacadeLife103?.ready===true&&window.LuxShopfrontWalk104?.ready===true&&window.LuxShopCourts105?.ready===true&&window.LuxShelterAccess108?.ready===true&&window.LuxResidentialAccess129?.ready===true&&!!window.LuxRoadWear870?.root],
+ ['Beleuchtung, Texturen und Wetter',()=>{const f=window.LuxGroundFinish144?.report?.(),m=window.LuxDistrict11539?.finish?.masonrySource;return !!window.LuxDayNight720&&!!window.LuxAtmosphere780&&!!window.LuxWeather770&&!!window.LuxOutdoorShadows86&&!!f&&['asphalt','paving','grass'].every(k=>f.loaded[k]||f.errors[k])&&(f.mobile||f.quality!=='high'||f.loaded.normal||f.errors.normal)&&m==='google-flow-limestone-B'}],
+ ['Spielstand, Figuren und Fahrzeuge',()=>window.LuxCivicSession74?.started===true&&!!window.LuxAvatar950&&!!window.LuxPlayerDetail1000&&!!window.LuxAIPeople720&&!!window.LuxVehicleRebuild720?.active&&!!window.LuxVehiclePremium1120&&!!window.LuxParkingVisual920?.root&&!!window.LuxNPCTraffic73&&!!window.LuxNpcHuman151]
+];
+let majorReadyAt=null;
+function pending(){
+ const missing=staticStages.filter(([,ok])=>{try{return !ok()}catch{return true}}).map(([name])=>name);
+ if(missing.length){majorReadyAt=null;return missing}
+ if(majorReadyAt===null)majorReadyAt=performance.now();
+ // Nearby licensed models are LOD-streamed as players and traffic move.
+ // Keep the rebuilt modern fallback if a slow optional asset is still loading;
+ // never lock an indoors player or wait unboundedly for a moving NPC family.
+ const avatar=window.LuxRealAvatar11575?.state;
+ if(performance.now()-majorReadyAt<5000&&avatar!=='ready'&&avatar!=='fallback')return ['Spielerfigur'];
+ const indoors=window.LuxHomes520?.inside||window.LuxInteriors530?.inside;
+ if(!indoors&&performance.now()-majorReadyAt<2500&&(window.LuxNPCTraffic73.loading||window.LuxNpcHuman151.state==='loading'||window.LuxVehiclePrototype?.state==='loading'))return ['Feine Fahrzeug- und Figurdetails'];
+ return [];
+}
+function clearLaunch(){
+ if(raf)cancelAnimationFrame(raf);raf=0;launch?.remove();launch=null;blocking=false;allowRender=false;document.body.classList.remove('lux-world-loading1500');lastPending=[];
+}
+function renderCheck(){
+ raf=0;if(!blocking)return;
+ if(!document.body.classList.contains('game-ready')){clearLaunch();done=false;return}
+ const W=window.LuxWorld,R=W?.renderer,frame=R?.info?.render?.frame;
+ lastPending=pending();
+ // Explicit fallback is a recovery choice, not an automatic old-graphics reveal.
+ allowRender=(!lastPending.length||showFallback)&&!!W&&!W.graphicsPaused&&Number.isFinite(frame);
+ if(allowRender){
+   if(frameWorld===W&&lastFrame!==null&&frame>lastFrame){
+     clearLaunch();return;
+   }
+   if(frameWorld!==W||lastFrame===null){frameWorld=W;lastFrame=frame}
+ }else{lastFrame=null;frameWorld=null}
+ const status=launch?.querySelector('.status'),actions=launch?.querySelector('.actions');
+ const message=lastPending.length?'Aktuelle Grafik wird vorbereitet: '+lastPending[0]+' …':'Aktuelle Spielgrafik wird zum ersten Mal angezeigt …';
+ // A network/module failure should leave a clear way out, never a permanent
+ // black canvas. Ordinary slow loading continues and still reveals automatically.
+ if(performance.now()-start>45000&&actions){
+   actions.hidden=false;
+   const slowMessage='Einige Grafikdetails brauchen länger. Du kannst weiter warten oder das Spiel neu laden.';
+   if(status&&status.textContent!==slowMessage)status.textContent=slowMessage;
+   const fallback=actions.querySelector('[data-fallback]');
+   fallback.hidden=!W||W.graphicsPaused||!Number.isFinite(frame);
+ }else if(status&&status.textContent!==message){status.textContent=message}
+ raf=requestAnimationFrame(renderCheck);
+}
 function entered(){
  if(done||!document.body.classList.contains('game-ready'))return;
- done=true;power(false);
- const overlay=document.createElement('div');overlay.id='luxLaunch1500';overlay.setAttribute('aria-hidden','true');
- overlay.innerHTML='<strong>LUX CITY</strong><i class="bar"></i><span>LICHT AUS · SPIELSTART</span>';
- document.body.appendChild(overlay);
- setTimeout(()=>overlay.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?220:1280)
+ done=true;power(false);start=performance.now();majorReadyAt=null;lastFrame=null;frameWorld=null;showFallback=false;allowRender=false;blocking=true;
+ launch=document.createElement('div');launch.id='luxLaunch1500';launch.setAttribute('role','status');launch.setAttribute('aria-live','polite');
+ launch.innerHTML='<strong>LUX CITY</strong><span class="bar" aria-hidden="true"><i></i></span><span class="status">Aktuelle Spielgrafik wird vorbereitet …</span><div class="actions" hidden><button type="button" data-retry>Neu laden</button><button type="button" data-fallback>Mit verfügbaren Grafiken spielen</button></div>';
+ launch.querySelector('[data-retry]').onclick=()=>location.reload();
+ launch.querySelector('[data-fallback]').onclick=()=>{showFallback=true;lastFrame=null;frameWorld=null;};
+ document.body.classList.add('lux-world-loading1500');document.body.appendChild(launch);
+ // Suppress movement key presses during the transition; existing input/physics
+ // remain untouched once the loading screen is removed.
+ raf=requestAnimationFrame(renderCheck);
 }
-new MutationObserver(()=>{if(document.body.classList.contains('game-ready'))entered()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+addEventListener('keydown',e=>{if(blocking&&!e.target?.closest?.('#luxLaunch1500')&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}},true);
+new MutationObserver(()=>{if(document.body.classList.contains('game-ready'))entered();else if(done){clearLaunch();done=false}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 addEventListener('luxcity:manual-login',entered);
 if(document.body.classList.contains('game-ready'))entered();
-window.LuxPortal1500={version:'15.0.0',power,get powered(){return on}};
+window.LuxPortal1500={version:'15.0.1',power,get powered(){return on},get loading(){return blocking},get shouldRender(){return !blocking||allowRender},pending:()=>lastPending.slice()};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
 })();
