@@ -1,4 +1,6 @@
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+import {civicWindowPlan165} from './civic-window-plan-v115165.js';
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import {recessedBox} from "./doorway-recess-v115159.js";
 const wait=setInterval(()=>{if(window.LuxWorld){clearInterval(wait);init()}},150);
 function init(){
@@ -17,6 +19,7 @@ function init(){
   add(recessedBox(T,w,h,l,{width:entranceWidth,depth:entranceDepth}),wall,0,h/2,0,g);
   add(recessedBox(T,w+.5,.42,l+.5,{width:entranceWidth,depth:entranceDepth+.25}),dark,0,.21,0,g);
   add(new T.BoxGeometry(entranceWidth,.08,entranceDepth+.35),M(0x847f73,.9),0,.04,l/2-entranceDepth/2+.1,g);add(new T.BoxGeometry(w+.6,.48,l+.6),M(0x44494c,.45,.2),0,h+.24,0,g);
+  const civic=['bank','jobs','housing'].includes(d.id);
   if(d.factory){for(let i=-1;i<=1;i++)add(new T.CylinderGeometry(.55,.7,h*.7,14),M(0x8e9498,.5,.38),i*2.1,h+.9,-l*.18,g);for(let x=-w*.36;x<=w*.36;x+=3.2)add(new T.BoxGeometry(2,1.25,.14),glass,x,h*.62,l/2+.1,g)}
   else if(d.garage){const bw=w/(d.garage+1)-.45,mat=M(0x353b40,.35,.28),gap=entranceWidth/2+.03;
    for(let i=0;i<d.garage;i++){
@@ -25,22 +28,32 @@ function init(){
     // animated pedestrian door. Keep only the portions beside its jambs.
     for(const [a,b] of[[lo,Math.min(hi,-gap)],[Math.max(lo,gap),hi]])if(b-a>.12)add(new T.BoxGeometry(b-a,h*.55,.16),mat,(a+b)/2,h*.3,l/2+.09,g);
    }for(let x of[-w*.39,w*.39])add(new T.BoxGeometry(1.6,1.35,.16),glass,x,h*.7,l/2+.1,g)}
-  else {for(let x of[-w*.3,w*.3])for(let y of[h*.38,h*.67])add(new T.BoxGeometry(2.1,1.35,.14),glass,x,y,l/2+.1,g)}
-  for(let z of[-l*.27,l*.27])for(let y of[h*.38,h*.67]){add(new T.BoxGeometry(.14,1.25,1.8),glass,w/2+.1,y,z,g);add(new T.BoxGeometry(.14,1.25,1.8),glass,-w/2-.1,y,z,g)}
-  for(let x of[-w*.28,w*.28])add(new T.BoxGeometry(1.9,1.25,.14),glass,x,h*.56,-l/2-.1,g);
+  else if(!civic){for(let x of[-w*.3,w*.3])for(let y of[h*.38,h*.67])add(new T.BoxGeometry(2.1,1.35,.14),glass,x,y,l/2+.1,g)}
+  if(!civic)for(let z of[-l*.27,l*.27])for(let y of[h*.38,h*.67]){add(new T.BoxGeometry(.14,1.25,1.8),glass,w/2+.1,y,z,g);add(new T.BoxGeometry(.14,1.25,1.8),glass,-w/2-.1,y,z,g)}
+  if(!civic)for(let x of[-w*.28,w*.28])add(new T.BoxGeometry(1.9,1.25,.14),glass,x,h*.56,-l/2-.1,g);
   let hinge=new T.Group();hinge.position.set(-1.45,0,l/2+.13);let door=add(new T.BoxGeometry(2.9,3.65,.18),M(0x4c3428,.6,.05),1.45,1.825,0,hinge);let glassDoor=add(new T.BoxGeometry(1.85,2.35,.035),glass,1.45,2.05,.105,hinge);let handle=add(new T.BoxGeometry(.08,.55,.09),dark,2.55,1.82,.14,hinge);g.add(hinge);doorMeshes[d.id]={hinge,door,open:false};
   add(new T.BoxGeometry(5.4,.2,2.35),M(0x4c5154,.5,.3),0,3.35,l/2+1.0,g);for(let x of[-2.35,2.35])add(new T.CylinderGeometry(.055,.07,3.5,8),dark,x,1.75,l/2+2.05,g);
-  if(['bank','jobs','housing'].includes(d.id)){
+  if(civic){
    const stone=M(d.id==='bank'?0xb8b8b0:0xc2c5bd,.68,.04),trim=M(0x424c50,.38,.28),warm=M(0xd8c8a9,.58,.02);
    // Larger stone/glass civic storefront, grounded at the real navigable entrance.
    add(new T.BoxGeometry(w+.22,.50,.30),stone,0,.25,l/2+.24,g);
    add(new T.BoxGeometry(w+.35,.22,.33),trim,0,3.98,l/2+.24,g);
-   for(let x of[-w*.31,w*.31]){
-    add(new T.BoxGeometry(3.35,2.50,.15),trim,x,1.98,l/2+.21,g);
-    add(new T.BoxGeometry(3.12,2.22,.12),glass,x,1.98,l/2+.31,g);
-    for(let o of[-1.10,0,1.10])add(new T.BoxGeometry(.055,2.24,.05),trim,x+o,1.98,l/2+.39,g);
-    add(new T.BoxGeometry(3.22,.12,.20),stone,x,.73,l/2+.40,g);
+   // Every bay is drawn exactly once, in the same frame and glass palette.
+   // Static frame/pane/sill components are batched by material per building.
+   const winRoot=new T.Group();winRoot.name='LuxCivicWindows165';g.add(winRoot);
+   const glazing=M(0x7394a6,.18,.20),plan=civicWindowPlan165({w,l,h});
+   function piece(b,du,y,out,sx,sy,sz,mat){
+    const cc=Math.cos(b.yaw),ss=Math.sin(b.yaw),u=b.u+du;
+    const o=add(new T.BoxGeometry(sx,sy,sz),mat,b.x+cc*u+ss*out,y,b.z-ss*u+cc*out,winRoot);o.rotation.y=b.yaw;
    }
+   for(const b of plan){
+    const ww=b.width,hh=b.height;
+    piece(b,0,b.y,.10,ww,hh,.14,trim);
+    piece(b,0,b.y,.192,ww-.22,hh-.22,.08,glazing);
+    for(const o of[-ww*.29,0,ww*.29])piece(b,o,b.y,.24,.055,hh-.22,.045,trim);
+    piece(b,0,b.y-hh/2-.035,.195,ww+.12,.105,.23,stone);
+   }
+   winRoot.userData.windows=plan;winRoot.userData.merged=batchStaticDetails(T,winRoot);
    for(let x of[-2.2,2.2]){add(new T.BoxGeometry(.47,3.75,.28),stone,x,1.87,l/2+.23,g);add(new T.BoxGeometry(.20,.44,.17),warm,x,2.60,l/2+.40,g)}
   }
   if(['bakery','cafe','pub'].includes(d.id)){let aw=add(new T.BoxGeometry(7,.18,1.55),M(d.id==='bakery'?0x9b392f:d.id==='cafe'?0x355a48:0x493b36),0,3.65,l/2+.78,g);aw.rotation.x=-.08}
