@@ -1,4 +1,4 @@
-import {FUEL_SITE} from './fuel-access-plan-v115160.js?b=20261231v166';
+import {FUEL_SITE} from './fuel-access-plan-v115160.js?b=20261231v167';
 import {extraTraffic149} from './population-expansion-v115149.js';
 import {cityPopulationCapacity146} from './traffic-population-v115146.js';
 import {addMotorwayBarriers} from './motorway-barrier-batch-v115136.js';
