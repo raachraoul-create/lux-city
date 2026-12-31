@@ -1,5 +1,5 @@
 import {jacketGeometry,shoeGeometry} from './avatar-jacket-v11520.js';
-import {adultHeadGeometry,adultHairGeometry,adultGait} from './avatar-adult-v11571.js';
+import {adultHeadGeometry,adultHairGeometry,adultGait} from './avatar-adult-v11571.js?b=20261231walk158';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
 let q=setInterval(()=>{
@@ -145,8 +145,8 @@ function build(W){
   p.userData.limbs=L;p.userData.avatar720=true;p.userData.avatar930=true;p.userData.avatar950=true;p.userData.humanHeight=1.82;p.userData.headRoot950=head;p.userData.lowerArms950=lowerArms;p.userData.lowerLegs950=lowerLegs;p.userData.feet950=feet;p.userData.parts950=parts;
   let prev={x:p.position.x,z:p.position.z},phase=0,idle=0,blink=0,nextBlink=2.1;
   W.registerTick(dt=>{
-    const dx=p.position.x-prev.x,dz=p.position.z-prev.z,dist=Math.hypot(dx,dz);const sp=p.visible===false||dist>1.8?0:Math.min(11,dist/Math.max(dt,.001));prev={x:p.position.x,z:p.position.z};idle+=dt;phase+=dt*Math.min(10.5,sp*2.42);
-    const moving=sp>.16,run=Math.min(1,sp/8.5),breath=Math.sin(idle*1.25)*.0042;
+    const dx=p.position.x-prev.x,dz=p.position.z-prev.z,dist=Math.hypot(dx,dz);const sp=p.visible===false||dist>1.8?0:Math.min(11,dist/Math.max(dt,.001));prev={x:p.position.x,z:p.position.z};idle+=dt;phase+=dt*Math.min(10.5,sp*4.0);
+    const moving=sp>.16,run=Math.max(0,Math.min(1,(sp-1.8)/3.4)),breath=Math.sin(idle*1.25)*.0042;
     parts.chest.scale.y=1+breath;parts.chest.rotation.x+=((moving?.045*run:0)-parts.chest.rotation.x)*Math.min(1,dt*6);
     const torso=moving?Math.sin(phase)*.012:Math.sin(idle*.64)*.0035;parts.chest.rotation.z+=(torso-parts.chest.rotation.z)*Math.min(1,dt*5);parts.pelvis.position.y=.83+(moving?Math.abs(Math.sin(phase*2))*.009:Math.sin(idle*.8)*.002);
     parts.pelvis.rotation.y+=((moving?Math.sin(phase)*.024:0)-parts.pelvis.rotation.y)*Math.min(1,dt*6);
@@ -154,7 +154,7 @@ function build(W){
     nextBlink-=dt;if(nextBlink<0){blink=.105;nextBlink=2.4+Math.random()*4.4}if(blink>0)blink-=dt;for(const e of eyes){const t=blink>0?.055:female?.62:.39;e.scale.y+=(t-e.scale.y)*Math.min(1,dt*30)}
     for(let i=0;i<2;i++){
       if(!moving){let idleArm=(i===0?1:-1)*Math.sin(idle*.31)*.025;L.arms[i].rotation.z+=(idleArm-L.arms[i].rotation.z)*Math.min(1,dt*2.6);L.arms[i].rotation.x+=(Math.sin(idle*.21+i)*.020-L.arms[i].rotation.x)*Math.min(1,dt*2.2);L.legs[i].rotation.x+=(0-L.legs[i].rotation.x)*Math.min(1,dt*7)}
-      if(!female&&moving){const gait=adultGait(phase,sp),sign=i===0?1:-1;L.legs[i].rotation.x=-sign*gait.leg;L.arms[i].rotation.x=sign*gait.arm;L.arms[i].rotation.z=sign*(.025+run*.02)}
+      if(moving){const gait=adultGait(phase,sp),sign=i===0?1:-1;L.legs[i].rotation.x=-sign*gait.leg;L.arms[i].rotation.x=sign*gait.arm;L.arms[i].rotation.z=sign*(.025+run*.02)}
       const ls=L.legs[i].rotation.x,as=L.arms[i].rotation.x,k=moving?Math.max(0,-ls)*(.62+.14*run):0,el=moving?Math.max(0,-as)*(.28+.07*run):.035,fo=moving?Math.max(-.14,Math.min(.19,ls*.15)):0;
       lowerLegs[i].rotation.x+=(k-lowerLegs[i].rotation.x)*Math.min(1,dt*9);lowerArms[i].rotation.x+=(el-lowerArms[i].rotation.x)*Math.min(1,dt*8);feet[i].rotation.x+=(fo-feet[i].rotation.x)*Math.min(1,dt*9);
     }

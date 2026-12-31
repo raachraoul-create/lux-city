@@ -63,7 +63,7 @@ export function adultHairGeometry(T,style='Kurz',sides=32){
 // Walk/run pose from travelled distance/speed, independent of frame time and
 // old NPC animation. Values are applied to existing pivots; no collision change.
 export function adultGait(phase,speed){
- const run=clamp(speed/8.5,0,1),step=clamp(speed/.8,0,1),s=Math.sin(phase),c=Math.cos(phase);
- const leg=(.34+.32*run)*s*step,arm=(.24+.30*run)*s*step;
+ const run=clamp((speed-1.8)/3.4,0,1),step=clamp(speed/.8,0,1),s=Math.sin(phase),c=Math.cos(phase);
+ const leg=(.43+.25*run)*s*step,arm=(.25+.28*run)*s*step;
  return {leg,arm,knees:[Math.max(0,leg)*(.58+.23*run),Math.max(0,-leg)*(.58+.23*run)],elbows:[.055+Math.max(0,-arm)*.56,.055+Math.max(0,arm)*.56],lean:.025+.055*run,bob:Math.abs(c)*(.007+.009*run)*step}
 }
