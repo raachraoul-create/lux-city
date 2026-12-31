@@ -63,7 +63,30 @@ function widthAt(z){
  const a=Math.abs(z);
  return a<.30?1-.018*(a/.30)**2:a<.43?lerp(.982,.90,(a-.30)/.13):lerp(.90,.73,((a-.43)/.07)**1.35)
 }
-export function createCarBody(width,profile,color,wheelbase=1.48,radius=.36,style='sedan',sharedPaint=null){
+// Legacy traffic fitment uses the same side silhouette as the actual body.
+// Collision width/length and longitudinal wheelbase are not altered.
+export function npcWheelFit155(width,length,wheelbase,radius,front){
+ const fenderHalf=width*widthAt(wheelbase/length)*.506,halfTyre=radius*.28;
+ // A small front inset gives the tyre room to steer; straight wheels remain
+ // inside the physical fender instead of sitting outside the collision body.
+ const track=fenderHalf-halfTyre-.018-(front?.035:0);
+ return {track,halfTyre,radius,centerY:radius+.041,fenderHalf};
+}
+export function npcMirrorFit155(width,length,style){
+ const s=SHAPES[style]||SHAPES.sedan,u=.13,v=.25;
+ const f=length*(s.pos-s.cabin/2),r=length*(s.pos+s.cabin/2),rf=f+length*s.rise,rr=r-length*s.fall;
+ const x=lerp(width*.43,width*s.roof*.5,v)+Math.sin(Math.PI*v)*.038+Math.sin(Math.PI*u)*.018*v;
+ const y=lerp(s.shoulder-.01,s.height,v)+Math.sin(Math.PI*v)*.020+v*(Math.sin(Math.PI*u)*.06-.035);
+ const z=lerp(lerp(f,r,u),lerp(rf,rr,u),v);
+ return {anchor:[x-.018,y,z],housing:[width*.5-.035,y+.018,z-.024]};
+}
+// Rail feet meet the crowned roof geometry at the same parametric points.
+export function npcRoofFit155(width,length,style){
+ const s=SHAPES[style]||SHAPES.sedan,f=length*(s.pos-s.cabin/2),r=length*(s.pos+s.cabin/2),rf=f+length*s.rise,rr=r-length*s.fall,x=width*.27;
+ const point=u=>{const edge=width*s.roof*.5+Math.sin(Math.PI*u)*.018,v=(x/edge+1)/2;return [x,s.height+Math.sin(Math.PI*u)*.06-.035+.05*Math.sin(Math.PI*v),lerp(rf,rr,u)]};
+ return [point(.18),point(.82)];
+}
+export function createCarBody(width,profile,color,wheelbase=1.48,radius=.36,style='sedan',sharedPaint=null,npcFit155=null){
  const s=SHAPES[style]||SHAPES.sedan;
  const length=2*Math.max(...profile.map(p=>Math.abs(p[0])));
  const group=new T.Group();group.name='VehicleBody1200';group.userData.structuralBody=true;group.userData.bodyStyle=style;
@@ -76,7 +99,7 @@ export function createCarBody(width,profile,color,wheelbase=1.48,radius=.36,styl
  for(let i=0;i<=32;i++)positions.add(length*(i/32-.5));
  // Sample wheel openings at equal angle intervals, making the visible fender
  // actually follow the wheel rather than putting an arch over a solid block.
- const arch=radius*1.035;
+ const arch=radius*(npcFit155?1.06:1.035);
  for(const center of [-wheelbase,wheelbase])for(let i=0;i<=10;i++)positions.add(Math.max(-length/2,Math.min(length/2,center+arch*Math.cos(i*Math.PI/10))));
  const topAt=z=>{
   const a=Math.abs(z/length),end=Math.max(0,(a-.25)/.25);
@@ -84,7 +107,7 @@ export function createCarBody(width,profile,color,wheelbase=1.48,radius=.36,styl
  };
  for(const z of [...positions].sort((a,b)=>a-b)){
   const a=z/length,w=width*widthAt(a)/2,top=topAt(z),d=Math.min(Math.abs(z-wheelbase),Math.abs(z+wheelbase));
-  const cut=d<arch?Math.max(.34,Math.min(top-.065,radius+.04+Math.sqrt(arch*arch-d*d))):.34;
+  const cut=d<arch?Math.max(.34,Math.min(top-.065,(npcFit155?.centerY??radius+.04)+Math.sqrt(arch*arch-d*d))):.34;
   // A 14-vertex cross-section defines underbody, rounded fender, beltline,
   // bevel, and a crowned hood. The center floor remains constant under arches.
   // Upper shoulder crease, inset rocker, muscular fenders and a hood crown.
@@ -160,6 +183,7 @@ export function createCarBody(width,profile,color,wheelbase=1.48,radius=.36,styl
  const patch=(batch,side,xa,xb,ya,yb,dy=0,offset=.003)=>batch.quad(pt(side,xa,ya,offset),pt(side,xb,ya+dy,offset),pt(side,xb,yb+dy,offset),pt(side,xa,yb,offset));
  const tall=['suv','van','pickup'].includes(style),sporty=['coupe','sport'].includes(style);
  const h=topAt(-length*.5), t=topAt(length*.5), lower=tall?.48:.40, half=tall?.22:sporty?.25:.20;
+ if(npcFit155)group.userData.signalMount155={x:width*.265,frontY:h-.145,rearY:t-.11,frontZ:-length*.5-.011,rearZ:length*.5+.011};
  patch(fascia,-1,-half,half,lower,lower+(tall?.20:.13));
  for(let k=0;k<4;k++)patch(lenses,-1,-half*.86,half*.86,lower+.024+k*.025,lower+.030+k*.025,0,.006);
  for(const sx of [-1,1]){

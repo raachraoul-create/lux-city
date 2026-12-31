@@ -33,16 +33,16 @@ function init(W,PC){
   const old=wheel.getObjectByName('PremiumRim960');
   if(old&&wheel.userData.rimAppearance===appearance)return;
   if(old)wheel.remove(old);
-  const sign=Math.sign(wheel.position.x)||1,face=sign*.075;
+  const sign=Math.sign(wheel.position.x)||1,fit=wheel.userData.fitment155,face=sign*(fit?fit.halfTyre*.68:.075);
   for(const c of [...wheel.children].slice(1)){wheel.remove(c)}
-  const root=new T.Group();root.name='PremiumRim960';root.position.x=face;wheel.add(root);
+  const root=new T.Group();root.name='PremiumRim960';root.position.x=face;if(fit)root.scale.x=Math.max(.15,(fit.halfTyre-Math.abs(face)-.006)/.106);wheel.add(root);
   wheel.userData.rimAppearance=appearance;
   const steel=appearance==='steel',sport=appearance==='sport'||appearance==='turbine';
   const count=appearance==='turbine'?9:appearance==='split'?7:appearance==='offroad'?6:steel?8:appearance==='touring'?5:5;
   const alloy=steel?darkChrome:sport?chrome:appearance==='offroad'?darkChrome:chrome;
   const rr=Math.max(.24,r),back=put(root,new T.CylinderGeometry(rr*.69,rr*.69,.034,20),black,0,0,0);back.rotation.z=Math.PI/2;
   const rotor=put(root,new T.CylinderGeometry(rr*.60,rr*.60,.037,20),disc,sign*.021,0,0);rotor.rotation.z=Math.PI/2;
-  const hoop=put(root,new T.TorusGeometry(rr*.73,rr*.047,6,24),alloy,sign*.045,0,0);hoop.rotation.y=Math.PI/2;
+  const hoop=put(root,new T.TorusGeometry(rr*(fit?.64:.73),rr*(fit?.032:.047),6,24),alloy,sign*.045,0,0);hoop.rotation.y=Math.PI/2;
   for(let k=0;k<count;k++){
     const a=k*Math.PI*2/count,ang=appearance==='turbine'?.23:0,mid=rr*.29;
     const spoke=B(root,appearance==='split'?.019:.036,rr*(steel?.39:.52),appearance==='offroad'?.068:.042,alloy,sign*.061,Math.cos(a)*mid,Math.sin(a)*mid);
@@ -90,7 +90,7 @@ function init(W,PC){
   plate(g,rear,'LC '+String(1200+idx));
   const wheels=player?car.userData.wheels710:car.userData.wheels720;
   const appearance=wheelAppearance(cls,idx);
-  for(const wheel of wheels||[])rim(wheel,Math.max(.28,wheel.position.y-.04),appearance);
+  for(const wheel of wheels||[])rim(wheel,wheel.userData.fitment155?.radius??Math.max(.28,wheel.position.y-.04),appearance);
   records.push({car,style:cls,group:g,paint,tailMaterials,player})
  }
  function refresh(){

@@ -28,6 +28,12 @@ function init(W,PC){
  const sharedScreen=new T.MeshBasicMaterial({map:fleetTexture(),toneMapped:false});
  function trafficCar(car,i){
   if(!car||car.userData?.emergency500||car.userData?.bus470||car.userData?.garbage510||car.userData?.delivery510||car.getObjectByName('NPCVehicle73')||car.getObjectByName('VehicleCabin860'))return;
+  // The legacy exterior has opaque, fully tinted glazing. A second cabin
+  // cannot be seen through it; its old fixed dashboard/steering coordinates
+  // could instead break through the windscreen. Preserve transparent future
+  // cabins and the separately animated player interior.
+  const glazing=car.getObjectByName('VehicleBody1200')?.getObjectByName('SculptedGlazing')?.material;
+  if(glazing&&!glazing.transparent&&glazing.opacity>=1)return;
   const style=car.userData.vehicleClass||'sedan',w=(car.userData.halfW||.94)*2,l=(car.userData.halfL||2.3)*2,mat=leather[i%leather.length];
   const g=new T.Group();g.name='VehicleCabin860';car.add(g);
   const k=style==='sport'||style==='coupe'?.87:style==='van'?1.04:.95;
