@@ -30,11 +30,11 @@ function init(F){
  }
  // high price pylon
  A(new T.BoxGeometry(2.75,6.2,.48),dark,-11.5,3.1,-3.8);
- A(new T.PlaneGeometry(2.45,1.05),new T.MeshBasicMaterial({map:tex('LUX ENERGY','#173542','#fff','TANKEN · LADEN'),toneMapped:false}),-11.5,5.10,-4.06);
+ A(new T.PlaneGeometry(2.45,1.05),new T.MeshBasicMaterial({map:tex('LUX ENERGY','#173542','#fff','TANKEN · LADEN'),toneMapped:false}),-11.5,5.10,-3.535);
  const prices=[['BENZIN','1,65 €'],['DIESEL','1,55 €'],['AC','0,35 €'],['FAST','0,49 €']];
  for(let i=0;i<prices.length;i++){
    let c=document.createElement('canvas');c.width=420;c.height=110;let x=c.getContext('2d');x.fillStyle='#0d151a';x.fillRect(0,0,420,110);x.fillStyle=i<2?'#f4f6f7':'#7ee29c';x.font='800 31px Arial';x.fillText(prices[i][0],18,44);x.textAlign='right';x.font='900 35px monospace';x.fillText(prices[i][1],400,72);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
-   A(new T.PlaneGeometry(2.35,.63),new T.MeshBasicMaterial({map:t,toneMapped:false}),-11.5,4.15-i*.72,-4.07);
+   A(new T.PlaneGeometry(2.35,.63),new T.MeshBasicMaterial({map:t,toneMapped:false}),-11.5,4.15-i*.72,-3.535);
  }
  // shop glass facade and entrance canopy
  A(new T.BoxGeometry(8.5,.25,1.25),dark,7,3.35,8.0);

@@ -1,4 +1,4 @@
-import {FUEL_SITE} from './fuel-access-plan-v115160.js';
+import {FUEL_SITE} from './fuel-access-plan-v115160.js?b=20261231v166';
 import {extraTraffic149} from './population-expansion-v115149.js';
 import {cityPopulationCapacity146} from './traffic-population-v115146.js';
 import {addMotorwayBarriers} from './motorway-barrier-batch-v115136.js';
@@ -110,11 +110,16 @@ function init(W){
  const coreRoads=roadPaths.slice(0,5);
  for(const road of roadPaths){
    const {pts,width,closed,sidewalk}=road;
-   const outsideJunction=coreRoads.includes(road)?(a,b)=>!coreRoads.some(other=>{
-     if(other===road)return false;
-     const max=other.width*.5+1.2;
-     return [a,[(a[0]+b[0])*.5,(a[1]+b[1])*.5],b].some(p=>roadProjection(other.pts,p[0],p[1])?.d2<max*max);
-   }):road.name==='stadtring'?(a,b)=>![a,[(a[0]+b[0])*.5,(a[1]+b[1])*.5],b].some(p=>roadProjection(stationDrive,p[0],p[1])?.d2<(3.25+1.3)**2):()=>true;
+   const besideStation=road.name===FUEL_SITE.road;
+   const outsideJunction=(a,b)=>{
+     const sample=[a,[(a[0]+b[0])*.5,(a[1]+b[1])*.5],b];
+     if(besideStation&&sample.some(p=>roadProjection(stationDrive,p[0],p[1])?.d2<(3.25+1.3)**2))return false;
+     return !coreRoads.includes(road)||!coreRoads.some(other=>{
+       if(other===road)return false;
+       const max=other.width*.5+1.2;
+       return sample.some(p=>roadProjection(other.pts,p[0],p[1])?.d2<max*max);
+     });
+   };
    // Private access remains a continuous asphalt merge, not a second set of
    // centre stripes over the main ring. Cut its crossing of the ring curb.
    if(road.name!=='tankstelle-zufahrt')markSegments(pts,0,true,closed,white,.10,outsideJunction);
@@ -227,5 +232,5 @@ function init(W){
  }
  sign('A-LUX 1','WEST · ZENTRUM',-300,-392,Math.PI*.08);sign('A-LUX 1','OST · TANKEN/LADEN',315,-382,-Math.PI*.10);
 
- window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:FUEL_SITE.x,z:FUEL_SITE.z,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount,extraCars149:expansion149.length}
+ window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:FUEL_SITE.x,z:FUEL_SITE.z,yaw:FUEL_SITE.yaw,road:FUEL_SITE.road,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount,extraCars149:expansion149.length}
 }
