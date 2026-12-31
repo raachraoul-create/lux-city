@@ -9,7 +9,9 @@ function wheel(parent,side,z,fit,front=false,spokes=5){
  const r=fit.radius,h=fit.halfTyre,g=new T.Group();g.name='TrafficWheel155';g.position.set(side*fit.track,fit.centerY,z);parent.add(g);
  // Revolved, closed pneumatic tyre section with broad tread and curved
  // shoulders, rather than a thin loose torus around an external rim.
- const profile=[[.68,-.84],[.72,-1],[.86,-.97],[.95,-.77],[1,-.38],[1,.38],[.95,.77],[.86,.97],[.72,1],[.68,.84],[.68,-.84]].map(([a,b])=>new T.Vector2(r*a,h*b));
+ // A dark recessed backing is part of the same mesh so the distant LOD
+ // cannot expose the road through the centre when its decorative rim hides.
+ const profile=[[0,-.08],[.67,-.08],[.68,-.84],[.72,-1],[.86,-.97],[.95,-.77],[1,-.38],[1,.38],[.95,.77],[.86,.97],[.72,1],[.68,.84],[.67,.08],[0,.08]].map(([a,b])=>new T.Vector2(r*a,h*b));
  const tire=A(new T.LatheGeometry(profile,24),M(0x141619,.89,.02),0,0,0,g);tire.name='Tyre155';tire.rotation.z=Math.PI/2;
  const face=side*h*.81,disc=A(new T.CylinderGeometry(r*.69,r*.69,.020,22),M(0x585f65,.38,.62),face,0,0,g);disc.rotation.z=Math.PI/2;
  const hub=A(new T.CylinderGeometry(r*.15,r*.15,.022,18),M(0x9ca5ab,.24,.70),side*h*.86,0,0,g);hub.rotation.z=Math.PI/2;
