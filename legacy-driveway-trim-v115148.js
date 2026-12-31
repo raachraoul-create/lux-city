@@ -1,3 +1,4 @@
+import './hardscape-plant-clearance-v115158.js';
 import {trimRows148,slabGeometry148} from './legacy-driveway-trim-plan-v115148.js';
 let waited=0;const timer=setInterval(()=>{
  const W=window.LuxWorld,R=window.LuxRoadNetwork1200,N=window.LuxNeighborhoodAccess94;

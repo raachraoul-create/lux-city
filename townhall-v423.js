@@ -1,9 +1,86 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';let q=setInterval(()=>{if(!window.LuxWorld||!window.LuxSystems330)return;clearInterval(q);const W=LuxWorld,M=(c,r=.72)=>new T.MeshStandardMaterial({color:c,roughness:r}),g=new T.Group(),add=(geo,mat,x,y,z)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};add(new T.BoxGeometry(18,8,14),M(0xd7cfbf),0,4,0);let roof=add(new T.ConeGeometry(12,4,4),M(0x545b62),0,10,0);roof.rotation.y=Math.PI/4;add(new T.BoxGeometry(3,3.4,.22),M(0x3d2f26),0,1.7,7.05);for(let x of [-6,-3,3,6])for(let y of [2.4,5.4])add(new T.BoxGeometry(1.7,1.5,.16),M(0x85a9bc,.25),x,y,7.08);for(let z of [7.8,8.5,9.2])add(new T.BoxGeometry(5,.12,.75),M(0x99958c),0,.08,z);let pole=add(new T.CylinderGeometry(.07,.08,7,10),M(0x555555),-7,3.5,8.5);for(let [y,c] of [[6.1,0xef3340],[5.65,0xffffff],[5.2,0x00a3e0]])add(new T.BoxGeometry(2.7,.45,.08),M(c,.5),-5.6,y,8.48);g.position.set(-150,0,20);W.scene.add(g);
- // The city hall really occupies its lot; the portal remains on the front plaza.
- let cv=document.createElement('canvas');cv.width=512;cv.height=96;let ctx=cv.getContext('2d');ctx.fillStyle='#eee9dd';ctx.fillRect(0,0,512,96);ctx.fillStyle='#2c3236';ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RATHAUS · BÜRGERBÜRO',256,48);
- let tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;let sg=add(new T.PlaneGeometry(10.2,1.35),new T.MeshBasicMaterial({map:tx}),0,6.1,7.15);
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {batchStaticDetails} from './static-detail-batch-v1156.js';
+import {slatePixels} from './district-architecture-v11563.js';
+let q=setInterval(()=>{if(!window.LuxWorld||!window.LuxSystems330||!window.LuxCityServices?.doorMeshes)return;clearInterval(q);init()},300);
+function init(){
+ const W=LuxWorld,mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900,g=new T.Group();g.name='LuxTownHall423';
+ const M=(c,r=.72,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const stone=M(0xc9c1b2,.89),trim=M(0xe4ddcd,.86),base=M(0xa39e94,.9),roofMat=M(0x424a52,.82),roofEdge=M(0x303a44,.78),frame=M(0x393e42,.47,.12),glass=M(0x7594a5,.25,.12),glass2=M(0x92a8b3,.25,.12),doorMat=M(0x45413c,.78),brass=M(0x9b8659,.35,.38);
+ const add=(geo,mat,x,y,z,p=g,tag)=>{let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=!mobile;o.receiveShadow=true;if(tag){o.name=tag;o.userData.civicTag=tag}p.add(o);return o};
+ const box=(w,h,d,m,x,y,z,p=g,tag)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p,tag);
+ // Actual 3.04m entrance aperture with 1.24m deep recess, while outer bounds stay 18x8x14.
+ for(const x of [-5.26,5.26])box(7.48,8,14,stone,x,4,0,g,'townhall-shell');
+ box(3.04,4.23,14,stone,0,5.885,0,g,'townhall-entry-lintel');
+ box(3.04,3.77,12.76,stone,0,1.885,-.62,g,'townhall-recess-back');
+ // Entrance floor is flush with the plaza; no collision or portal changes.
+ for(const x of[-5.28,5.28])box(7.58,.42,14.14,base,x,.22,0);
+ box(3.04,.42,.18,base,0,.22,-7.03);
+ box(18.22,.19,14.22,trim,0,7.88,0);
+ // A correctly aligned rectangular hipped slate roof, with eave overhang on all four walls.
+ const pos=[-9.35,8.05,-7.35,9.35,8.05,-7.35,9.35,8.05,7.35,-9.35,8.05,7.35,-3.3,11.05,0,3.3,11.05,0];
+ const roof=new T.BufferGeometry();roof.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ roof.setIndex([0,4,5,0,5,1,1,5,2,2,5,4,2,4,3,3,4,0]);roof.computeVertexNormals();
+ // Flat roof planes show crisp hip edges rather than rounded shared vertex normals.
+ const flat=roof.toNonIndexed();flat.computeVertexNormals();
+ const uv=[],a=flat.attributes.position,n=flat.attributes.normal;
+ for(let i=0;i<a.count;i++){if(Math.abs(n.getX(i))>Math.abs(n.getZ(i)))uv.push((a.getZ(i)+7.35)*.48,a.getY(i)*.67);else uv.push((a.getX(i)+9.35)*.48,a.getY(i)*.67)}
+ flat.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ const slate=new T.DataTexture(slatePixels(),64,64,T.RGBAFormat);slate.wrapS=slate.wrapT=T.RepeatWrapping;slate.colorSpace=T.SRGBColorSpace;slate.magFilter=T.LinearFilter;slate.minFilter=T.LinearMipmapLinearFilter;slate.generateMipmaps=true;slate.needsUpdate=true;
+ roofMat.map=slate;roofMat.color.set(0x68747a);add(flat,roofMat,0,0,0,g,'townhall-roof');
+ for(const z of [-7.35,7.35])box(18.7,.14,.12,roofEdge,0,8.08,z);
+ for(const x of [-9.35,9.35])box(.12,.14,14.7,roofEdge,x,8.08,0);
+ box(6.7,.12,.19,roofEdge,0,11.05,0);
+ function windowAt(x,y,z,yaw,w=1.48,h=1.46,variant=0){
+  let p=new T.Group();p.position.set(x,y,z);p.rotation.y=yaw;p.name='TownHallWindow';p.userData.civicWindow={w,h};g.add(p);
+  box(w+.22,h+.22,.15,trim,0,0,.035,p);
+  box(w+.03,h+.03,.045,frame,0,0,.13,p);
+  box(w-.13,h-.13,.035,variant?glass2:glass,0,0,.166,p,'townhall-window-pane');
+  box(.065,h-.13,.032,frame,0,0,.193,p);
+  box(w-.13,.06,.032,frame,0,.15,.193,p);
+  box(w+.28,.08,.24,base,0,-h/2-.09,.105,p);
+  // Share frames and trims across the static building instead of 140 tiny per-window draw calls.
+  p.updateMatrix();for(const mesh of [...p.children])if(!mesh.userData.civicTag){mesh.applyMatrix4(p.matrix);g.add(mesh)}
+ }
+ // Central facade bay intentionally blank: clock and inscription sit between the columns.
+ for(const x of [-7.0,-3.85,3.85,7.0])for(const y of [2.4,6.0])windowAt(x,y,7.005,0,1.52,1.46,x>0?1:0);
+ for(const x of [-6.6,-2.2,2.2,6.6])for(const y of [2.4,5.8])windowAt(x,y,-7.005,Math.PI,1.52,1.46,x>0?1:0);
+ for(const s of [-1,1])for(const z of [-4.3,0,4.3])for(const y of [2.4,5.8])windowAt(s*9.005,y,z,s*Math.PI/2,1.52,1.46,z>0?1:0);
+ // Architrave and the one actual animated exterior hinge. Reuse shared exterior door registry;
+ // remove any earlier fallback hinge generated by interiors, so no second panel survives.
+ for(const x of[-1.60,1.60])box(.19,3.75,.18,trim,x,1.875,7.07);
+ box(3.40,.19,.18,trim,0,3.76,7.07);
+ const doors=LuxCityServices.doorMeshes,previous=doors.townhall;
+ if(previous?.hinge)previous.hinge.removeFromParent();
+ const hinge=new T.Group();hinge.name='TownHallAnimatedEntrance';hinge.position.set(-1.45,0,7.09);g.add(hinge);
+ const leaf=box(2.90,3.65,.14,doorMat,1.45,1.825,0,hinge,'townhall-entry-leaf');
+ for(const z of[-.081,.081]){
+  for(const x of[.74,2.16]){box(.90,1.92,.025,glass,x,2.39,z,hinge);box(.055,1.92,.028,frame,x,2.39,z*1.25,hinge);box(.09,.36,.065,brass,x>1.45?1.65:1.25,1.34,z*1.65,hinge)}
+  box(.035,3.62,.023,frame,1.45,1.82,z,hinge);
+ }
+ doors.townhall={hinge,door:leaf,open:false};
+ // Flat central sign occupies only the 4m blank middle bay; clock sits separately above.
+ const cv=document.createElement('canvas');cv.width=768;cv.height=132;
+ const ctx=cv.getContext('2d');ctx.fillStyle='#ded7c9';ctx.fillRect(0,0,768,132);ctx.fillStyle='#353b3d';ctx.font='600 67px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RATHAUS',384,68);
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+ box(3.95,.72,.12,trim,0,5.92,7.08);
+ add(new T.PlaneGeometry(3.78,.57),new T.MeshBasicMaterial({map:tx}),0,5.92,7.16,g,'townhall-title');
+ // Luxembourg flag, outside the roof/column sightline on an independent pole.
+ box(.5,.12,.5,base,-10.65,.06,9.6);
+ add(new T.CylinderGeometry(.055,.075,7.0,12),frame,-10.65,3.5,9.6,g,'townhall-flagpole');
+ add(new T.SphereGeometry(.11,12,8),brass,-10.65,7.075,9.6);
+ const fc=document.createElement('canvas');fc.width=500;fc.height=300;
+ const fx=fc.getContext('2d');['#ED2939','#FFFFFF','#00A1DE'].forEach((c,i)=>{fx.fillStyle=c;fx.fillRect(0,i*100,500,100)});
+ const ft=new T.CanvasTexture(fc);ft.colorSpace=T.SRGBColorSpace;
+ const fg=new T.PlaneGeometry(2.65,1.59,14,5),fp=fg.attributes.position;
+ for(let i=0;i<fp.count;i++){let x=fp.getX(i)+1.325;fp.setZ(i,.15*Math.sin(x*5.2)*Math.min(1,x/.4));}
+ fg.computeVertexNormals();
+ add(fg,new T.MeshStandardMaterial({map:ft,side:T.DoubleSide,roughness:.83}),-9.29,6.08,9.6,g,'townhall-luxembourg-flag');
+ g.position.set(-150,0,20);W.scene.add(g);
+ batchStaticDetails(T,g,{preserveTagged:true});
+ // Original footprint, obstacle grid and existing entrance/room remain unchanged.
  for(let z=13;z<=27;z+=2)W.obstacles.push({x:-159,z,r:1.04},{x:-141,z,r:1.04});
  for(let x=-159;x<=-141;x+=2)W.obstacles.push({x,z:13,r:1.04});
  for(let x=-159;x<=-141;x+=2)if(Math.abs(x+150)>2.7)W.obstacles.push({x,z:27,r:1.04});
  W.obstacles.push({x:-150,z:20,r:6.5});
- window.LuxTownHall423={group:g}},300);
+ window.LuxTownHall423={group:g};
+}

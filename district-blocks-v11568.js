@@ -2,15 +2,15 @@ import {clearsRoadRectangle,protectedResidentialDrives,roadDistance,streetFacing
 import {planDistrictStreets} from './district-streets-v11567.js';
 // Extend the existing courtyards to connected civic blocks. All the hardscape
 // is walkable at grade, planned around *actual* roads, gardens and property.
-// Use a shared 2m grid with rectangle merging, not one draw per paving tile.
+// Use the same 3 m world grid as the existing courtyard and bridge only verified free narrow seams.
 export function planDistrictBlocks(input){
  const {roads,lots,houses=[],buildings=[],obstacles=[],doors=[],gardens=[]}=input;
  const legacy=planDistrictStreets(input);
  const drives=protectedResidentialDrives(houses,roads);
  const urban=lots.filter(b=>b.zone!=='edge');
- const fixed=houses.map(h=>{const c=Math.abs(Math.cos(h.rot||0)),s=Math.abs(Math.sin(h.rot||0));return{x:h.x,z:h.z,hx:(c*h.w+s*h.d)/2,hz:(s*h.w+c*h.d)/2}}).concat(buildings.map(b=>({x:b.x,z:b.z,hx:(b.w||12)/2,hz:(b.l||10)/2})),lots.map(b=>({x:b.x,z:b.z,hx:b.w/2+.08,hz:b.d/2+.08})),gardens.map(g=>g.box),legacy);
+ const fixed=houses.map(h=>{const c=Math.abs(Math.cos(h.rot||0)),s=Math.abs(Math.sin(h.rot||0));return{x:h.x,z:h.z,hx:(c*h.w+s*h.d)/2,hz:(s*h.w+c*h.d)/2}}).concat(buildings.map(b=>({x:b.x,z:b.z,hx:(b.w||12)/2,hz:(b.l||10)/2})),lots.map(b=>({x:b.x,z:b.z,hx:b.w/2+.08,hz:b.d/2+.08})),gardens.map(g=>g.box));
  const circles=obstacles.filter(o=>!o.legacyHouse&&Number.isFinite(o.x)&&Number.isFinite(o.z)).map(o=>({...o,r:Math.max(o.r||.5,.15)})).concat(doors.filter(o=>Number.isFinite(o.x)&&Number.isFinite(o.z)).map(o=>({...o,r:1.75})));
- const step=2,half=step*.5,seen=new Set(),tiles=[];
+ const step=3,half=step*.5,seen=new Set(),tiles=[];
  const overlap=(a,b)=>Math.abs(a.x-b.x)<a.hx+b.hx+.005&&Math.abs(a.z-b.z)<a.hz+b.hz+.005;
  const distance=(x,z,b)=>Math.hypot(Math.max(0,Math.abs(x-b.x)-b.hx),Math.max(0,Math.abs(z-b.z)-b.hz));
  const segmentFilter=rs=>rs.flatMap(r=>r.pts.slice(0,r.pts.length-(r.closed?0:1)).map((a,i)=>{const b=r.pts[(i+1)%r.pts.length],rad=r.width/2+(r.sidewalk?3.15:1.55)+.12;return { ...r,pts:[a,b],closed:false,x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,hx:Math.abs(a[0]-b[0])/2+rad,hz:Math.abs(a[1]-b[1])/2+rad};}));
@@ -27,7 +27,7 @@ export function planDistrictBlocks(input){
    // of the civic zone between existing buildings or between street and facade.
    if(near>7&&roadDistance(q.x,q.z,roads)>9&&!urban.some(b=>b!==lot&&distance(q.x,q.z,{x:b.x,z:b.z,hx:b.w/2,hz:b.d/2})<8))continue;
    seen.add(k);
-   if(fixed.some(f=>overlap(q,f))||circles.some(o=>distance(o.x,o.z,q)<o.r+.1))continue;
+   if(fixed.some(f=>overlap(q,f))||legacy.some(f=>Math.abs(q.x-f.x)<q.hx+f.hx-1e-8&&Math.abs(q.z-f.z)<q.hz+f.hz-1e-8)||circles.some(o=>distance(o.x,o.z,q)<o.r+.1))continue;
    if(!safe(q,roadSegments,.015)||!safe(q,driveSegments,.10))continue;
    tiles.push(q);
   }
@@ -40,7 +40,30 @@ export function planDistrictBlocks(input){
  for(const q of tiles){const p=rows.at(-1),key=chunk(q);if(p&&p.iz===q.iz&&p.lastIx+1===q.ix&&p.key===key){p.lastIx=q.ix;p.x+=half;p.hx+=half;}else rows.push({...q,lastIx:q.ix,key});}
  const result=[],previous=new Map();
  for(const q of rows){const key=q.ix+':'+q.lastIx+':'+q.key,p=previous.get(key);if(p&&p.lastIz+1===q.iz){p.lastIz=q.iz;p.z+=half;p.hz+=half;}else{const r={...q,lastIz:q.iz};previous.set(key,r);result.push(r);}}
- return legacy.concat(result);
+ const all=legacy.concat(result),gaps=[],fill=[];
+ // The older 3m court and the formerly independent 2m expansion left
+ // checkerboard-shaped grass slots even between two safe paved rectangles.
+ // Close only narrow, aligned seams whose *entire* footprint re-passes the
+ // original road/drive, garden, obstacle and building clearance tests.
+ for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+  const a=all[i],b=all[j];if(a.lot.zone==='edge'||b.lot.zone==='edge')continue;
+  for(const [u,v,hu,hv] of [['x','z','hx','hz'],['z','x','hz','hx']]){
+   const l=a[u]<b[u]?a:b,r=l===a?b:a,lo=l[u]+l[hu],hi=r[u]-r[hu],gap=hi-lo;
+   if(gap<.012||gap>2.45)continue;
+   const low=Math.max(a[v]-a[hv],b[v]-b[hv]),high=Math.min(a[v]+a[hv],b[v]+b[hv]);
+   if(high-low<.72)continue;
+   gaps.push({[u]:(lo+hi)/2,[v]:(low+high)/2,[hu]:gap/2,[hv]:(high-low)/2,lot:a.lot,kind:'blockwalk',gap});
+  }
+ }
+ const intersects=(a,b)=>Math.abs(a.x-b.x)<a.hx+b.hx-1e-8&&Math.abs(a.z-b.z)<a.hz+b.hz-1e-8;
+ gaps.sort((a,b)=>a.gap-b.gap||b.hx*b.hz-a.hx*a.hz||a.x-b.x||a.z-b.z);
+ for(const q of gaps){
+  if(fill.length>=200)break;
+  if(fixed.some(f=>overlap(q,f))||[...all,...fill].some(f=>intersects(q,f))||circles.some(o=>distance(o.x,o.z,q)<o.r+.1))continue;
+  if(!safe(q,roadSegments,.015)||!safe(q,driveSegments,.10))continue;
+  fill.push(q);
+ }
+ return all.concat(fill);
 }
 
 // Real 45cm-deep retail entrances fit wholly inside the original building

@@ -1,4 +1,5 @@
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+import {recessedBox} from "./doorway-recess-v115159.js";
 const wait=setInterval(()=>{if(window.LuxWorld){clearInterval(wait);init()}},150);
 function init(){
  const W=LuxWorld,S=W.scene,M=(c,r=.72,m=.03)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),doorMeshes={};
@@ -8,13 +9,24 @@ function init(){
  function sign(text,w=9){let cv=document.createElement("canvas");cv.width=512;cv.height=96;let c=cv.getContext("2d");c.fillStyle="#f3f0e8";c.fillRect(0,0,512,96);c.fillStyle="#111";c.font="bold 35px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(text,256,48);let tx=new T.CanvasTexture(cv);return new T.Mesh(new T.PlaneGeometry(w,1.7),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}))}
  function building(d){
   let g=new T.Group(),lv=state.levels[d.id]||1,scale=1+(lv-1)*.16,w=d.w*scale,l=d.l*scale,h=d.h+(lv-1)*1.2,wall=M(d.color,.72,.02),dark=M(0x3d4245,.48,.22),glass=M(0x7098aa,.12,.16);
-  add(new T.BoxGeometry(w,h,l),wall,0,h/2,0,g);add(new T.BoxGeometry(w+.5,.42,l+.5),dark,0,.21,0,g);add(new T.BoxGeometry(w+.6,.48,l+.6),M(0x44494c,.45,.2),0,h+.24,0,g);
+  // Cut a real entrance recess in the old solid body and base. The shell
+  // footprint and perimeter collision stay exactly where they were.
+  const entranceWidth=3.16,entranceDepth=1.65;
+  add(recessedBox(T,w,h,l,{width:entranceWidth,depth:entranceDepth}),wall,0,h/2,0,g);
+  add(recessedBox(T,w+.5,.42,l+.5,{width:entranceWidth,depth:entranceDepth+.25}),dark,0,.21,0,g);
+  add(new T.BoxGeometry(entranceWidth,.08,entranceDepth+.35),M(0x847f73,.9),0,.04,l/2-entranceDepth/2+.1,g);add(new T.BoxGeometry(w+.6,.48,l+.6),M(0x44494c,.45,.2),0,h+.24,0,g);
   if(d.factory){for(let i=-1;i<=1;i++)add(new T.CylinderGeometry(.55,.7,h*.7,14),M(0x8e9498,.5,.38),i*2.1,h+.9,-l*.18,g);for(let x=-w*.36;x<=w*.36;x+=3.2)add(new T.BoxGeometry(2,1.25,.14),glass,x,h*.62,l/2+.1,g)}
-  else if(d.garage){for(let i=0;i<d.garage;i++){let x=(i-(d.garage-1)/2)*(w/(d.garage+1));add(new T.BoxGeometry(w/(d.garage+1)-.45,h*.55,.16),M(0x353b40,.35,.28),x,h*.3,l/2+.09,g)}for(let x of[-w*.39,w*.39])add(new T.BoxGeometry(1.6,1.35,.16),glass,x,h*.7,l/2+.1,g)}
+  else if(d.garage){const bw=w/(d.garage+1)-.45,mat=M(0x353b40,.35,.28),gap=entranceWidth/2+.03;
+   for(let i=0;i<d.garage;i++){
+    let x=(i-(d.garage-1)/2)*(w/(d.garage+1)),lo=x-bw/2,hi=x+bw/2;
+    // Decorative closed garage fronts must never cover the central
+    // animated pedestrian door. Keep only the portions beside its jambs.
+    for(const [a,b] of[[lo,Math.min(hi,-gap)],[Math.max(lo,gap),hi]])if(b-a>.12)add(new T.BoxGeometry(b-a,h*.55,.16),mat,(a+b)/2,h*.3,l/2+.09,g);
+   }for(let x of[-w*.39,w*.39])add(new T.BoxGeometry(1.6,1.35,.16),glass,x,h*.7,l/2+.1,g)}
   else {for(let x of[-w*.3,w*.3])for(let y of[h*.38,h*.67])add(new T.BoxGeometry(2.1,1.35,.14),glass,x,y,l/2+.1,g)}
   for(let z of[-l*.27,l*.27])for(let y of[h*.38,h*.67]){add(new T.BoxGeometry(.14,1.25,1.8),glass,w/2+.1,y,z,g);add(new T.BoxGeometry(.14,1.25,1.8),glass,-w/2-.1,y,z,g)}
   for(let x of[-w*.28,w*.28])add(new T.BoxGeometry(1.9,1.25,.14),glass,x,h*.56,-l/2-.1,g);
-  let hinge=new T.Group();hinge.position.set(-1.45,0,l/2+.13);let door=add(new T.BoxGeometry(2.9,3.65,.18),M(0x4c3428,.6,.05),1.45,1.825,0,hinge);let glassDoor=add(new T.BoxGeometry(1.85,2.35,.035),glass,1.45,2.05,-.105,hinge);let handle=add(new T.BoxGeometry(.08,.55,.09),dark,2.55,1.82,-.14,hinge);g.add(hinge);doorMeshes[d.id]={hinge,door,open:false};
+  let hinge=new T.Group();hinge.position.set(-1.45,0,l/2+.13);let door=add(new T.BoxGeometry(2.9,3.65,.18),M(0x4c3428,.6,.05),1.45,1.825,0,hinge);let glassDoor=add(new T.BoxGeometry(1.85,2.35,.035),glass,1.45,2.05,.105,hinge);let handle=add(new T.BoxGeometry(.08,.55,.09),dark,2.55,1.82,.14,hinge);g.add(hinge);doorMeshes[d.id]={hinge,door,open:false};
   add(new T.BoxGeometry(5.4,.2,2.35),M(0x4c5154,.5,.3),0,3.35,l/2+1.0,g);for(let x of[-2.35,2.35])add(new T.CylinderGeometry(.055,.07,3.5,8),dark,x,1.75,l/2+2.05,g);
   if(['bank','jobs','housing'].includes(d.id)){
    const stone=M(d.id==='bank'?0xb8b8b0:0xc2c5bd,.68,.04),trim=M(0x424c50,.38,.28),warm=M(0xd8c8a9,.58,.02);

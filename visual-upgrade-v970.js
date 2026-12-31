@@ -216,7 +216,7 @@ function init(W){
     else{x=-170+rnd()*340;z=(rnd()>.5?1:-1)*(143+rnd()*5)}
     dummy.position.set(x,.18,z);dummy.rotation.y=rnd()*Math.PI;const s=.6+rnd()*.9;dummy.scale.set(s,s,s);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
   }
-  inst.castShadow=false;inst.receiveShadow=false;root.add(inst);
+  inst.name="LuxLegacyVergeGrass158";inst.castShadow=false;inst.receiveShadow=false;root.add(inst);
 
   W.registerTick?.((dt)=>{
     reviewLegacyRoads();

@@ -60,7 +60,21 @@ export function makeDormers({x,z,w,d,wallTop,rise,front,variant,mobile,stone,roo
  const side=front?.alongX?front.side:(variant%2?-1:1);
  const locations=mobile||variant%3===1?[0]:[-.20,.20],dw=clamp(w*.15,1.30,1.85),dd=clamp(d*.13,1.35,1.85);
  for(const u of locations){
-  const dx=x+w*u,dz=z+side*d*.245,base=wallTop+rise*.33,dh=Math.min(clamp(rise*.49,.85,1.35),rise*.62-.45),top=base+dh;
+  const dx=x+w*u,dh=Math.min(clamp(rise*.49,.85,1.35),rise*.62-.45);
+  // Main roof starts at wallTop+.11 and its long face slopes to the ridge.
+  // Place the *entire* front sill and window visibly above that actual plane.
+  // The rear is intentionally seated into the roof (a dormer), not floating.
+  const limit=wallTop+rise-dh-.45-.025,outerLimit=d/2-dd/2-.14;
+  let offset=Math.min(d*.28,outerLimit),base=NaN;
+  const roofYAt=(distance)=>wallTop+.11+(rise-.11)*Math.max(0,1-distance/((d+.14)/2));
+  for(let i=0;i<24;i++){
+   const sillZ=offset+dd/2+.011-.045,required=roofYAt(sillZ)+.065+.0375-dh*.16;
+   base=Math.max(wallTop+rise*.30,required);
+   if(base<=limit+1e-8)break;
+   offset=Math.min(outerLimit,offset+Math.max(.06,d*.008));
+  }
+  if(base>limit+1e-8)continue;
+  const dz=z+side*offset,top=base+dh;
   body.push([dx,base+dh/2,dz,dw,dh,dd,stone,1]);
   // One smooth, dark cap with actual sloped hip geometry; window is on its
   // front, not on the original roof plane or inside another dormer.

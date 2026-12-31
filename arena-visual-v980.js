@@ -32,13 +32,15 @@ function init(){
  let ring1=A(new T.TorusGeometry(12.45,.20,10,segments*2),stone2,0,5.75,0);ring1.scale.z=rz/rx;ring1.rotation.x=Math.PI/2;
  let ring2=A(new T.TorusGeometry(12.80,.13,8,segments*2),dark,0,6.05,0);ring2.scale.z=rz/rx;ring2.rotation.x=Math.PI/2;
  // main entrance portal at front edge, aligned to existing door.
- A(new T.BoxGeometry(8.8,.40,2.20),stone2,0,5.55,11.4);
- for(const x of[-3.65,-1.25,1.25,3.65]){
-   A(new T.CylinderGeometry(.24,.31,5.3,14),stone,x,2.65,11.55);
-   A(new T.BoxGeometry(.70,.20,.70),stone2,x,5.34,11.55);
+ A(new T.BoxGeometry(8.8,.40,4.2),stone2,0,5.55,12.25);
+ for(const x of[-3.65,3.65]){
+   A(new T.CylinderGeometry(.24,.31,5.3,14),stone,x,2.65,12.9);
+   A(new T.BoxGeometry(.70,.20,.70),stone2,x,5.34,12.9);
  }
- A(new T.BoxGeometry(5.2,4.2,.24),dark,0,2.10,11.82);
- A(new T.BoxGeometry(3.8,3.6,.08),M(0x402e24,.72),0,1.80,11.96);
+ // The old two static panels looked like a second shut door while the
+ // actual hinge at D.z+.05 swung open. An open jamb surrounds that hinge.
+ for(const x of[-2.15,2.15])A(new T.BoxGeometry(1.05,3.75,.44),dark,x,1.875,14.18);
+ A(new T.BoxGeometry(5.35,.48,.44),dark,0,4.0,14.18);
  // large sign above entrance
  function signTex(){let c=document.createElement('canvas');c.width=900;c.height=190;let x=c.getContext('2d');x.fillStyle='#4b3a2c';x.fillRect(0,0,900,190);x.fillStyle='#e7d6ad';x.font='900 78px Georgia,serif';x.textAlign='center';x.fillText('LUX COLOSSEUM',450,118);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
  A(new T.PlaneGeometry(7.4,1.55),new T.MeshBasicMaterial({map:signTex(),toneMapped:false}),0,5.00,12.62);

@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {installCurtainWall,towerComposition,curtainLightingAtHour} from './district-skyline-v11564.js?b=20261229v142';
-import {makeBalcony,balconyRows,balconyWindows,makeDormers} from './district-elevations-v11576.js';
+import {makeBalcony,balconyRows,balconyWindows,makeDormers} from './district-elevations-v11576.js?b=20261231v160';
 import {facadeBox,architectureTrim,windowReveal,hipRoofGeometry,slatePixels} from './district-architecture-v11563.js';
 import {windowGuardBoxes,MAX_GUARD_BLOCKS} from './district-window-guards-v11555.js';
 import {installLimestoneFinish} from './district-limestone-v11570.js';
@@ -8,7 +8,7 @@ import {makeGlazingAtlas,GLAZING_SIZE,paneSeed} from './district-glazing-v11579.
 import {generateDistrictLayout,streetFacingFacade} from './district-layout-v11539.js?b=20261223v64';
 import {shopDoorOffset,storefrontPaving} from './district-paving-v11543.js?b=2026121903';
 import {planDistrictGardens,planDistrictPlazas} from './district-gardens-v11566.js?b=20261224v66';
-import {planDistrictBlocks,planDistrictWalkLinks,groundRecess,podiumTerrace} from './district-blocks-v11568.js';
+import {planDistrictBlocks,planDistrictWalkLinks,groundRecess,podiumTerrace} from './district-blocks-v11568.js?b=20261231v158';
 import {districtPlinthFinish127,districtGroundPlan127} from './district-ground-finish-v115127.js';
 let tries=0,readyDeadline=0;
 // All static obstacle producers have finished before reserving new city lots.
@@ -69,7 +69,7 @@ varying vec2 vLuxPaneData;`).replace('#include <map_fragment>',`#ifdef USE_MAP
   #endif`);
  };
  const towerMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.30,metalness:.16});const curtainTile=installCurtainWall(T,towerMaterial,anisotropy);
- const paving=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
+ const paving=new T.MeshStandardMaterial({color:0x9a9890,roughness:.96});
  // Reuse the already loaded sidewalk texture for true world-scale forecourt
  // pavers. No new texture upload, draw calls or geometry; UVs follow metres.
  if(W.roadWalkTexture){
@@ -301,16 +301,16 @@ if(vLuxCourtTop>.5){float pavingDetail=texture2D(luxForecourtMap,vLuxCourtUV).g;
  }
  const paths=storefrontPaving({roads:R.roadPaths,lots,fronts,houses:W.houseSites,buildings:S.buildings,
   obstacles:W.obstacles,doors:Object.values(doors),junctions:R.junctions});
- for(const p of paths)group(p.lot).base.push([p.x,.030,p.z,p.hx*2,.048,p.hz*2,'#acaa9f']);
+ for(const p of paths)group(p.lot).base.push([p.x,.030,p.z,p.hx*2,.048,p.hz*2,'#aaa99d']);
  const gardens=stableStatic?planDistrictGardens({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),paths}):[];
  for(const garden of gardens){const g=group(garden.lot);g.body.push(...garden.body,...(mobile?[]:garden.fine));g.base.push(...garden.base);g.plants.push(...garden.plants);}
  const streets=stableStatic?planDistrictBlocks({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
- for(const q of streets)group(q.lot).base.push([q.x,.005,q.z,q.hx*2,.026,q.hz*2,q.lot.zone==='edge'?'#9f9988':q.kind==='front'?'#b7b7ad':q.kind==='court'?'#aaa99d':q.kind==='blockwalk'?'#aaa99d':'#95978e']);
+ for(const q of streets)group(q.lot).base.push([q.x,.005,q.z,q.hx*2,.026,q.hz*2,q.lot.zone==='edge'?'#9f9988':'#aaa99d']);
  const walkLinks=stableStatic?planDistrictWalkLinks({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens,junctions:R.junctions}):[];
- for(const q of walkLinks)group(q.lot).base.push([q.x,.037,q.z,q.hx*2,.022,q.hz*2,'#acaa9f']);
+ for(const q of walkLinks)group(q.lot).base.push([q.x,.037,q.z,q.hx*2,.022,q.hz*2,'#aaa99d']);
  W.districtDecorBoxes=gardens.flatMap(g=>g.solid);
  const plazas=stableStatic?planDistrictPlazas({roads:R.roadPaths,lots,houses:W.houseSites,buildings:S.buildings,obstacles:W.obstacles,doors:Object.values(doors),gardens}):[];
- for(const p of plazas)group(p.lot).base.push([p.x,.022,p.z,p.hx*2,.034,p.hz*2,p.lot.zone==='edge'?'#a69d87':'#b5b2a7']);
+ for(const p of plazas)group(p.lot).base.push([p.x,.022,p.z,p.hx*2,.034,p.hz*2,p.lot.zone==='edge'?'#a69d87':'#aaa99d']);
  for(const q of chunks.values()){
   instanced(q.body,material,'DistrictStructures',!mobile);
   instanced(q.faces,reflect,'DistrictGlazing');
