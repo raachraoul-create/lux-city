@@ -34,7 +34,7 @@ export function junctionHold(W,R,f,ux,uz){
 // already in the junction continue clearing; incoming ones wait outside its box.
 // This also applies to the shared bus/service controller, not solely small cars.
 export function reserveJunction(W,R,fleet,v,ux,uz){
- if(v.userData?.emergency500)return false;const candidates=Object.values(fleet||{}).filter(f=>(f.state==='out'||f.state==='return')&&f.v.visible!==false);if(!candidates.length)return false;const p=pos(v);for(const [x,z] of R?.junctions||[]){const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<10.5||d>23||dx*ux+dz*uz<d*.65)continue;
+ if(v.userData?.emergency500)return false;const candidates=Object.values(fleet||{}).filter(f=>(f.state==='out'||f.state==='return')&&f.v.visible!==false);if(!candidates.length)return false;const p=pos(v);for(const [x,z] of R?.junctions||[]){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>23||Math.abs(dz)>23)continue;const d=Math.hypot(dx,dz);if(d<10.5||d>23||dx*ux+dz*uz<d*.65)continue;
  const priority=candidates.some(f=>{if(f.state!=='out'&&f.state!=='return')return false;if(f.v.visible===false)return false;const q=pos(f.v),rx=x-q.x,rz=z-q.z,dd=Math.hypot(rx,rz);if(dd>24)return false;
  // A vehicle already on the same incoming approach must clear ahead of
  // the responder, not wait for the vehicle behind it (virtual bus deadlock).
@@ -46,12 +46,12 @@ export function reserveJunction(W,R,fleet,v,ux,uz){
 // A deterministic entry slot for the existing simulated crossing prevents that
 // traffic jam without hiding traffic, changing routes or disabling collisions.
 export function normalJunctionGate(W,R,v,ux,uz){
- if(v.userData?.emergency500)return false;const p=pos(v);for(const [x,z] of R?.junctions||[]){const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<=8||d>17||dx*ux+dz*uz<d*.65)continue;
+ if(v.userData?.emergency500)return false;const p=pos(v);for(const [x,z] of R?.junctions||[]){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>17||Math.abs(dz)>17)continue;const d=Math.hypot(dx,dz);if(d<=8||d>17||dx*ux+dz*uz<d*.65)continue;
  const ownRoad=projection(R,p.x,p.z);if(!ownRoad||ownRoad.d2>(ownRoad.road.width/2+.25)**2)continue;
  const cars=(W.cars||[]).filter(o=>o.visible!==false&&Math.abs(o.position.y||0)<1.5);
  if(cars.some(o=>{if(o===v||Math.hypot(o.position.x-x,o.position.z-z)>=8||o.userData?.emergency500&&Object.values(window.LuxEmergency501?.fleet||{}).some(f=>f.v===o&&f.state==='base'))return false;const a=projection(R,o.position.x,o.position.z);return a&&a.d2<(a.road.width/2+.15)**2;}))return true;
  const traffic=window.LuxTraffic861||window.LuxTraffic860;let winner=null;
- for(const o of cars){if(o.userData?.emergency500||(!o.userData?.route?.length&&!o.userData?.bus470&&!o.userData?.garbage510&&!o.userData?.delivery510))continue;const op=pos(o),ox=x-op.x,oz=z-op.z,od=Math.hypot(ox,oz);if(od<=8||od>17)continue;const rp=projection(R,op.x,op.z);if(!rp||rp.d2>(rp.road.width/2+.25)**2)continue;let ax,az;if(o===v){ax=ux;az=uz;}else{const r=o.userData?.route,n=r?.length?r[((o.userData.routeIndex||0)+1)%r.length]:null;ax=Array.isArray(n)?n[0]-op.x:-Math.sin(o.rotation?.y||0);az=Array.isArray(n)?n[1]-op.z:-Math.cos(o.rotation?.y||0);const len=Math.hypot(ax,az)||1;ax/=len;az/=len;}
+ for(const o of cars){if(o.userData?.emergency500||(!o.userData?.route?.length&&!o.userData?.bus470&&!o.userData?.garbage510&&!o.userData?.delivery510))continue;const op=pos(o),ox=x-op.x,oz=z-op.z;if(Math.abs(ox)>17||Math.abs(oz)>17)continue;const od=Math.hypot(ox,oz);if(od<=8||od>17)continue;const rp=projection(R,op.x,op.z);if(!rp||rp.d2>(rp.road.width/2+.25)**2)continue;let ax,az;if(o===v){ax=ux;az=uz;}else{const r=o.userData?.route,n=r?.length?r[((o.userData.routeIndex||0)+1)%r.length]:null;ax=Array.isArray(n)?n[0]-op.x:-Math.sin(o.rotation?.y||0);az=Array.isArray(n)?n[1]-op.z:-Math.cos(o.rotation?.y||0);const len=Math.hypot(ax,az)||1;ax/=len;az/=len;}
   if(ox*ax+oz*az<od*.65||traffic?.mustStopForSignal?.(o,ax,az)||reserveJunction(W,R,window.LuxEmergency501?.fleet,o,ax,az))continue;
   if(!winner||od<winner.d-.001)winner={v:o,d:od};
  }
@@ -62,7 +62,7 @@ export function normalJunctionGate(W,R,v,ux,uz){
 // route at low speed only with exact swept actor clearance. This resolves the
 // old game's mutual heuristic gap stop without moving any vehicle by teleport.
 export function clearingJunction(R,fleet,v){
- if(v.userData?.emergency500)return false;const candidates=Object.values(fleet||{}).filter(f=>(f.state==='out'||f.state==='return')&&f.v.visible!==false);const p=pos(v);for(const [x,z] of R?.junctions||[]){const d0=Math.hypot(p.x-x,p.z-z);if(d0<8)return true;if(d0>10.4||!candidates.length)continue;const response=candidates.some(f=>{if(f.state!=='out'&&f.state!=='return')return false;if(f.v.visible===false)return false;const a=pos(f.v),d=Math.hypot(a.x-x,a.z-z);if(d>27)return false;if(d<10.4)return true;const n=f.route?.[Math.min((f.idx||0)+1,f.route.length-1)];return n&&Math.hypot(n.x-x,n.z-z)<d-.05;});if(response)return true;}return false;
+ if(v.userData?.emergency500)return false;let candidates=null;const p=pos(v);for(const [x,z] of R?.junctions||[]){const dx=p.x-x,dz=p.z-z;if(Math.abs(dx)>10.4||Math.abs(dz)>10.4)continue;const d0=Math.hypot(dx,dz);if(d0<8)return true;if(d0>10.4)continue;if(!candidates)candidates=Object.values(fleet||{}).filter(f=>(f.state==='out'||f.state==='return')&&f.v.visible!==false);if(!candidates.length)continue;const response=candidates.some(f=>{if(f.state!=='out'&&f.state!=='return')return false;if(f.v.visible===false)return false;const a=pos(f.v),d=Math.hypot(a.x-x,a.z-z);if(d>27)return false;if(d<10.4)return true;const n=f.route?.[Math.min((f.idx||0)+1,f.route.length-1)];return n&&Math.hypot(n.x-x,n.z-z)<d-.05;});if(response)return true;}return false;
 }
 // Check the full existing fictional vehicle envelope at both old and next yaw.
 // Nearest NPCs only; return a bounded fraction rather than deleting, teleporting or striking actors.
