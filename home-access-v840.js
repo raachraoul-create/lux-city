@@ -31,20 +31,26 @@ function init(){
    return null
  }
  function dist(){if(!current)return 999;return Math.hypot(W.player.position.x-current.x,W.player.position.z-current.z)}
+ function carPreferred(){
+   const pc=window.LuxPlayerCar840||window.LuxPlayerCar750;
+   const d=pc?.entryDistance?.();
+   // E selects the closest nearby interaction, not the broad home radius.
+   return Number.isFinite(d)&&d<=3.6&&d<dist();
+ }
  function enter(){
    current=resolve();if(!current||H.inside||(window.LuxPlayerCar840||window.LuxPlayerCar750)?.driving)return;
    if(dist()>7.5)return;
    lastEntry={x:current.x,z:current.z,rot:current.rot||0,label:current.label};
    H.enter(current.id,false);window.LuxAudio840?.door?.();window.dispatchEvent(new CustomEvent('luxcity:home-enter',{detail:{label:current.label,id:current.id}}))
  }
- H.leave=function(){let ret=lastEntry;oldLeave();if(ret){let y=ret.rot||0;W.player.position.set(ret.x-Math.sin(y)*1.15,0,ret.z-Math.cos(y)*1.15);W.yaw=y;window.LuxAudio840?.door?.();window.dispatchEvent(new CustomEvent('luxcity:home-leave',{detail:{label:ret.label}}))}}
+ H.leave=function(){if(!H.inside)return false;let ret=lastEntry;lastEntry=null;oldLeave();if(ret){let y=ret.rot||0;W.player.position.set(ret.x-Math.sin(y)*1.15,0,ret.z-Math.cos(y)*1.15);W.yaw=y;window.LuxAudio840?.door?.();window.dispatchEvent(new CustomEvent('luxcity:home-leave',{detail:{label:ret.label}}))}}
  function tick(){
-   current=resolve();let driving=(window.LuxPlayerCar840||window.LuxPlayerCar750)?.driving,d=current?dist():999,show=!!current&&!H.inside&&!driving&&d<8;
+   current=resolve();let driving=(window.LuxPlayerCar840||window.LuxPlayerCar750)?.driving,d=current?dist():999,show=!!current&&!H.inside&&!driving&&d<8&&!carPreferred();
    prompt.style.display=show?'block':'none';touch.style.display=show&&matchMedia('(pointer:coarse)').matches?'block':'none';
    if(show)prompt.textContent='E · '+current.label.toUpperCase()+' BETRETEN · '+Math.round(d)+' m'
  }
  touch.onclick=enter;
- addEventListener('keydown',e=>{if(e.repeat||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!H.inside){current=resolve();if(current&&dist()<7.5&&!((window.LuxPlayerCar840||window.LuxPlayerCar750)?.driving)){e.preventDefault();e.stopImmediatePropagation();enter()}}},true);
+ addEventListener('keydown',e=>{if(e.repeat||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if((e.code==='KeyE'||String(e.key).toLowerCase()==='e')&&!H.inside){current=resolve();if(current&&dist()<7.5&&!carPreferred()&&!((window.LuxPlayerCar840||window.LuxPlayerCar750)?.driving)){e.preventDefault();e.stopImmediatePropagation();enter()}}},true);
  let legacy=document.createElement('style');legacy.textContent='#homeEnter431{display:none!important}';document.head.appendChild(legacy);
  function restoreEntry(){
    // Returning from a saved interior must exit at the actual current owned /
@@ -52,5 +58,5 @@ function init(){
    if(!H.inside||H.viewing)return false;let p=resolve();if(!p||p.id!==H.currentHomeId||!Number.isFinite(p.x)||!Number.isFinite(p.z))return false;
    lastEntry={x:p.x,z:p.z,rot:p.rot||0,label:p.label};current=p;return true;
  }
- setInterval(tick,140);window.LuxHomeAccess840={resolve,enter,restoreEntry,get current(){return current}}
+ setInterval(tick,140);window.LuxHomeAccess840={resolve,enter,restoreEntry,carPreferred,get current(){return current}}
 }})();

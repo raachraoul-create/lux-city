@@ -18,15 +18,21 @@ const MODELS={
 };
 // Stable existing catalogue keys and explicit new entries; original saves regain the same
 // visual detail through the existing name-to-key reconstruction on server reload.
-const KEYS={petrol_compact:'sportsedan',diesel_compact:'sedan',ev_sport:'electric',
+const KEYS={petrol_compact:'sportsedan',diesel_compact:'sedan',ev_sport:'electric',ev_compact:'hatch',
  petrol_sport:'sport',ev_suv:'suv',petrol_suv:'suv',petrol_hatch:'hatch',
  petrol_supercar:'supercar',petrol_muscle:'muscle',diesel_offroad:'offroad'};
 function getSpec(v){
- const key=v?.catalogKey||Object.keys(window.LuxVehicles?.cars||{}).find(k=>window.LuxVehicles.cars[k].name===v?.name);
+ const catalogue=window.LuxVehicles?.cars||{};
+ const exact=Object.keys(catalogue).find(k=>catalogue[k].name===v?.name);
+ const key=v?.catalogKey||exact;
+ // Test-account cars created before the catalogue do not have a model key.
+ // A reconstructed ev_compact key is not proof of the original body style.
+ // Preserve every stored specification; only select a modern brandless model.
+ if(v?.serverId!=null&&v.type==='compact'&&v.fuelType==='electric'&&!exact&&(!key||key==='ev_compact')&&(!v.bodyStyle||['compact','hatch','sedan'].includes(v.bodyStyle)))return MODELS.electric;
  if(key==='starter_old')return null; // older bargain car retains lightweight legacy body
  if(key&&KEYS[key])return MODELS[KEYS[key]];
  const style=v?.bodyStyle||'sedan';
- if(style==='hatch'&&v?.fuelType==='electric')return null;
+ if(style==='hatch'&&v?.fuelType==='electric')return MODELS.hatch;
  return MODELS[style];
 }
 const q=setInterval(()=>{

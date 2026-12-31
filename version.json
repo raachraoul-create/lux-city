@@ -1,1 +1,1 @@
-{"version": "11.5.158", "released_at": "2026-12-31", "title": "Türgeräusche korrigiert", "notes": ["Entfernte KI-Türen sind nicht mehr hörbar.", "Beim eigenen Betreten oder Verlassen erklingt jeweils ein einzelnes Türgeräusch."]}
+{"version": "11.5.159", "released_at": "2026-12-31", "title": "Eigenes Fahrzeug und Wohnung korrigiert", "notes": ["E öffnet am eigenen Parkplatz zuerst das nahe Fahrzeug.", "Gespeicherte Fahrzeuge werden wieder richtig platziert.", "Ältere Elektrofahrzeuge im Testbesitz nutzen modernere markenlose Karosserien."]}

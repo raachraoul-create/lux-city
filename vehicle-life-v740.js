@@ -5,7 +5,7 @@ async function push(v){
  if(!sb||!uid||id==null)return;
  const prior=queues.get(id)||Promise.resolve();
  const job=prior.catch(()=>{}).then(async()=>{
-  const {error}=await sb.from('player_vehicles').update({energy:Math.max(0,Math.min(100,v.energy)),condition:Math.max(0,Math.min(100,v.condition)),fuel_type:v.fuelType||'electric',parked_x:Number.isFinite(Number(v.parkedX))?Number(v.parkedX):null,parked_z:Number.isFinite(Number(v.parkedZ))?Number(v.parkedZ):null,parked_rot:Number.isFinite(Number(v.parkedRot))?Number(v.parkedRot):null,parking_type:v.parkingType||null}).eq('id',id).eq('owner',uid);
+  const {error}=await sb.from('player_vehicles').update({energy:Math.max(0,Math.min(100,v.energy)),condition:Math.max(0,Math.min(100,v.condition)),fuel_type:v.fuelType||'electric',parked_x:v.parkedX!=null&&v.parkedX!==''&&Number.isFinite(Number(v.parkedX))?Number(v.parkedX):null,parked_z:v.parkedZ!=null&&v.parkedZ!==''&&Number.isFinite(Number(v.parkedZ))?Number(v.parkedZ):null,parked_rot:v.parkedRot!=null&&v.parkedRot!==''&&Number.isFinite(Number(v.parkedRot))?Number(v.parkedRot):null,parking_type:v.parkingType||null}).eq('id',id).eq('owner',uid);
   if(!error)recent.set(id,Date.now()+3500);
  });queues.set(id,job);
  try{await job}finally{if(queues.get(id)===job)queues.delete(id)}
