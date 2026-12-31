@@ -1,3 +1,4 @@
+import {FUEL_SITE} from './fuel-access-plan-v115160.js';
 import {extraTraffic149} from './population-expansion-v115149.js';
 import {cityPopulationCapacity146} from './traffic-population-v115146.js';
 import {addMotorwayBarriers} from './motorway-barrier-batch-v115136.js';
@@ -80,7 +81,7 @@ function init(W){
    for(let i=0;i<segs;i++){let a=pts[i],b=pts[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);W.roads.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,w:width,l:len,rot:Math.atan2(dx,dz),curve:true,kind,highway:kind==='motorway',a,b})}
  }
  function cityRoad(name,ctrl,width=9.2,sidewalk=true,closed=false){
-   const pts=Object.freeze(sample(ctrl,closed,4.5).map(Object.freeze));RoadGeometry.registerStaticRoadProjection?.(pts);ribbon(pts,width,asphalt,.09,closed);
+   const pts=Object.freeze(sample(ctrl,closed,4.5).map(Object.freeze));RoadGeometry.registerStaticRoadProjection?.(pts);ribbon(pts,width,asphalt,name==='tankstelle-zufahrt'?.094:.09,closed);
    pushRoadRecords(pts,width,name,closed);roadPaths.push({name,pts,width,closed,sidewalk,kind:'city'});return pts
  }
  // Innenstadt: immer genau eine Spur pro Richtung, mit leichten natürlichen Kurven.
@@ -103,7 +104,7 @@ function init(W){
  const westFeed=cityRoad('zubringer-west',[[-205,-318],[-232,-341],[-260,-365],[-292,-386],[-325,-398]],7.2,false,false);
  const eastFeed=cityRoad('zubringer-ost',[[210,-316],[235,-337],[266,-357],[300,-375],[330,-389]],7.2,false,false);
  // Tankstellen-Servicezufahrt: eigenes Grundstück, nicht Teil einer Durchgangsfahrbahn.
- const stationDrive=cityRoad('tankstelle-zufahrt',[[267,-356],[290,-348],[315,-343],[332,-349]],6.5,false,false);
+ const stationDrive=cityRoad('tankstelle-zufahrt',FUEL_SITE.drive,6.5,false,false);
 
  // Keep lane stripes and paving outside true intersections.
  const coreRoads=roadPaths.slice(0,5);
@@ -113,8 +114,10 @@ function init(W){
      if(other===road)return false;
      const max=other.width*.5+1.2;
      return [a,[(a[0]+b[0])*.5,(a[1]+b[1])*.5],b].some(p=>roadProjection(other.pts,p[0],p[1])?.d2<max*max);
-   }):()=>true;
-   markSegments(pts,0,true,closed,white,.10,outsideJunction);
+   }):road.name==='stadtring'?(a,b)=>![a,[(a[0]+b[0])*.5,(a[1]+b[1])*.5],b].some(p=>roadProjection(stationDrive,p[0],p[1])?.d2<(3.25+1.3)**2):()=>true;
+   // Private access remains a continuous asphalt merge, not a second set of
+   // centre stripes over the main ring. Cut its crossing of the ring curb.
+   if(road.name!=='tankstelle-zufahrt')markSegments(pts,0,true,closed,white,.10,outsideJunction);
    if(sidewalk)for(const side of [-1,1]){
      const edge=offsetPath(pts,side*(width/2+1.15),closed);
      ribbon(edge,1.75,walk,.105,closed,root,outsideJunction);
@@ -224,5 +227,5 @@ function init(W){
  }
  sign('A-LUX 1','WEST · ZENTRUM',-300,-392,Math.PI*.08);sign('A-LUX 1','OST · TANKEN/LADEN',315,-382,-Math.PI*.10);
 
- window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:350,z:-350,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount,extraCars149:expansion149.length}
+ window.LuxRoadNetwork1090=window.LuxRoadNetwork1100=window.LuxRoadNetwork1200={version:'12.0.1',root,roadPaths,trafficRoutes,junctions,signalCrossroads,station:{x:FUEL_SITE.x,z:FUEL_SITE.z,drive:stationDrive},motorway:mw,barrierBatch136,addedCars:addCount,extraCars149:expansion149.length}
 }
