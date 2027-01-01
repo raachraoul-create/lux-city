@@ -3,7 +3,7 @@ import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {installGraphicsRecovery} from './graphics-recovery-v11545.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
 import {rendererSizer} from './renderer-size-v115137.js';
-import {installRenderBudget} from './render-budget-v1232.js?b=20261213';
+import {installRenderBudget} from './render-budget-v1232.js?b=20270101v168';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 // Do not allocate a WebGL context or build the city behind the login screen.
 await new Promise(resolve=>{

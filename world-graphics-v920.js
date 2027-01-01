@@ -5,6 +5,7 @@ import {houseSlot,reconcileHouseOverlays} from './house-overlay-v11588.js';
 import {ridgeClearanceShift,ridgeOutside,backdropGeometry,ridgeShade} from './distant-landscape-v11581.js';
 import {legacyCanopy,treeLobes} from './legacy-canopy-v11580.js';
 import {batchStaticDetails} from './static-detail-batch-v1156.js';
+import {registerStaticRenderBudget} from './render-budget-v1232.js?b=20270101v168';
 import {VERGE_SURFACE_SIZE,vergeSurfacePixels} from './verge-surface-v11513.js?b=20261220turf51';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
@@ -236,6 +237,9 @@ function init(W){
   const clearTop=new T.Color(0x3679b7),clearHorizon=new T.Color(0xb4d8ec);
   const sky=new T.Mesh(skyGeo,skyMat);sky.name='LuxLegacySky920';sky.frustumCulled=false;sky.visible=!window.LuxAtmosphere780?.proceduralSky;root.add(sky);
   const fill=new T.HemisphereLight(0xdcefff,0x445640,mobile?.15:.24);S.add(fill);elevations.build();
+  // All geometry and material references in this owner are authored once.
+  // Per-frame lighting/color/visibility still use their original update logic.
+  const renderBudget168=registerStaticRenderBudget(root);
 
   W.registerTick?.((dt)=>{
     const h=(window.LuxLife?.state?.hour??12)+(window.LuxLife?.state?.minute??0)/60;
@@ -254,5 +258,5 @@ function init(W){
     }
   });
 
-  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,placement132:placement.report,batchedMeshes,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),residentialBank:residential,legacySky:sky,elevation91:elevations,version:'9.6.0'};
+  window.LuxGraphics920=window.LuxGraphics930=window.LuxGraphics940=window.LuxGraphics950={root,roads:premiumRoads,newObstacles,premiumFootprints,premiumLots,placement132:placement.report,batchedMeshes,renderBudget168,landscapeVersion:'11.5.81',ridgeReport,residentialMaterials:residential.report(),residentialBank:residential,legacySky:sky,elevation91:elevations,version:'9.6.0'};
 }

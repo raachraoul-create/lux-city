@@ -18,7 +18,7 @@ const measure=api=>{const t=performance.now();for(const args of queries)api.bloc
 const oldMs=measure(old),newMs=measure(current);
 console.log(`PASS: 6000 static and 100 swept collision comparisons; obstacle insertion/removal. Benchmark: ${oldMs.toFixed(1)} ms -> ${newMs.toFixed(1)} ms (${(oldMs/newMs).toFixed(1)}x).`);
 
-const src=fs.readFileSync('render-budget-v1232.js','utf8').replace('export function','function');
+const src=fs.readFileSync('render-budget-v1232.js','utf8').replaceAll('export function','function');
 let install;const context={window:{LuxSmooth1080:{quality:'balanced'}},capture:f=>install=f};vm.runInNewContext(src+';capture(installRenderBudget)',context);
 const lights=Array.from({length:60},(_,i)=>({isPointLight:true,visible:true,intensity:i===0?0:1,distance:10,getWorldPosition(p){p.x=i<15?i:500+i;p.y=2;p.z=0}}));
 const hidden={isPointLight:true,visible:false,intensity:1};lights.push(hidden);
