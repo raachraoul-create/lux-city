@@ -45,13 +45,21 @@ export function reserveJunction(W,R,fleet,v,ux,uz){
 // same actual junction, leaving mutually blocked vehicles before any response.
 // A deterministic entry slot for the existing simulated crossing prevents that
 // traffic jam without hiding traffic, changing routes or disabling collisions.
-export function normalJunctionGate(W,R,v,ux,uz){
+// A fresh caller-owned memo persists for one synchronous ordinary-car pass.
+// The previous car may already have moved; only an exact current x/z match is reusable.
+// Original list order, gate predicates and road geometry are untouched.
+export function actorRoadProjection169(R,v,memo=null){
+ const p=pos(v);if(!memo)return projection(R,p.x,p.z);
+ const hit=memo.get(v);if(hit&&hit.roadNetwork===R&&hit.x===p.x&&hit.z===p.z)return hit.value;
+ const value=projection(R,p.x,p.z);memo.set(v,{roadNetwork:R,x:p.x,z:p.z,value});return value;
+}
+export function normalJunctionGate(W,R,v,ux,uz,projectionMemo=null){
  if(v.userData?.emergency500)return false;const p=pos(v);for(const [x,z] of R?.junctions||[]){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>17||Math.abs(dz)>17)continue;const d=Math.hypot(dx,dz);if(d<=8||d>17||dx*ux+dz*uz<d*.65)continue;
- const ownRoad=projection(R,p.x,p.z);if(!ownRoad||ownRoad.d2>(ownRoad.road.width/2+.25)**2)continue;
+ const ownRoad=actorRoadProjection169(R,v,projectionMemo);if(!ownRoad||ownRoad.d2>(ownRoad.road.width/2+.25)**2)continue;
  const cars=(W.cars||[]).filter(o=>o.visible!==false&&Math.abs(o.position.y||0)<1.5);
- if(cars.some(o=>{if(o===v||Math.hypot(o.position.x-x,o.position.z-z)>=8||o.userData?.emergency500&&Object.values(window.LuxEmergency501?.fleet||{}).some(f=>f.v===o&&f.state==='base'))return false;const a=projection(R,o.position.x,o.position.z);return a&&a.d2<(a.road.width/2+.15)**2;}))return true;
+ if(cars.some(o=>{if(o===v||Math.hypot(o.position.x-x,o.position.z-z)>=8||o.userData?.emergency500&&Object.values(window.LuxEmergency501?.fleet||{}).some(f=>f.v===o&&f.state==='base'))return false;const a=actorRoadProjection169(R,o,projectionMemo);return a&&a.d2<(a.road.width/2+.15)**2;}))return true;
  const traffic=window.LuxTraffic861||window.LuxTraffic860;let winner=null;
- for(const o of cars){if(o.userData?.emergency500||(!o.userData?.route?.length&&!o.userData?.bus470&&!o.userData?.garbage510&&!o.userData?.delivery510))continue;const op=pos(o),ox=x-op.x,oz=z-op.z;if(Math.abs(ox)>17||Math.abs(oz)>17)continue;const od=Math.hypot(ox,oz);if(od<=8||od>17)continue;const rp=projection(R,op.x,op.z);if(!rp||rp.d2>(rp.road.width/2+.25)**2)continue;let ax,az;if(o===v){ax=ux;az=uz;}else{const r=o.userData?.route,n=r?.length?r[((o.userData.routeIndex||0)+1)%r.length]:null;ax=Array.isArray(n)?n[0]-op.x:-Math.sin(o.rotation?.y||0);az=Array.isArray(n)?n[1]-op.z:-Math.cos(o.rotation?.y||0);const len=Math.hypot(ax,az)||1;ax/=len;az/=len;}
+ for(const o of cars){if(o.userData?.emergency500||(!o.userData?.route?.length&&!o.userData?.bus470&&!o.userData?.garbage510&&!o.userData?.delivery510))continue;const op=pos(o),ox=x-op.x,oz=z-op.z;if(Math.abs(ox)>17||Math.abs(oz)>17)continue;const od=Math.hypot(ox,oz);if(od<=8||od>17)continue;const rp=actorRoadProjection169(R,o,projectionMemo);if(!rp||rp.d2>(rp.road.width/2+.25)**2)continue;let ax,az;if(o===v){ax=ux;az=uz;}else{const r=o.userData?.route,n=r?.length?r[((o.userData.routeIndex||0)+1)%r.length]:null;ax=Array.isArray(n)?n[0]-op.x:-Math.sin(o.rotation?.y||0);az=Array.isArray(n)?n[1]-op.z:-Math.cos(o.rotation?.y||0);const len=Math.hypot(ax,az)||1;ax/=len;az/=len;}
   if(ox*ax+oz*az<od*.65||traffic?.mustStopForSignal?.(o,ax,az)||reserveJunction(W,R,window.LuxEmergency501?.fleet,o,ax,az))continue;
   if(!winner||od<winner.d-.001)winner={v:o,d:od};
  }

@@ -89,8 +89,13 @@ export function canOccupyPlayerSpace(W,v,x,z,yaw=v.rotation?.y||0){
  if(win.LuxEmergencyTraffic118?.clearingJunction(win.LuxRoadNetwork1200,win.LuxEmergency501?.fleet,v)&&!win.LuxEmergencyTraffic118.safeYaw(W,probe,yaw,v))return false;
  return true;
 }
-export function approachBlocked(W,v,ux,uz,speed=0){
- const win=typeof window==='undefined'?{}:window;if(win.LuxEmergencyTraffic118?.reserveJunction(W,win.LuxRoadNetwork1200,win.LuxEmergency501?.fleet,v,ux,uz)||win.LuxEmergencyTraffic118?.normalJunctionGate(W,win.LuxRoadNetwork1200,v,ux,uz))return true;
+// The gate checks lane/junction, actors, routes and signals, but not speed.
+// A memoized result is valid only for the two sweeps of one unchanged car step.
+export function approachJunctionBlocked169(W,v,ux,uz,roadProjectionMemo=null){
+ const win=typeof window==='undefined'?{}:window;return !!(win.LuxEmergencyTraffic118?.reserveJunction(W,win.LuxRoadNetwork1200,win.LuxEmergency501?.fleet,v,ux,uz)||win.LuxEmergencyTraffic118?.normalJunctionGate(W,win.LuxRoadNetwork1200,v,ux,uz,roadProjectionMemo));
+}
+export function approachBlocked(W,v,ux,uz,speed=0,junctionBlocked=undefined){
+ if(junctionBlocked??approachJunctionBlocked169(W,v,ux,uz))return true;
  const look=Math.min(9,1.1+Math.max(0,speed)*.50);
  return allowedFraction(W,v,v.position.x+ux*look,v.position.z+uz*look,Math.atan2(ux,uz)+Math.PI)<.999;
 }
